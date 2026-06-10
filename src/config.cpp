@@ -1,13 +1,9 @@
 #include "config.hpp"
 #include "barc/allianceColor.hpp"
-#include "barc/log.hpp"
 #include "barc/odom.hpp"
 #include "barc/pid.hpp"
 #include "barc/trackingWheel.hpp"
 #include "main.h"
-#include "pros/distance.hpp"
-#include "pros/optical.hpp"
-#include <atomic>
 #include <cmath>
 
 // default alliance color (can be changed on brain)
@@ -20,7 +16,7 @@ AutonSide side = barc::RIGHT;
 WingConfiguration wingConfig = barc::ENABLED;
 
 // auton program to run by default (can be changed on brain)
-AutonType autonType = barc::FOUR_THREE_COUNTER;
+AutonType autonType = barc::PLACEHOLDER_8;
 
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
 

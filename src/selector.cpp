@@ -1,4 +1,3 @@
-#include "barc/distanceReset.hpp"
 #include "barc/log.hpp"
 #include "config.hpp"
 #include "main.h"
@@ -36,28 +35,28 @@ void refresh_all_buttons() {
     lv_style_set_text_color(button_map.at(5).style, lv_color_hex(0x39FF14));
   }
 
-  if (autonType == SIX_WING) {
+  if (autonType == PLACEHOLDER_1) {
     lv_style_set_border_color(button_map.at(6).style, lv_color_hex(0x39FF14));
     lv_style_set_text_color(button_map.at(6).style, lv_color_hex(0x39FF14));
-  } else if (autonType == barc::FOUR_WING) {
+  } else if (autonType == barc::PLACEHOLDER_2) {
     lv_style_set_border_color(button_map.at(7).style, lv_color_hex(0x39FF14));
     lv_style_set_text_color(button_map.at(7).style, lv_color_hex(0x39FF14));
-  } else if (autonType == barc::FOUR_THREE) {
+  } else if (autonType == barc::PLACEHOLDER_3) {
     lv_style_set_border_color(button_map.at(8).style, lv_color_hex(0x39FF14));
     lv_style_set_text_color(button_map.at(8).style, lv_color_hex(0x39FF14));
-  } else if (autonType == barc::SOLO_AWP) {
+  } else if (autonType == barc::PLACEHOLDER_4) {
     lv_style_set_border_color(button_map.at(9).style, lv_color_hex(0x39FF14));
     lv_style_set_text_color(button_map.at(9).style, lv_color_hex(0x39FF14));
-  } else if (autonType == barc::SOLO_AWP_SAFE) {
+  } else if (autonType == barc::PLACEHOLDER_5) {
     lv_style_set_border_color(button_map.at(10).style, lv_color_hex(0x39FF14));
     lv_style_set_text_color(button_map.at(10).style, lv_color_hex(0x39FF14));
-  } else if (autonType == barc::SIX_THREE) {
+  } else if (autonType == barc::PLACEHOLDER_6) {
     lv_style_set_border_color(button_map.at(11).style, lv_color_hex(0x39FF14));
     lv_style_set_text_color(button_map.at(11).style, lv_color_hex(0x39FF14));
-  } else if (autonType == barc::SEVEN_COUNTER) {
+  } else if (autonType == barc::PLACEHOLDER_7) {
     lv_style_set_border_color(button_map.at(12).style, lv_color_hex(0x39FF14));
     lv_style_set_text_color(button_map.at(12).style, lv_color_hex(0x39FF14));
-  } else if (autonType == barc::FOUR_THREE_COUNTER) {
+  } else if (autonType == barc::PLACEHOLDER_8) {
     lv_style_set_border_color(button_map.at(13).style, lv_color_hex(0x39FF14));
     lv_style_set_text_color(button_map.at(13).style, lv_color_hex(0x39FF14));
   }
@@ -102,28 +101,28 @@ static void event_handler(lv_event_t *e) {
       wingConfig = DISABLED;
       break;
     case 6:
-      autonType = SIX_WING;
+      autonType = PLACEHOLDER_1;
       break;
     case 7:
-      autonType = FOUR_WING;
+      autonType = PLACEHOLDER_2;
       break;
     case 8:
-      autonType = FOUR_THREE;
+      autonType = PLACEHOLDER_3;
       break;
     case 9:
-      autonType = SOLO_AWP;
+      autonType = PLACEHOLDER_4;
       break;
     case 10:
-      autonType = SOLO_AWP_SAFE;
+      autonType = PLACEHOLDER_5;
       break;
     case 11:
-      autonType = SIX_THREE;
+      autonType = PLACEHOLDER_6;
       break;
     case 12:
-      autonType = SEVEN_COUNTER;
+      autonType = PLACEHOLDER_7;
       break;
     case 13:
-      autonType = FOUR_THREE_COUNTER;
+      autonType = PLACEHOLDER_8;
       break;
     case 14:
       autonType = SKILLS;
@@ -188,14 +187,14 @@ void lvgl_screen_init() {
   create_button("Wing", 120, 30, 5, 75);
   create_button("No Wing", 120, 30, 135, 75);
 
-  create_button("6W", 75, 30, 5, 110);
-  create_button("4W", 75, 30, 85, 110);
-  create_button("4+3", 75, 30, 5, 145);
-  create_button("AWP", 75, 30, 85, 145);
-  create_button("AWPS", 75, 30, 165, 110);
-  create_button("6+3", 75, 30, 165, 145);
-  create_button("7C", 75, 30, 245, 145);
-  create_button("4+3C", 75, 30, 245, 110);
+  create_button("Placeholder 1", 75, 30, 5, 110);
+  create_button("Placeholder 2", 75, 30, 85, 110);
+  create_button("Placeholder 3", 75, 30, 5, 145);
+  create_button("Placeholder 4", 75, 30, 85, 145);
+  create_button("Placeholder 5", 75, 30, 165, 110);
+  create_button("Placeholder 6", 75, 30, 165, 145);
+  create_button("Placeholder 7", 75, 30, 245, 145);
+  create_button("Placeholder 8", 75, 30, 245, 110);
 
   create_button("Skills", 250, 30, 5, 180);
 

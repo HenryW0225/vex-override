@@ -1,16 +1,15 @@
 #include "barc/allianceColor.hpp"
-#include "barc/api.hpp"
 
 namespace barc {
 enum AutonType {
-  SIX_WING,
-  FOUR_WING,
-  FOUR_THREE,
-  SOLO_AWP,
-  SOLO_AWP_SAFE,
-  SIX_THREE,
-  SEVEN_COUNTER,
-  FOUR_THREE_COUNTER,
+  PLACEHOLDER_1,
+  PLACEHOLDER_2,
+  PLACEHOLDER_3,
+  PLACEHOLDER_4,
+  PLACEHOLDER_5,
+  PLACEHOLDER_6,
+  PLACEHOLDER_7,
+  PLACEHOLDER_8,
   SKILLS
 };
 }
@@ -22,14 +21,14 @@ extern barc::AutonSide side;
 
 namespace auton {
 
-void six_wing();
-void four_wing();
-void four_three();
-void solo_awp();
-void solo_awp_safe();
-void six_three();
-void seven_counter();
-void four_three_counter();
+void placeholder_1();
+void placeholder_2();
+void placeholder_3();
+void placeholder_4();
+void placeholder_5();
+void placeholder_6();
+void placeholder_7();
+void placeholder_8();
 
 void skills();
 
