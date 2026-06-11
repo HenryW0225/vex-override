@@ -6,6 +6,7 @@
 #include "barc/pid.hpp"
 #include "barc/stopwatch.h"
 #include "pros/adi.hpp"
+#include "pros/ai_vision.hpp"
 #include "pros/distance.hpp"
 #include "pros/imu.hpp"
 #include "pros/motor_group.hpp"
@@ -37,3 +38,5 @@ extern barc::Piston scoringPiston;
 extern barc::Piston loaderPiston;
 extern barc::Piston wingPiston;
 extern barc::Piston hoodPiston;
+
+extern pros::AIVision ai_sensor;

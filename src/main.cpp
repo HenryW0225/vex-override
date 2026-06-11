@@ -38,14 +38,8 @@ void initialize() {
 
   lvgl_screen_init();
 
-  // chassis.getOdometry().setPose({-30, 48, 270}, false);
-
-  // print PIDs for debugging
-  // logMessage(DEBUG, "Lateral PID: %s\n", lateralPID.pid.toString().c_str());
-  // logMessage(DEBUG, "Angular PID Short: %s\n", angularPIDShort.pid.toString().c_str());
-  // logMessage(DEBUG, "Angular PID Long: %s\n", angularPIDLong.pid.toString().c_str());
-  // logMessage(DEBUG, "Curve PID: %s\n", curvePID.toString().c_str());
-  // logMessage(DEBUG, "Swing PID: %s\n", swingPID.toString().c_str());
+  ai_sensor.enable_detection_types(pros::AivisionModeType::tags);
+  ai_sensor.set_tag_family(pros::AivisionTagFamily::tag_21H7);
 }
 
 /**
@@ -163,6 +157,31 @@ void opcontrol() {
     int leftX = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_X);
 
     chassis.arcade(leftY, leftX);
+
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_L1)) {
+      printf("Aligning with tag...\n");
+      printf("Object count: %d\n", ai_sensor.get_object_count());
+      bool alligned = false;
+      while (!alligned) {
+        auto objects = ai_sensor.get_all_objects();
+        for (const auto &object : objects) {
+          if (object.type != pros::E_AIVISION_DETECTED_TAG) {
+            continue;
+          }
+          printf("detected\n");
+          int tagCenterX =
+              (object.object.tag.x0 + object.object.tag.x1 + object.object.tag.x2 + object.object.tag.x3) / 4 - 160;
+          printf("Tag detected with x offset: %d\n", tagCenterX);
+          float speed = (tagCenterX) / 160.0 * 40;
+          chassis.arcade(0, speed);
+          if (abs(tagCenterX) < 10) {
+            alligned = true;
+            break;
+          }
+        }
+        pros::delay(10);
+      }
+    }
 
     pros::c::task_delay_until(&last, 10);
   }
