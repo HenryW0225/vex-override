@@ -37,9 +37,10 @@ void initialize() {
   scorer.setArmTargetGoal(MIDDLE_GOAL);
 
   lvgl_screen_init();
-
+  ai_sensor.reset();
   ai_sensor.enable_detection_types(pros::AivisionModeType::tags);
   ai_sensor.set_tag_family(pros::AivisionTagFamily::tag_21H7);
+  
 }
 
 /**
@@ -151,6 +152,8 @@ void opcontrol() {
   chassis.setMovementsEnabled(false);
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
 
+
+
   uint32_t last = pros::c::millis();
   while (true) {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
@@ -158,31 +161,36 @@ void opcontrol() {
 
     chassis.arcade(leftY, leftX);
 
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_L1)) {
-      printf("Aligning with tag...\n");
-      printf("Object count: %d\n", ai_sensor.get_object_count());
-      bool alligned = false;
-      while (!alligned) {
+    int count = ai_sensor.get_object_count();
+    printf("Object count: %d\n", count);
+
+    bool tagFound = false;
+
+    if (count > 0) {
         auto objects = ai_sensor.get_all_objects();
+
         for (const auto &object : objects) {
-          if (object.type != pros::E_AIVISION_DETECTED_TAG) {
-            continue;
-          }
-          printf("detected\n");
-          int tagCenterX =
-              (object.object.tag.x0 + object.object.tag.x1 + object.object.tag.x2 + object.object.tag.x3) / 4 - 160;
-          printf("Tag detected with x offset: %d\n", tagCenterX);
-          float speed = (tagCenterX) / 160.0 * 40;
-          chassis.arcade(0, speed);
-          if (abs(tagCenterX) < 10) {
-            alligned = true;
-            break;
-          }
+            if (object.type != pros::E_AIVISION_DETECTED_TAG) {
+                continue;
+            }
+
+            tagFound = true;
+
+            int tagCenterX =
+                (object.object.tag.x0 +
+                 object.object.tag.x1 +
+                 object.object.tag.x2 +
+                 object.object.tag.x3) / 4 - 160;
+            int id= object.id;
+            printf("Tag detected with x offset: %d\n", tagCenterX);
+            printf("Tag ID: %d\n", id);
         }
-        pros::delay(10);
-      }
     }
 
-    pros::c::task_delay_until(&last, 10);
-  }
+    if (!tagFound) {
+        printf("No tag in view\n");
+    }
+
+    pros::c::task_delay_until(&last, 100);
+}
 }
