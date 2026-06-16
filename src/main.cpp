@@ -161,10 +161,16 @@ void opcontrol() {
 
     chassis.arcade(leftY, leftX);
 
+    ai_sensor.get_object_count(); // flush
+    pros::delay(50);
     int count = ai_sensor.get_object_count();
+    
     printf("Object count: %d\n", count);
 
     bool tagFound = false;
+
+    const double FOCAL_LENGTH = 162.5;
+    const double TAG_WIDTH_INCHES = 1.0;
 
     if (count > 0) {
         auto objects = ai_sensor.get_all_objects();
@@ -176,21 +182,38 @@ void opcontrol() {
 
             tagFound = true;
 
-            int tagCenterX =
-                (object.object.tag.x0 +
-                 object.object.tag.x1 +
-                 object.object.tag.x2 +
-                 object.object.tag.x3) / 4 - 160;
-            int id= object.id;
-            printf("Tag detected with x offset: %d\n", tagCenterX);
+            int x0 = object.object.tag.x0;
+            int x1 = object.object.tag.x1;
+            int x2 = object.object.tag.x2;
+            int x3 = object.object.tag.x3;
+
+            int tagCenterX = (x0 + x1 + x2 + x3) / 4 - 160;
+
+            int minX = std::min({x0, x1, x2, x3});
+            int maxX = std::max({x0, x1, x2, x3});
+            int pixelWidth = maxX - minX;
+
+            double distY = 0.0;
+            double distX = 0.0;
+
+            if (pixelWidth > 0) {
+                distY = (TAG_WIDTH_INCHES * FOCAL_LENGTH) / pixelWidth;
+                distX = distY * (tagCenterX / FOCAL_LENGTH);
+            }
+
+            int id = object.id;
             printf("Tag ID: %d\n", id);
+            printf("X offset (pixels): %d\n", tagCenterX);
+            printf("Pixel width: %d\n", pixelWidth);
+            printf("Forward dist (Y): %.2f in\n", distY);
+            printf("Lateral dist (X): %.2f in\n\n", distX);
         }
     }
 
     if (!tagFound) {
-        printf("No tag in view\n");
+        printf("No tag in view\n\n");
     }
 
-    pros::c::task_delay_until(&last, 100);
-}
+    pros::c::task_delay_until(&last, 60);
+  } 
 }

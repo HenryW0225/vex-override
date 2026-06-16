@@ -1,3 +1,5 @@
 #include "autons.h"
 
-void auton::placeholder_1() {}
+void auton::placeholder_1() {
+    
+}
