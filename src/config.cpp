@@ -22,10 +22,10 @@ pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
 // left side of drivetrain motors (negative means reversed)
 
-#define LEFT_MOTOR_PORT_F -6
-#define LEFT_MOTOR_PORT_M -2
-#define LEFT_MOTOR_PORT_B -4
-#define LEFT_MOTOR_PORT_5W -99
+#define LEFT_MOTOR_PORT_F -99
+#define LEFT_MOTOR_PORT_M -11
+#define LEFT_MOTOR_PORT_B -1
+#define LEFT_MOTOR_PORT_5W -2
 
 pros::MotorGroup leftMotors{{LEFT_MOTOR_PORT_F, LEFT_MOTOR_PORT_M, LEFT_MOTOR_PORT_B, LEFT_MOTOR_PORT_5W},
                             pros::MotorGears::blue,
@@ -33,10 +33,10 @@ pros::MotorGroup leftMotors{{LEFT_MOTOR_PORT_F, LEFT_MOTOR_PORT_M, LEFT_MOTOR_PO
 
 // right side of drivetrain motors
 
-#define RIGHT_MOTOR_PORT_F 8
-#define RIGHT_MOTOR_PORT_M 9
+#define RIGHT_MOTOR_PORT_F -100
+#define RIGHT_MOTOR_PORT_M 20
 #define RIGHT_MOTOR_PORT_B 10
-#define RIGHT_MOTOR_PORT_5W -100
+#define RIGHT_MOTOR_PORT_5W 9
 
 pros::MotorGroup rightMotors{{RIGHT_MOTOR_PORT_F, RIGHT_MOTOR_PORT_M, RIGHT_MOTOR_PORT_B, RIGHT_MOTOR_PORT_5W},
                              pros::MotorGears::blue,
