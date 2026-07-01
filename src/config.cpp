@@ -153,15 +153,13 @@ Chassis chassis{
     swingSmallExit,
     slew};
 
-#define SCORER_MOTOR -5
-#define ARM_ROTATION -7
-#define PTO_PISTON_PORT 'G'
+#define SCORER_MOTOR 7
+#define ARM_ROTATION -100
 
-pros::Motor scorerMotor{SCORER_MOTOR, pros::MotorGears::red, pros::MotorUnits::degrees};
+pros::Motor cascadeMotor{SCORER_MOTOR, pros::MotorGears::blue, pros::MotorUnits::degrees};
 pros::Rotation armRotation{ARM_ROTATION};
-Piston ptoPiston{{PTO_PISTON_PORT}};
 
-Scorer scorer{scorerMotor, armRotation, ptoPiston};
+Cascade cascade{cascadeMotor, armRotation};
 
 #define SCORING_PISTON_PORT 'A'
 

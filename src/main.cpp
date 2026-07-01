@@ -1,7 +1,6 @@
 #include "main.h"
 #include "barc/chassis.hpp"
 #include "barc/log.hpp"
-#include "barc/scorer.hpp"
 #include "config.hpp"
 #include "pros/misc.h"
 #include "pros/rtos.hpp"
@@ -32,15 +31,11 @@ void initialize() {
 
   chassis.getOdometry().run();
   chassis.run();
-  scorer.runTask();
-
-  scorer.setArmTargetGoal(MIDDLE_GOAL);
 
   lvgl_screen_init();
   ai_sensor.reset();
   ai_sensor.enable_detection_types(pros::AivisionModeType::tags);
   ai_sensor.set_tag_family(pros::AivisionTagFamily::tag_21H7);
-  
 }
 
 /**
@@ -152,8 +147,6 @@ void opcontrol() {
   chassis.setMovementsEnabled(false);
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
 
-
-
   uint32_t last = pros::c::millis();
   while (true) {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
@@ -161,10 +154,17 @@ void opcontrol() {
 
     chassis.arcade(leftY, leftX);
 
-    ai_sensor.get_object_count(); // flush
+    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
+      cascade.move(127);
+    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
+      cascade.move(-127);
+    } else {
+      cascade.move(0);
+    }
+    /*ai_sensor.get_object_count(); // flush
     pros::delay(50);
     int count = ai_sensor.get_object_count();
-    
+
     printf("Object count: %d\n", count);
 
     bool tagFound = false;
@@ -213,7 +213,7 @@ void opcontrol() {
     if (!tagFound) {
         printf("No tag in view\n\n");
     }
-
+    */
     pros::c::task_delay_until(&last, 60);
-  } 
+  }
 }

@@ -32,11 +32,8 @@ extern pros::Rotation vertical;
 extern barc::TrackingWheel horizontalWheel;
 extern barc::TrackingWheel verticalWheel;
 
-extern barc::Scorer scorer;
+extern barc::Cascade cascade;
 
-extern barc::Piston scoringPiston;
-extern barc::Piston loaderPiston;
-extern barc::Piston wingPiston;
-extern barc::Piston hoodPiston;
+extern barc::FourBar fourBar;
 
 extern pros::AIVision ai_sensor;
