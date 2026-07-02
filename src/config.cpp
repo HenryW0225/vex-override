@@ -22,25 +22,21 @@ pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
 // left side of drivetrain motors (negative means reversed)
 
-#define LEFT_MOTOR_PORT_F -99
-#define LEFT_MOTOR_PORT_M -11
+#define LEFT_MOTOR_PORT_F -11
 #define LEFT_MOTOR_PORT_B -1
 #define LEFT_MOTOR_PORT_5W -2
 
-pros::MotorGroup leftMotors{{LEFT_MOTOR_PORT_F, LEFT_MOTOR_PORT_M, LEFT_MOTOR_PORT_B, LEFT_MOTOR_PORT_5W},
-                            pros::MotorGears::blue,
-                            pros::MotorUnits::degrees};
+pros::MotorGroup leftMotors{
+    {LEFT_MOTOR_PORT_F, LEFT_MOTOR_PORT_B, LEFT_MOTOR_PORT_5W}, pros::MotorGears::blue, pros::MotorUnits::degrees};
 
 // right side of drivetrain motors
 
-#define RIGHT_MOTOR_PORT_F -100
-#define RIGHT_MOTOR_PORT_M 20
+#define RIGHT_MOTOR_PORT_F 20
 #define RIGHT_MOTOR_PORT_B 10
 #define RIGHT_MOTOR_PORT_5W 9
 
-pros::MotorGroup rightMotors{{RIGHT_MOTOR_PORT_F, RIGHT_MOTOR_PORT_M, RIGHT_MOTOR_PORT_B, RIGHT_MOTOR_PORT_5W},
-                             pros::MotorGears::blue,
-                             pros::MotorUnits::degrees};
+pros::MotorGroup rightMotors{
+    {RIGHT_MOTOR_PORT_F, RIGHT_MOTOR_PORT_B, RIGHT_MOTOR_PORT_5W}, pros::MotorGears::blue, pros::MotorUnits::degrees};
 
 // vertical odometry wheel port, diameter, and distance
 
@@ -63,10 +59,7 @@ TrackingWheel horizontalWheel{&horizontal, HORIZONTAL_WHEEL_DIAMETER, HORIZONTAL
 // inertial sensor (IMU_SCALE is how much the imu reports when the robot spins 360 deg)
 
 #define IMU_PORT 3
-// #define IMU_SCALE 359.802 // v1
-// #define IMU_SCALE 360.398 // v2
-// #define IMU_SCALE 360.29288 // v3
-#define IMU_SCALE 359.4386 // v4
+#define IMU_SCALE 359.4386
 // #define IMU_SCALE 360.0   // testing
 
 Inertial imu{IMU_PORT, IMU_SCALE};
@@ -93,9 +86,7 @@ DynamicPID angularPID_180{.pid = PID{1.6, 0, 10.4}, .minThreshold = 140, .maxThr
 PID curvePID{5.0, 0, 10};
 PID swingPID{3.0, 0, 10};
 
-// when to exit in turning movements
-
-// 1 200, 3 500
+// Exit conditions - when to exit in turning movements
 
 ExitCondition angularSmallExit{
     0.3, // small error range, in degrees
