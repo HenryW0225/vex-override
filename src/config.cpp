@@ -10,13 +10,13 @@
 AllianceColor color = barc::RED;
 
 // side of field to run auton (can be changed on brain)
-AutonSide side = barc::RIGHT;
+AutonSide side = barc::LEFT;
 
 // wing configuration (can be changed on brain)
 WingConfiguration wingConfig = barc::ENABLED;
 
 // auton program to run by default (can be changed on brain)
-AutonType autonType = barc::PLACEHOLDER_8;
+AutonType autonType = barc::SKILLS;
 
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
@@ -25,22 +25,18 @@ pros::Controller controller(pros::E_CONTROLLER_MASTER);
 #define LEFT_MOTOR_PORT_F -6
 #define LEFT_MOTOR_PORT_M -2
 #define LEFT_MOTOR_PORT_B -4
-#define LEFT_MOTOR_PORT_5W -99
 
-pros::MotorGroup leftMotors{{LEFT_MOTOR_PORT_F, LEFT_MOTOR_PORT_M, LEFT_MOTOR_PORT_B, LEFT_MOTOR_PORT_5W},
-                            pros::MotorGears::blue,
-                            pros::MotorUnits::degrees};
+pros::MotorGroup leftMotors{
+    {LEFT_MOTOR_PORT_F, LEFT_MOTOR_PORT_M, LEFT_MOTOR_PORT_B}, pros::MotorGears::blue, pros::MotorUnits::degrees};
 
 // right side of drivetrain motors
 
 #define RIGHT_MOTOR_PORT_F 8
 #define RIGHT_MOTOR_PORT_M 9
 #define RIGHT_MOTOR_PORT_B 10
-#define RIGHT_MOTOR_PORT_5W -100
 
-pros::MotorGroup rightMotors{{RIGHT_MOTOR_PORT_F, RIGHT_MOTOR_PORT_M, RIGHT_MOTOR_PORT_B, RIGHT_MOTOR_PORT_5W},
-                             pros::MotorGears::blue,
-                             pros::MotorUnits::degrees};
+pros::MotorGroup rightMotors{
+    {RIGHT_MOTOR_PORT_F, RIGHT_MOTOR_PORT_M, RIGHT_MOTOR_PORT_B}, pros::MotorGears::blue, pros::MotorUnits::degrees};
 
 // vertical odometry wheel port, diameter, and distance
 
@@ -139,7 +135,7 @@ Chassis chassis{
     trackWidth,
     wheelDiameter,
     rpm,
-    twoWheelOdometry,
+    drivetrainOdometry,
     {lateralPID_2ft, lateralPID_4ft},
     {angularPID_15, angularPID_30, angularPID_45, angularPID_60, angularPID_90, angularPID_120, angularPID_180},
     curvePID,
