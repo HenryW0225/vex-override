@@ -173,47 +173,47 @@ void opcontrol() {
     const double TAG_WIDTH_INCHES = 1.0;
 
     if (count > 0) {
-        auto objects = ai_sensor.get_all_objects();
+      auto objects = ai_sensor.get_all_objects();
 
-        for (const auto &object : objects) {
-            if (object.type != pros::E_AIVISION_DETECTED_TAG) {
-                continue;
-            }
-
-            tagFound = true;
-
-            int x0 = object.object.tag.x0;
-            int x1 = object.object.tag.x1;
-            int x2 = object.object.tag.x2;
-            int x3 = object.object.tag.x3;
-
-            int tagCenterX = (x0 + x1 + x2 + x3) / 4 - 160;
-
-            int minX = std::min({x0, x1, x2, x3});
-            int maxX = std::max({x0, x1, x2, x3});
-            int pixelWidth = maxX - minX;
-
-            double distY = 0.0;
-            double distX = 0.0;
-
-            if (pixelWidth > 0) {
-                distY = (TAG_WIDTH_INCHES * FOCAL_LENGTH) / pixelWidth;
-                distX = distY * (tagCenterX / FOCAL_LENGTH);
-            }
-
-            int id = object.id;
-            printf("Tag ID: %d\n", id);
-            printf("X offset (pixels): %d\n", tagCenterX);
-            printf("Pixel width: %d\n", pixelWidth);
-            printf("Forward dist (Y): %.2f in\n", distY);
-            printf("Lateral dist (X): %.2f in\n\n", distX);
+      for (const auto &object : objects) {
+        if (object.type != pros::E_AIVISION_DETECTED_TAG) {
+          continue;
         }
+
+        tagFound = true;
+
+        int x0 = object.object.tag.x0;
+        int x1 = object.object.tag.x1;
+        int x2 = object.object.tag.x2;
+        int x3 = object.object.tag.x3;
+
+        int tagCenterX = (x0 + x1 + x2 + x3) / 4 - 160;
+
+        int minX = std::min({x0, x1, x2, x3});
+        int maxX = std::max({x0, x1, x2, x3});
+        int pixelWidth = maxX - minX;
+
+        double distY = 0.0;
+        double distX = 0.0;
+
+        if (pixelWidth > 0) {
+          distY = (TAG_WIDTH_INCHES * FOCAL_LENGTH) / pixelWidth;
+          distX = distY * (tagCenterX / FOCAL_LENGTH);
+        }
+
+        int id = object.id;
+        printf("Tag ID: %d\n", id);
+        printf("X offset (pixels): %d\n", tagCenterX);
+        printf("Pixel width: %d\n", pixelWidth);
+        printf("Forward dist (Y): %.2f in\n", distY);
+        printf("Lateral dist (X): %.2f in\n\n", distX);
+      }
     }
 
     if (!tagFound) {
-        printf("No tag in view\n\n");
-    }
-    */
+      printf("No tag in view\n\n");
+    }*/
+
     pros::c::task_delay_until(&last, 60);
   }
 }

@@ -1,5 +1,4 @@
 #include "barc/pid.hpp"
-#include "log.hpp"
 
 using namespace barc;
 

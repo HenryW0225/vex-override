@@ -1,13 +1,4 @@
-#include "autons.h"
-#include "barc/exitCondition.hpp"
-#include "barc/log.hpp"
-#include "barc/pid.hpp"
-#include "barc/stopwatch.h"
-#include "barc/timer.hpp"
-#include "barc/util.hpp"
-#include "config.hpp"
-#include "pros/misc.h"
-#include "pros/rtos.hpp"
+#include "barc/scoringMech.hpp"
 
 using namespace barc;
 

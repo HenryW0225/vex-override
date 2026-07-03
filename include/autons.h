@@ -15,7 +15,6 @@ enum AutonType {
 }
 
 extern barc::AllianceColor color;
-extern barc::WingConfiguration wingConfig;
 extern barc::AutonType autonType;
 extern barc::AutonSide side;
 

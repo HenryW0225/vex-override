@@ -3,7 +3,6 @@
 #include "barc/imu.hpp"
 #include "barc/pose.hpp"
 #include "barc/trackingWheel.hpp"
-#include "pros/imu.hpp"
 
 namespace barc {
 

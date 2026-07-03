@@ -1,5 +1,3 @@
-#include "barc/log.hpp"
-#include "config.hpp"
 #include "main.h"
 
 std::vector<lvgl_button> button_map;
@@ -25,14 +23,6 @@ void refresh_all_buttons() {
   } else if (side == RIGHT) {
     lv_style_set_border_color(button_map.at(3).style, lv_color_hex(0x39FF14));
     lv_style_set_text_color(button_map.at(3).style, lv_color_hex(0x39FF14));
-  }
-
-  if (wingConfig == ENABLED) {
-    lv_style_set_border_color(button_map.at(4).style, lv_color_hex(0x39FF14));
-    lv_style_set_text_color(button_map.at(4).style, lv_color_hex(0x39FF14));
-  } else if (wingConfig == DISABLED) {
-    lv_style_set_border_color(button_map.at(5).style, lv_color_hex(0x39FF14));
-    lv_style_set_text_color(button_map.at(5).style, lv_color_hex(0x39FF14));
   }
 
   if (autonType == PLACEHOLDER_1) {
@@ -93,12 +83,6 @@ static void event_handler(lv_event_t *e) {
       break;
     case 3:
       side = RIGHT;
-      break;
-    case 4:
-      wingConfig = ENABLED;
-      break;
-    case 5:
-      wingConfig = DISABLED;
       break;
     case 6:
       autonType = PLACEHOLDER_1;

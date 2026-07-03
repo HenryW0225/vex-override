@@ -1,200 +1,124 @@
 #include "barc/distanceReset.hpp"
-#include "barc/log.hpp"
-#include "barc/pose.hpp"
-#include "util.hpp"
+#include "barc/chassis.hpp"
 #include <cmath>
 
 using namespace barc;
 
-bool barc::distanceResetFront(Odometry &odom, pros::Distance &distance) {
-  Pose pose = odom.getPose();
+const double MM_TO_INCHES = 25.4;
 
-  float x = pose.x;
-  float y = pose.y;
-  float theta = sanitizeAngle(pose.theta, false);
+// DistanceSensor
+DistanceSensor::DistanceSensor(pros::Distance &sensor, double s_x, double s_y, double sensor_heading_offset)
+    : sensor(sensor), s_x(s_x), s_y(s_y), sensor_heading_offset(sensor_heading_offset) {}
 
-  const float MM_TO_INCH = 25.4;
-  float distanceValue = distance.get() / MM_TO_INCH;
+pros::Distance &DistanceSensor::getSensor() { return sensor; }
 
-  if (distanceValue > 48 || distanceValue < 0) {
-    return false;
+double DistanceSensor::getOffsetX() { return s_x; }
+
+double DistanceSensor::getOffsetY() { return s_y; }
+
+double DistanceSensor::getSensorAngleOffset() { return sensor_heading_offset; }
+
+double DistanceSensor::calculatePosition(double imu_heading, double field_half_size) {
+  double sensorReading = sensor.get() / MM_TO_INCHES;
+
+  if (sensorReading < 0 || sensorReading > 200) {
+    return -1; // Don't reset if reading is clearly garbage
   }
 
-  float angle, angleRad, distanceToWall, newOdomPos;
+  double sensor_heading_deg = sensor_heading_offset + imu_heading;
 
-  const float wallDistanceFromCenter = 67.8;
-
-  if (x < 0 && y < 0) { // third quadrant (-x, -y)
-    if (theta > 260 && theta < 280) {
-      angle = theta - 270;
-      angleRad = angle * M_PI / 180;
-
-      distanceToWall = distanceValue * cos(angleRad);
-      logMessage(TRACE, "%f\n", distanceToWall);
-
-      newOdomPos = wallDistanceFromCenter - distanceToWall;
-
-      // odom.setPose(Pose(-newOdomPos, y, theta), false);
-      logMessage(DEBUG, "{%.1f, %.1f, %.1f}, new x pos reset: %.2f, {%.1f, %.1f, %.1f}, distance reading: %.2f\n", x, y,
-                 theta, newOdomPos, -newOdomPos, y, theta, distanceValue);
-    }
-
-    else {
-      return false;
-    }
+  double heading = fmod(sensor_heading_deg, 360.0);
+  if (heading < 0) {
+    heading += 360;
   }
 
-  else if (x < 0 && y > 0) { // second quadrant (-x, +y)
-    if (theta > 260 && theta < 280) {
-      angle = theta - 270;
-      angleRad = angle * M_PI / 180;
+  bool resettingX = false;
+  double wallAngle = 0;
+  double wallSign = 1.0;
 
-      distanceToWall = distanceValue * cos(angleRad);
-      logMessage(TRACE, "%f\n", distanceToWall);
+  // Identify which wall we are looking at
+  if (heading <= 45 || heading >= 315) {
+    resettingX = false;
+    wallAngle = 0;
+    wallSign = 1.0;
+  } // North (+Y)
+  else if (heading > 45 && heading <= 135) {
+    resettingX = true;
+    wallAngle = 90;
+    wallSign = 1.0;
+  } // East (+X)
+  else if (heading > 135 && heading <= 225) {
+    resettingX = false;
+    wallAngle = 180;
+    wallSign = -1.0;
+  } // South (-Y)
+  else {
+    resettingX = true;
+    wallAngle = 270;
+    wallSign = -1.0;
+  } // West (-X)
 
-      newOdomPos = wallDistanceFromCenter - distanceToWall;
+  // Calculate the perpendicular distance from sensor to wall
+  double angleErrorRad = (heading - wallAngle) * M_PI / 180.0;
+  double perpendicularDistance = sensorReading * cos(angleErrorRad);
 
-      // odom.setPose(Pose(-newOdomPos, y, theta), false);
-      logMessage(DEBUG, "{%.1f, %.1f, %.1f}, new x pos reset: %.2f, {%.1f, %.1f, %.1f}\n", x, y, theta, newOdomPos,
-                 -newOdomPos, y, theta);
-    }
+  // Convert robot heading to radians
+  double thetaRad = imu_heading * M_PI / 180.0;
+  double rotatedOffset;
 
-    else {
-      return false;
-    }
+  if (resettingX) {
+    // Contribution of the sensor's X/Y physical position to the X-axis distance
+    rotatedOffset = (s_x * cos(thetaRad)) + (s_y * sin(thetaRad));
+  } else {
+    // Contribution of the sensor's X/Y physical position to the Y-axis distance
+    rotatedOffset = (-s_x * sin(thetaRad)) + (s_y * cos(thetaRad));
   }
 
-  return true;
+  // Final Position Calculation
+  double wallToCenter = perpendicularDistance + (wallSign * rotatedOffset);
+  double actualPos = wallSign * (field_half_size - wallToCenter);
+
+  return actualPos;
 }
 
-bool barc::distanceResetLeft(Odometry &odom, pros::Distance &distance) {
-  Pose pose = odom.getPose();
-
-  float x = pose.x;
-  float y = pose.y;
-  float theta = sanitizeAngle(pose.theta, false);
-
-  const float MM_TO_INCH = 25.4;
-  float distanceValue = distance.get() / MM_TO_INCH;
-
-  if (distanceValue > 48 || distanceValue < 0) {
-    return false;
-  }
-
-  float angle, angleRad, distanceToWall, newOdomPos;
-
-  const float wallDistanceFromCenter = 67.3;
-
-  if (x < 0 && y < 0) { // third quadrant (-x, -y)
-    if (theta > 260 && theta < 280) {
-      angle = theta - 270;
-      angleRad = angle * M_PI / 180;
-
-      distanceToWall = distanceValue * cos(angleRad);
-      logMessage(TRACE, "%f\n", distanceToWall);
-
-      newOdomPos = wallDistanceFromCenter - distanceToWall;
-
-      // odom.setPose(Pose(x, -newOdomPos, theta), false);
-      logMessage(DEBUG, "{%.1f, %.1f, %.1f}, new y pos reset: %.2f, {%.1f, %.1f, %.1f}\n", x, y, theta, newOdomPos, x,
-                 newOdomPos, theta);
-    }
-
-    else {
-      return false;
-    }
-  }
-
-  return true;
+// DistanceReset
+DistanceReset::DistanceReset(barc::DistanceSensor &front, barc::DistanceSensor &back, barc::DistanceSensor &left,
+                             barc::DistanceSensor &right, double field_half_size)
+    : front_sensor(front), back_sensor(back), left_sensor(left), right_sensor(right), field_half_size(field_half_size) {
 }
 
-bool barc::distanceResetRight(Odometry &odom, pros::Distance &distance) {
-  Pose pose = odom.getPose();
+void DistanceReset::resetPositionFront(barc::Chassis &chassis) {
+  float offset = front_sensor.calculatePosition(chassis.getOdometry().getPose().theta, field_half_size);
 
-  float x = pose.x;
-  float y = pose.y;
-  float theta = sanitizeAngle(pose.theta, false);
-
-  const float MM_TO_INCH = 25.4;
-  float distanceValue = distance.get() / MM_TO_INCH;
-
-  if (distanceValue > 48 || distanceValue < 0) {
-    return false;
+  if (offset != -1) {
+    chassis.getOdometry().setPose({chassis.getOdometry().getPose().x, offset, chassis.getOdometry().getPose().theta},
+                                  false);
   }
-
-  float angle, angleRad, distanceToWall, newOdomPos;
-
-  const float wallDistanceFromCenter = 66.6;
-
-  if (x < 0 && y > 0) { // second quadrant (-x, +y)
-    if (theta > 260 && theta < 280) {
-      angle = theta - 270;
-      angleRad = angle * M_PI / 180;
-
-      distanceToWall = distanceValue * cos(angleRad);
-      logMessage(TRACE, "%f\n", distanceToWall);
-
-      newOdomPos = wallDistanceFromCenter - distanceToWall;
-
-      // odom.setPose(Pose(x, newOdomPos, theta), false);
-      logMessage(DEBUG, "{%.1f, %.1f, %.1f}, new y pos reset: %.2f, {%.1f, %.1f, %.1f}\n", x, y, theta, newOdomPos, x,
-                 newOdomPos, theta);
-    }
-
-    else {
-      return false;
-    }
-  }
-
-  return true;
 }
 
-bool barc::angleResetRight(Odometry &odom, pros::Distance &distanceFront, pros::Distance &distanceBack) {
-  Pose pose = odom.getPose();
+void DistanceReset::resetPositionBack(barc::Chassis &chassis) {
+  float offset = back_sensor.calculatePosition(chassis.getOdometry().getPose().theta, field_half_size);
 
-  float x = pose.x;
-  float y = pose.y;
-  float theta = sanitizeAngle(pose.theta, false);
-
-  const float MM_TO_INCH = 25.4;
-  const float buildError = 0.2;
-  float distanceFrontValue = distanceFront.get() / MM_TO_INCH;
-  float distanceBackValue = distanceBack.get() / MM_TO_INCH;
-  distanceBackValue += buildError;
-
-  float opposite = distanceFrontValue - distanceBackValue; // distance between readings
-  const float adjacent = 10.5;                             // distance between distance sensors
-  float angleRad = atan(opposite / adjacent);
-  float angleDeg = angleRad * 180 / M_PI;
-
-  if (theta < 10 || theta > 350) {
-    float newTheta = sanitizeAngle(0 + angleDeg, false);
-    // odom.setPose(Pose(x, y, newTheta), false);
-    logMessage(DEBUG, "new theta reset: %.2f (old was %.2f)\n", newTheta, theta);
-    return true;
-  } else if (theta > 80 && theta < 100) {
-    float newTheta = sanitizeAngle(90 + angleDeg, false);
-    // odom.setPose(Pose(x, y, newTheta), false);
-    logMessage(DEBUG, "new theta reset: %.2f (old was %.2f)\n", newTheta, theta);
-    return true;
-  } else if (theta > 170 && theta < 190) {
-    float newTheta = sanitizeAngle(180 + angleDeg, false);
-    // odom.setPose(Pose(x, y, newTheta), false);
-    logMessage(DEBUG, "new theta reset: %.2f (old was %.2f)\n", newTheta, theta);
-    return true;
-  } else if (theta > 260 && theta < 280) {
-    float newTheta = sanitizeAngle(270 + angleDeg, false);
-    // odom.setPose(Pose(x, y, newTheta), false);
-    logMessage(DEBUG, "new theta reset: %.2f (old was %.2f)\n", newTheta, theta);
-    return true;
+  if (offset != -1) {
+    chassis.getOdometry().setPose({chassis.getOdometry().getPose().x, offset, chassis.getOdometry().getPose().theta},
+                                  false);
   }
-
-  return false;
 }
 
-bool barc::resetRight(Odometry &odom, pros::Distance &distanceFront, pros::Distance &distanceBack) {
-  bool angleReset = angleResetRight(odom, distanceFront, distanceBack);
-  bool distanceReset = distanceResetRight(odom, distanceFront);
+void DistanceReset::resetPositionLeft(barc::Chassis &chassis) {
+  float offset = left_sensor.calculatePosition(chassis.getOdometry().getPose().theta, field_half_size);
 
-  return angleReset && distanceReset;
+  if (offset != -1) {
+    chassis.getOdometry().setPose({offset, chassis.getOdometry().getPose().y, chassis.getOdometry().getPose().theta},
+                                  false);
+  }
+}
+
+void DistanceReset::resetPositionRight(barc::Chassis &chassis) {
+  float offset = right_sensor.calculatePosition(chassis.getOdometry().getPose().theta, field_half_size);
+
+  if (offset != -1) {
+    chassis.getOdometry().setPose({chassis.getOdometry().getPose().x, offset, chassis.getOdometry().getPose().theta},
+                                  false);
+  }
 }
