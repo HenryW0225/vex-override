@@ -192,6 +192,7 @@ void Odometry::updateDrivetrain() {
   // get the current sensor values
   float leftRaw = leftMotors->getDistanceTraveled();
   float rightRaw = rightMotors->getDistanceTraveled();
+
   float imuRaw = degToRad(reduce_negative_180_to_180(imu.get_scaled_rotation()));
 
   if (imuRaw == infinity()) {
@@ -271,7 +272,6 @@ void Odometry::run() {
       prevImu = degToRad(reduce_negative_180_to_180(imu.get_scaled_rotation()));
 
       pros::delay(10);
-
       uint32_t last = pros::c::millis();
       while (true) {
         if (type == VERTICAL_ONLY) {

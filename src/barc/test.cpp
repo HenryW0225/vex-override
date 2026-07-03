@@ -1,5 +1,4 @@
 #include "barc/test.hpp"
-#include "config.hpp"
 #include "pros/misc.hpp"
 #include <cmath>
 
@@ -32,19 +31,20 @@ void barc::test::trackDistanceDriverControl(Chassis &chassis, Odometry &odometry
   while (true) {
     if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)) {
       Pose pose = odometry.getPose();
-      double error = sqrt(pow(pose.x - 24, 2) + pow(pose.y - 24, 2));
+      double error = sqrt(pow(pose.x - 0, 2) + pow(pose.y - 0, 2));
       printf("%lf,(%lf %lf %lf),%lf,%lf%%\n", sumOfDistance, pose.x, pose.y, pose.theta, error,
              error / sumOfDistance * 100);
 
-      odometry.setPose({24, 24, 90}, false);
+      odometry.setPose({0, 0, 0}, false);
       sumOfDistance = 0;
-      oldX = 24;
-      oldY = 24;
+      oldX = 0;
+      oldY = 0;
 
       isEnabled = !isEnabled;
     }
 
     if (!isEnabled) {
+      pros::delay(20);
       continue;
     }
 

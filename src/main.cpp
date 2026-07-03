@@ -1,7 +1,6 @@
 #include "main.h"
 #include "barc/chassis.hpp"
 #include "barc/log.hpp"
-#include "barc/scorer.hpp"
 #include "config.hpp"
 #include "pros/misc.h"
 #include "pros/rtos.hpp"
@@ -32,9 +31,6 @@ void initialize() {
 
   chassis.getOdometry().run();
   chassis.run();
-  scorer.runTask();
-
-  scorer.setArmTargetGoal(MIDDLE_GOAL);
 
   lvgl_screen_init();
   ai_sensor.reset();
@@ -152,6 +148,8 @@ void opcontrol() {
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
 
   uint32_t last = pros::c::millis();
+
+  test::trackDistanceDriverControl(chassis, drivetrainOdometry, controller);
   while (true) {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
     int leftX = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_X);

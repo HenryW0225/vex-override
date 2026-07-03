@@ -498,6 +498,7 @@ void Chassis::moveToPointInternal(Movement movement) {
 
     // delay to save resources
     pros::delay(10);
+    logMessage(DEBUG, "Current location: %f, %f, %f\n", lastPose.x, lastPose.y, lastPose.theta);
   }
 
   logMessage(DEBUG, "Finished movement to %f, %f\n", movement.x, movement.y);

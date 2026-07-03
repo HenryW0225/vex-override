@@ -205,5 +205,5 @@ void lvgl_screen_init() {
 
   refresh_all_buttons();
 
-  pros::Task screen_task(refresh_screen_loop);
+  static pros::Task screen_task(refresh_screen_loop);
 }

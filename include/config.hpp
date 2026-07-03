@@ -1,15 +1,12 @@
 #pragma once
 
-#include "barc/api.hpp"
 #include "barc/chassis.hpp"
-#include "barc/imu.hpp"
 #include "barc/pid.hpp"
-#include "barc/stopwatch.h"
-#include "pros/adi.hpp"
+#include "barc/scorer.hpp"
 #include "pros/ai_vision.hpp"
-#include "pros/distance.hpp"
-#include "pros/imu.hpp"
+#include "pros/misc.hpp"
 #include "pros/motor_group.hpp"
+#include "pros/rotation.hpp"
 
 extern barc::Stopwatch overallStopwatch;
 
@@ -24,7 +21,7 @@ extern barc::Chassis chassis;
 extern barc::PID curvePID;
 extern barc::PID swingPID;
 
-extern barc::Odometry twoWheelOdometry;
+extern barc::Odometry drivetrainOdometry;
 
 extern pros::Rotation horizontal;
 extern pros::Rotation vertical;
