@@ -1,7 +1,11 @@
 {
   "py/object": "pros.conductor.project.Project",
   "py/state": {
+<<<<<<< HEAD
     "project_name": "test",
+=======
+    "project_name": "Test",
+>>>>>>> main
     "target": "v5",
     "templates": {
       "kernel": {

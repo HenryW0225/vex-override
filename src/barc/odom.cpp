@@ -1,8 +1,6 @@
 #include "barc/odom.hpp"
-#include "barc/imu.hpp"
 #include "barc/util.hpp"
 #include "log.hpp"
-#include "pros/rtos.h"
 #include "pros/rtos.hpp"
 
 using namespace barc;

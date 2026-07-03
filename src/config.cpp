@@ -1,9 +1,11 @@
 #include "config.hpp"
 #include "barc/allianceColor.hpp"
+#include "barc/distanceReset.hpp"
 #include "barc/odom.hpp"
 #include "barc/pid.hpp"
 #include "barc/trackingWheel.hpp"
 #include "main.h"
+#include "pros/distance.hpp"
 #include <cmath>
 
 // default alliance color (can be changed on brain)
@@ -40,7 +42,7 @@ pros::MotorGroup rightMotors{
 
 // vertical odometry wheel port, diameter, and distance
 
-#define VERTICAL_PORT -15
+#define VERTICAL_PORT -100
 #define VERTICAL_WHEEL_DIAMETER 2
 #define VERTICAL_DISTANCE -0.5
 
@@ -49,7 +51,7 @@ TrackingWheel verticalWheel{&vertical, VERTICAL_WHEEL_DIAMETER, VERTICAL_DISTANC
 
 // horizontal odometry wheel port, diameter, and distance
 
-#define HORIZONTAL_PORT 16
+#define HORIZONTAL_PORT -100
 #define HORIZONTAL_WHEEL_DIAMETER 2
 #define HORIZONTAL_DISTANCE -2
 
@@ -69,12 +71,8 @@ Inertial imu{IMU_PORT, IMU_SCALE};
 
 Odometry twoWheelOdometry{&verticalWheel, &horizontalWheel, imu, barc::OdometryType::VERTICAL_HORIZONTAL};
 
-// lateralPID = forward/backward movement
-// curvePID = curve movement in move to point & move to pose
-// angularPID = turning movement
-// swingPID = swing movement
-
 // PID constants
+
 DynamicPID lateralPID_2ft{.pid = PID{10, 0, 60}, .minThreshold = 0, .maxThreshold = 30};
 DynamicPID lateralPID_4ft{.pid = PID{7, 0, 60}, .minThreshold = 30, .maxThreshold = 200};
 
@@ -89,9 +87,7 @@ DynamicPID angularPID_180{.pid = PID{1.6, 0, 10.4}, .minThreshold = 140, .maxThr
 PID curvePID{5.0, 0, 10};
 PID swingPID{3.0, 0, 10};
 
-// when to exit in turning movements
-
-// 1 200, 3 500
+// Exit conditions - when to exit in turning movements
 
 ExitCondition angularSmallExit{
     0.3, // small error range, in degrees
@@ -149,32 +145,38 @@ Chassis chassis{
     swingSmallExit,
     slew};
 
-#define SCORER_MOTOR -5
-#define ARM_ROTATION -7
-#define PTO_PISTON_PORT 'G'
+#define SCORER_MOTOR 7
+#define ARM_ROTATION -100
 
-pros::Motor scorerMotor{SCORER_MOTOR, pros::MotorGears::red, pros::MotorUnits::degrees};
+// scoring mechanism configuration
+
+pros::Motor cascadeMotor{SCORER_MOTOR, pros::MotorGears::blue, pros::MotorUnits::degrees};
 pros::Rotation armRotation{ARM_ROTATION};
-Piston ptoPiston{{PTO_PISTON_PORT}};
 
-Scorer scorer{scorerMotor, armRotation, ptoPiston};
+Cascade cascade{cascadeMotor, armRotation};
 
-#define SCORING_PISTON_PORT 'A'
+// distance resets
 
-Piston scoringPiston{{SCORING_PISTON_PORT}};
+pros::Distance front_sensor{1};
+pros::Distance left_sensor{2};
+pros::Distance right_sensor{3};
+pros::Distance back_sensor{4};
 
-#define LOADER_PISTON_PORT 'H'
+double distanceFrontOffsetX = 0;
+double distanceFrontOffsetY = 6.5;
+double distanceLeftOffsetX = -6.5;
+double distanceLeftOffsetY = 0;
+double distanceRightOffsetX = 6.5;
+double distanceRightOffsetY = 0;
+double distanceBackOffsetX = 0;
+double distanceBackOffsetY = -6.5;
 
-Piston loaderPiston{{LOADER_PISTON_PORT}};
+barc::DistanceSensor distanceFront{front_sensor, distanceFrontOffsetX, distanceFrontOffsetY, 0};
+barc::DistanceSensor distanceLeft{left_sensor, distanceLeftOffsetX, distanceLeftOffsetY, 90};
+barc::DistanceSensor distanceRight{right_sensor, distanceRightOffsetX, distanceRightOffsetY, -90};
+barc::DistanceSensor distanceBack{back_sensor, distanceBackOffsetX, distanceBackOffsetY, 180};
 
-#define WING_PISTON_PORT_1 'E'
-#define WING_PISTON_PORT_2 'F'
-
-Piston wingPiston{{WING_PISTON_PORT_1, WING_PISTON_PORT_2}};
-
-#define HOOD_PISTON_PORT 'B'
-
-Piston hoodPiston{{HOOD_PISTON_PORT}};
+barc::DistanceReset distanceReset{distanceFront, distanceBack, distanceLeft, distanceRight, 72};
 
 // Vision AI sensors
 

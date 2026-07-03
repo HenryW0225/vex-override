@@ -156,11 +156,14 @@ void opcontrol() {
 
     chassis.arcade(leftY, leftX);
 
-    if (!controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
-      continue;
+    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
+      cascade.move(127);
+    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
+      cascade.move(-127);
+    } else {
+      cascade.move(0);
     }
-
-    ai_sensor.get_object_count(); // flush
+    /*ai_sensor.get_object_count(); // flush
     pros::delay(50);
     int count = ai_sensor.get_object_count();
 
@@ -211,7 +214,7 @@ void opcontrol() {
 
     if (!tagFound) {
       printf("No tag in view\n\n");
-    }
+    }*/
 
     pros::c::task_delay_until(&last, 60);
   }

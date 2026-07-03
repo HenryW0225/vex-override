@@ -10,7 +10,7 @@
 #include "pid.hpp"
 #include "piston.hpp"
 #include "pose.hpp"
-#include "scorer.hpp"
+#include "scoringMech.hpp"
 #include "stopwatch.h"
 #include "test.hpp"
 #include "timer.hpp"
