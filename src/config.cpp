@@ -24,7 +24,7 @@ pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
 // left side of drivetrain motors (negative means reversed)
 
-#define LEFT_MOTOR_PORT_F -11
+#define LEFT_MOTOR_PORT_F -12
 #define LEFT_MOTOR_PORT_B -1
 #define LEFT_MOTOR_PORT_5W -2
 
