@@ -125,3 +125,28 @@ void barc::test::pistonTest(Piston &piston, pros::Controller &controller, int nu
     }
   }
 }
+
+void barc::test::DanisTurnTest(Chassis &chassis) {
+  chassis.setMovementsEnabled(true);
+  chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
+  imu.tare_rotation();
+
+  double current;
+  double cur_time = 0;
+  uint32_t start_time = pros::c::millis();
+  double start = imu.get_rotation();
+  double previous = imu.get_rotation();
+  chassis.arcade(0, 127);
+
+  while (cur_time < 15000) {
+    current = imu.get_rotation();
+
+    if (floor((current - start) / 120.0) > floor((previous - start) / 120.0)) {
+      logMessage(INFO, "Time to rotate 120 degrees: %d ms\n", pros::c::millis() - start_time);
+      previous = current;
+    }
+
+    pros::delay(10);
+    cur_time += 10;
+  }
+}
