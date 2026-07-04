@@ -35,4 +35,16 @@ private:
   pros::Motor &motor;
 };
 
+class Intake {
+public:
+  Intake(pros::Motor &motor);
+
+  void move(int voltage);
+
+  void setBrakeMode(pros::motor_brake_mode_e brakeMode);
+
+private:
+  pros::Motor &motor;
+};
+
 } // namespace barc

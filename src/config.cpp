@@ -152,6 +152,9 @@ pros::Rotation armRotation{ARM_ROTATION};
 
 Cascade cascade{cascadeMotor, armRotation};
 
+pros::Motor intakeMotor{-16, pros::MotorGears::blue, pros::MotorUnits::degrees};
+Intake intake{intakeMotor};
+
 // distance resets
 
 pros::Distance front_sensor{1};

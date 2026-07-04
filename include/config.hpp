@@ -60,6 +60,9 @@ extern barc::Cascade cascade;
 // Fourbar
 extern barc::FourBar fourBar;
 
+// Intake
+extern barc::Intake intake;
+
 // Distance resets
 extern barc::DistanceSensor distanceFront;
 extern barc::DistanceSensor distanceLeft;
