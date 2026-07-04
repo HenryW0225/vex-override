@@ -3,6 +3,7 @@
 #include "barc/log.hpp"
 #include "config.hpp"
 #include "pros/misc.h"
+#include "pros/motors.h"
 #include "pros/rtos.hpp"
 #include <map>
 
@@ -160,6 +161,34 @@ void opcontrol() {
       cascade.move(-127);
     } else {
       cascade.move(0);
+    }
+
+    double previous = chassis.getOdometry().getPose().theta;
+    int cur_time = 0;
+    uint32_t delta = 0;
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_R1)) {
+      chassis.setMovementsEnabled(true);
+      chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
+
+      double current;
+      imu.tare_rotation();
+      last = pros::c::millis();
+      double start = imu.get_rotation();
+      double previous = imu.get_rotation();
+      chassis.arcade(0, 127);
+
+      while (cur_time < 15000) {
+        current = imu.get_rotation();
+
+        if (((int)current - start) / 120 > ((int)previous - start) / 120) {
+          delta = pros::c::millis() - last;
+          logMessage(INFO, "Time to rotate 120 degrees: %d ms\n", delta);
+          previous = current;
+        }
+
+        pros::delay(10);
+        cur_time += 10;
+      }
     }
     /*ai_sensor.get_object_count(); // flush
     pros::delay(50);

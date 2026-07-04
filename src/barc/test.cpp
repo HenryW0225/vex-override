@@ -101,7 +101,7 @@ void barc::test::turnToHeading(Chassis &chassis, Odometry &odometry) {
   std::vector<int> headings_30deg = {30, 60, 90, 120, 150, 180, 210};
   std::vector<int> headings_180deg = {180, 0, 180, 0, 180, 0, 180};
 
-  auto headings = headings_180deg; // set this to test a specific set of headings
+  auto headings = headings_90deg; // set this to test a specific set of headings
 
   for (int heading : headings) {
     chassis.turnToHeading(heading, {}).waitUntilDone();
