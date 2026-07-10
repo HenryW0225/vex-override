@@ -1,6 +1,7 @@
 #include "main.h"
 #include "barc/chassis.hpp"
 #include "barc/log.hpp"
+#include "barc/test.hpp"
 #include "config.hpp"
 #include "pros/misc.h"
 #include "pros/rtos.hpp"
@@ -34,6 +35,7 @@ void initialize() {
   chassis.run();
 
   lvgl_screen_init();
+
   ai_sensor.reset();
   ai_sensor.enable_detection_types(pros::AivisionModeType::tags);
   ai_sensor.set_tag_family(pros::AivisionTagFamily::tag_21H7);
@@ -150,6 +152,14 @@ void opcontrol() {
 
   uint32_t last = pros::c::millis();
 
+  leftMotors.tare_position_all();
+  pros::delay(10000);
+  // rotate ONE left drive wheel by hand EXACTLY 1.0 full revolution
+  auto pos = leftMotors.get_position_all();
+  printf("deg: %f\n", pos[0]);
+  logMessage(DEBUG, "deg: %f\n", pos[0]);
+  // test::distanceResetTest(chassis, chassis.getOdometry(), distanceReset, controller);
+
   while (true) {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
     int leftX = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_X);
@@ -163,87 +173,6 @@ void opcontrol() {
     } else {
       cascade.move(0);
     }
-
-    double previous = chassis.getOdometry().getPose().theta;
-    int cur_time = 0;
-    uint32_t delta = 0;
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_R1)) {
-      chassis.setMovementsEnabled(true);
-      chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
-
-      double current;
-      imu.tare_rotation();
-      last = pros::c::millis();
-      double start = imu.get_rotation();
-      double previous = imu.get_rotation();
-      chassis.arcade(0, 127);
-
-      while (cur_time < 15000) {
-        current = imu.get_rotation();
-
-        if (floor((current - start) / 120.0) > floor((previous - start) / 120.0)) {
-          delta = pros::c::millis() - last;
-          logMessage(INFO, "Time to rotate 120 degrees: %d ms\n", delta);
-          previous = current;
-        }
-
-        pros::delay(10);
-        cur_time += 10;
-      }
-    }
-    /*ai_sensor.get_object_count(); // flush
-    pros::delay(50);
-    int count = ai_sensor.get_object_count();
-
-    printf("Object count: %d\n", count);
-
-    bool tagFound = false;
-
-    const double FOCAL_LENGTH = 162.5;
-    const double TAG_WIDTH_INCHES = 1.0;
-
-    if (count > 0) {
-      auto objects = ai_sensor.get_all_objects();
-
-      for (const auto &object : objects) {
-        if (object.type != pros::E_AIVISION_DETECTED_TAG) {
-          continue;
-        }
-
-        tagFound = true;
-
-        int x0 = object.object.tag.x0;
-        int x1 = object.object.tag.x1;
-        int x2 = object.object.tag.x2;
-        int x3 = object.object.tag.x3;
-
-        int tagCenterX = (x0 + x1 + x2 + x3) / 4 - 160;
-
-        int minX = std::min({x0, x1, x2, x3});
-        int maxX = std::max({x0, x1, x2, x3});
-        int pixelWidth = maxX - minX;
-
-        double distY = 0.0;
-        double distX = 0.0;
-
-        if (pixelWidth > 0) {
-          distY = (TAG_WIDTH_INCHES * FOCAL_LENGTH) / pixelWidth;
-          distX = distY * (tagCenterX / FOCAL_LENGTH);
-        }
-
-        int id = object.id;
-        printf("Tag ID: %d\n", id);
-        printf("X offset (pixels): %d\n", tagCenterX);
-        printf("Pixel width: %d\n", pixelWidth);
-        printf("Forward dist (Y): %.2f in\n", distY);
-        printf("Lateral dist (X): %.2f in\n\n", distX);
-      }
-    }
-
-    if (!tagFound) {
-      printf("No tag in view\n\n");
-    }*/
-
     pros::c::task_delay_until(&last, 60);
   }
 }

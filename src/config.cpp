@@ -3,6 +3,7 @@
 #include "barc/distanceReset.hpp"
 #include "barc/odom.hpp"
 #include "barc/pid.hpp"
+#include "barc/pose.hpp"
 #include "barc/trackingWheel.hpp"
 #include "main.h"
 #include "pros/distance.hpp"
@@ -13,9 +14,6 @@ AllianceColor color = barc::RED;
 
 // side of field to run auton (can be changed on brain)
 AutonSide side = barc::LEFT;
-
-// wing configuration (can be changed on brain)
-WingConfiguration wingConfig = barc::ENABLED;
 
 // auton program to run by default (can be changed on brain)
 AutonType autonType = barc::SKILLS;
@@ -61,10 +59,7 @@ TrackingWheel horizontalWheel{&horizontal, HORIZONTAL_WHEEL_DIAMETER, HORIZONTAL
 // inertial sensor (IMU_SCALE is how much the imu reports when the robot spins 360 deg)
 
 #define IMU_PORT 20
-// #define IMU_SCALE 359.802 // v1
-// #define IMU_SCALE 360.398 // v2
-// #define IMU_SCALE 360.29288 // v3
-#define IMU_SCALE 359.4386 // v4
+#define IMU_SCALE 359.25
 // #define IMU_SCALE 360.0   // testing
 
 Inertial imu{IMU_PORT, IMU_SCALE};
@@ -114,7 +109,7 @@ ExitCondition swingLargeExit{5, 300};
 
 // physical configuration of drivetrain
 
-const float trackWidth = 11;
+const float trackWidth = 10.3125;
 const float wheelDiameter = 3.25;
 const float rpm = 450;
 const float slew = 10;
@@ -158,25 +153,25 @@ Cascade cascade{cascadeMotor, armRotation};
 // distance resets
 
 pros::Distance front_sensor{1};
-pros::Distance left_sensor{2};
+pros::Distance left_sensor{17};
 pros::Distance right_sensor{3};
 pros::Distance back_sensor{4};
 
 double distanceFrontOffsetX = 0;
 double distanceFrontOffsetY = 6.5;
-double distanceLeftOffsetX = -6.5;
-double distanceLeftOffsetY = 0;
+double distanceLeftOffsetX = -6.78;
+double distanceLeftOffsetY = 2.75;
 double distanceRightOffsetX = 6.5;
 double distanceRightOffsetY = 0;
 double distanceBackOffsetX = 0;
 double distanceBackOffsetY = -6.5;
 
 barc::DistanceSensor distanceFront{front_sensor, distanceFrontOffsetX, distanceFrontOffsetY, 0};
-barc::DistanceSensor distanceLeft{left_sensor, distanceLeftOffsetX, distanceLeftOffsetY, 90};
-barc::DistanceSensor distanceRight{right_sensor, distanceRightOffsetX, distanceRightOffsetY, -90};
+barc::DistanceSensor distanceLeft{left_sensor, distanceLeftOffsetX, distanceLeftOffsetY, -90};
+barc::DistanceSensor distanceRight{right_sensor, distanceRightOffsetX, distanceRightOffsetY, 90};
 barc::DistanceSensor distanceBack{back_sensor, distanceBackOffsetX, distanceBackOffsetY, 180};
 
-barc::DistanceReset distanceReset{distanceFront, distanceBack, distanceLeft, distanceRight, 72};
+barc::DistanceReset distanceReset{distanceFront, distanceBack, distanceLeft, distanceRight, 70.25};
 
 // Vision AI sensors
 

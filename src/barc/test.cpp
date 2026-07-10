@@ -125,3 +125,27 @@ void barc::test::pistonTest(Piston &piston, pros::Controller &controller, int nu
     }
   }
 }
+
+void barc::test::distanceResetTest(Chassis &chassis, Odometry &odometry, DistanceReset &distanceReset,
+                                   pros::Controller &controller) {
+  while (true) {
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
+      odometry.setPose({48, -48, 90}, false);
+    }
+
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)) {
+      distanceReset.resetPositionFront(chassis);
+    }
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_DOWN)) {
+      distanceReset.resetPositionBack(chassis);
+    }
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
+      distanceReset.resetPositionLeft(chassis);
+    }
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
+      distanceReset.resetPositionRight(chassis);
+    }
+
+    pros::delay(10);
+  }
+}

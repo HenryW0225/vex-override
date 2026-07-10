@@ -1,5 +1,6 @@
 #include "barc/distanceReset.hpp"
 #include "barc/chassis.hpp"
+#include "barc/log.hpp"
 #include <cmath>
 
 using namespace barc;
@@ -18,11 +19,13 @@ double DistanceSensor::getOffsetY() { return s_y; }
 
 double DistanceSensor::getSensorAngleOffset() { return sensor_heading_offset; }
 
-double DistanceSensor::calculatePosition(double imu_heading, double field_half_size) {
-  double sensorReading = sensor.get() / MM_TO_INCHES;
+void DistanceSensor::resetPosition(Odometry &odometry, double imu_heading, double field_half_size) {
+  float sensorReading = (float)sensor.get() / MM_TO_INCHES;
+
+  logMessage(DEBUG, "[Inches] Sensor reading: %.2f in\n", sensorReading);
 
   if (sensorReading < 0 || sensorReading > 200) {
-    return -1; // Don't reset if reading is clearly garbage
+    return; // Don't reset if reading is clearly garbage
   }
 
   double sensor_heading_deg = sensor_heading_offset + imu_heading;
@@ -76,9 +79,15 @@ double DistanceSensor::calculatePosition(double imu_heading, double field_half_s
 
   // Final Position Calculation
   double wallToCenter = perpendicularDistance + (wallSign * rotatedOffset);
-  double actualPos = wallSign * (field_half_size - wallToCenter);
+  float actualPos = (float)(wallSign * (field_half_size - wallToCenter));
 
-  return actualPos;
+  logMessage(DEBUG, "Resetting %s to %.2f in\n", resettingX ? "X" : "Y", actualPos);
+
+  if (resettingX) {
+    odometry.setPose({actualPos, odometry.getPose().y, odometry.getPose().theta}, false);
+  } else {
+    odometry.setPose({odometry.getPose().x, actualPos, odometry.getPose().theta}, false);
+  }
 }
 
 // DistanceReset
@@ -88,37 +97,17 @@ DistanceReset::DistanceReset(barc::DistanceSensor &front, barc::DistanceSensor &
 }
 
 void DistanceReset::resetPositionFront(barc::Chassis &chassis) {
-  float offset = front_sensor.calculatePosition(chassis.getOdometry().getPose().theta, field_half_size);
-
-  if (offset != -1) {
-    chassis.getOdometry().setPose({chassis.getOdometry().getPose().x, offset, chassis.getOdometry().getPose().theta},
-                                  false);
-  }
+  front_sensor.resetPosition(chassis.getOdometry(), chassis.getOdometry().getPose().theta, field_half_size);
 }
 
 void DistanceReset::resetPositionBack(barc::Chassis &chassis) {
-  float offset = back_sensor.calculatePosition(chassis.getOdometry().getPose().theta, field_half_size);
-
-  if (offset != -1) {
-    chassis.getOdometry().setPose({chassis.getOdometry().getPose().x, offset, chassis.getOdometry().getPose().theta},
-                                  false);
-  }
+  back_sensor.resetPosition(chassis.getOdometry(), chassis.getOdometry().getPose().theta, field_half_size);
 }
 
 void DistanceReset::resetPositionLeft(barc::Chassis &chassis) {
-  float offset = left_sensor.calculatePosition(chassis.getOdometry().getPose().theta, field_half_size);
-
-  if (offset != -1) {
-    chassis.getOdometry().setPose({offset, chassis.getOdometry().getPose().y, chassis.getOdometry().getPose().theta},
-                                  false);
-  }
+  left_sensor.resetPosition(chassis.getOdometry(), chassis.getOdometry().getPose().theta, field_half_size);
 }
 
 void DistanceReset::resetPositionRight(barc::Chassis &chassis) {
-  float offset = right_sensor.calculatePosition(chassis.getOdometry().getPose().theta, field_half_size);
-
-  if (offset != -1) {
-    chassis.getOdometry().setPose({chassis.getOdometry().getPose().x, offset, chassis.getOdometry().getPose().theta},
-                                  false);
-  }
+  right_sensor.resetPosition(chassis.getOdometry(), chassis.getOdometry().getPose().theta, field_half_size);
 }

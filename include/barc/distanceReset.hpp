@@ -13,7 +13,7 @@ public:
   double getOffsetY();
   double getSensorAngleOffset();
 
-  double calculatePosition(double imu_heading, double field_half_size);
+  void resetPosition(Odometry &odometry, double imu_heading, double field_half_size);
 
 private:
   pros::Distance &sensor;

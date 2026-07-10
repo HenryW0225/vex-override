@@ -96,22 +96,6 @@ void Odometry::updateVerticalOnly() {
   odomPose.x += localX * -cos(avgHeading);
   odomPose.y += localX * sin(avgHeading);
   odomPose.theta = heading;
-
-  // updateUsingDistance();
-  // distance.updateOdometry(getPose());
-
-  // if (j == 100) {
-  //   printf("(%f, %f, %f)\n", odomPose.x, odomPose.y, odomPose.theta);
-  //   j = 0;
-  // } else {
-  //   j++;
-  // }
-
-  // printf("%.2f, %.2f, %.2f | %.2f, %.2f, %.2f | %.2f, %.2f, %.2f | "
-  //        "%.2f, %.2f | %.2f, %.2f | %.2f, %.2f, %.2f\n",
-  //        verticalRaw, horizontalRaw, imuRaw, deltaVertical, deltaHorizontal,
-  //        deltaImu, prevVertical, prevHorizontal, prevImu, heading,
-  //        avgHeading, localX, localY, odomPose.x, odomPose.y, odomPose.theta);
 }
 
 // int j = 0;
@@ -167,25 +151,8 @@ void Odometry::updateVerticalHorizontal() {
   odomPose.x += localX * -cos(avgHeading);
   odomPose.y += localX * sin(avgHeading);
   odomPose.theta = heading;
-
-  // updateUsingDistance();
-  // distance.updateOdometry(getPose());
-
-  // if (j == 100) {
-  //   printf("(%f, %f, %f)\n", odomPose.x, odomPose.y, odomPose.theta);
-  //   j = 0;
-  // } else {
-  //   j++;
-  // }
-
-  // printf("%.2f, %.2f, %.2f | %.2f, %.2f, %.2f | %.2f, %.2f, %.2f | "
-  //        "%.2f, %.2f | %.2f, %.2f | %.2f, %.2f, %.2f\n",
-  //        verticalRaw, horizontalRaw, imuRaw, deltaVertical, deltaHorizontal,
-  //        deltaImu, prevVertical, prevHorizontal, prevImu, heading,
-  //        avgHeading, localX, localY, odomPose.x, odomPose.y, odomPose.theta);
 }
 
-// int j = 0;
 void Odometry::updateDrivetrain() {
   // get the current sensor values
   float leftRaw = leftMotors->getDistanceTraveled();
@@ -236,22 +203,6 @@ void Odometry::updateDrivetrain() {
   odomPose.x += localY * sin(avgHeading);
   odomPose.y += localY * cos(avgHeading);
   odomPose.theta = heading;
-
-  // updateUsingDistance();
-  // distance.updateOdometry(getPose());
-
-  // if (j == 100) {
-  //   printf("(%f, %f, %f)\n", odomPose.x, odomPose.y, odomPose.theta);
-  //   j = 0;
-  // } else {
-  //   j++;
-  // }
-
-  // printf("%.2f, %.2f, %.2f | %.2f, %.2f, %.2f | %.2f, %.2f, %.2f | "
-  //        "%.2f, %.2f | %.2f, %.2f | %.2f, %.2f, %.2f\n",
-  //        verticalRaw, horizontalRaw, imuRaw, deltaVertical, deltaHorizontal,
-  //        deltaImu, prevVertical, prevHorizontal, prevImu, heading,
-  //        avgHeading, localX, localY, odomPose.x, odomPose.y, odomPose.theta);
 }
 
 void Odometry::run() {
