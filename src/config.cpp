@@ -154,22 +154,22 @@ Cascade cascade{cascadeMotor, armRotation};
 
 pros::Distance front_sensor{1};
 pros::Distance left_sensor{17};
-pros::Distance right_sensor{3};
-pros::Distance back_sensor{4};
+pros::Distance right_sensor{7};
+pros::Distance back_sensor{11};
 
 double distanceFrontOffsetX = 0;
-double distanceFrontOffsetY = 6.5;
+double distanceFrontOffsetY = 0;
 double distanceLeftOffsetX = -6.78;
 double distanceLeftOffsetY = 2.75;
-double distanceRightOffsetX = 6.5;
-double distanceRightOffsetY = 0;
-double distanceBackOffsetX = 0;
-double distanceBackOffsetY = -6.5;
+double distanceRightOffsetX = 6.78;
+double distanceRightOffsetY = 2.75;
+double distanceBackOffsetX = -2.25;
+double distanceBackOffsetY = -3.16;
 
-barc::DistanceSensor distanceFront{front_sensor, distanceFrontOffsetX, distanceFrontOffsetY, 0};
-barc::DistanceSensor distanceLeft{left_sensor, distanceLeftOffsetX, distanceLeftOffsetY, -90};
-barc::DistanceSensor distanceRight{right_sensor, distanceRightOffsetX, distanceRightOffsetY, 90};
-barc::DistanceSensor distanceBack{back_sensor, distanceBackOffsetX, distanceBackOffsetY, 180};
+barc::DistanceSensor distanceFront{front_sensor, distanceFrontOffsetX, distanceFrontOffsetY, 0, "Front"};
+barc::DistanceSensor distanceLeft{left_sensor, distanceLeftOffsetX, distanceLeftOffsetY, -90, "Left"};
+barc::DistanceSensor distanceRight{right_sensor, distanceRightOffsetX, distanceRightOffsetY, 90, "Right"};
+barc::DistanceSensor distanceBack{back_sensor, distanceBackOffsetX, distanceBackOffsetY, 180, "Back"};
 
 barc::DistanceReset distanceReset{distanceFront, distanceBack, distanceLeft, distanceRight, 70.25};
 

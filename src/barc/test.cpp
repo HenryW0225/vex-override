@@ -1,5 +1,7 @@
 #include "barc/test.hpp"
+#include "log.hpp"
 #include "pros/misc.hpp"
+#include "pros/motors.h"
 #include <cmath>
 
 using namespace barc;
@@ -128,22 +130,18 @@ void barc::test::pistonTest(Piston &piston, pros::Controller &controller, int nu
 
 void barc::test::distanceResetTest(Chassis &chassis, Odometry &odometry, DistanceReset &distanceReset,
                                    pros::Controller &controller) {
-  while (true) {
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
-      odometry.setPose({48, -48, 90}, false);
-    }
+  chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
+  chassis.getOdometry().setPose({0, 0, 90}, false);
 
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)) {
-      distanceReset.resetPositionFront(chassis);
-    }
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_DOWN)) {
-      distanceReset.resetPositionBack(chassis);
-    }
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
-      distanceReset.resetPositionLeft(chassis);
-    }
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
-      distanceReset.resetPositionRight(chassis);
+  while (true) {
+
+    int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
+    int leftX = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_X);
+
+    chassis.arcade(leftY, leftX);
+
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
+      distanceReset.fullReset(chassis, chassis.getOdometry());
     }
 
     pros::delay(10);

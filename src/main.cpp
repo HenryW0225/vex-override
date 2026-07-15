@@ -33,6 +33,7 @@ void initialize() {
 
   chassis.getOdometry().run();
   chassis.run();
+  distanceReset.run(chassis, chassis.getOdometry());
 
   lvgl_screen_init();
 
@@ -140,6 +141,8 @@ void autonomous() {
  * task, not resume it from where it left off.
  */
 void opcontrol() {
+  distanceReset.resetTask->remove();
+
   logMessage(barc::INFO, "Driver control\n");
 
   // autonomous();
@@ -151,14 +154,6 @@ void opcontrol() {
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
 
   uint32_t last = pros::c::millis();
-
-  leftMotors.tare_position_all();
-  pros::delay(10000);
-  // rotate ONE left drive wheel by hand EXACTLY 1.0 full revolution
-  auto pos = leftMotors.get_position_all();
-  printf("deg: %f\n", pos[0]);
-  logMessage(DEBUG, "deg: %f\n", pos[0]);
-  // test::distanceResetTest(chassis, chassis.getOdometry(), distanceReset, controller);
 
   while (true) {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
