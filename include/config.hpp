@@ -60,6 +60,9 @@ extern barc::Cascade cascade;
 // Fourbar
 extern barc::TwoBar twoBar;
 
+// Gripper
+extern barc::Gripper gripper;
+
 // Distance resets
 extern barc::DistanceSensor distanceFront;
 extern barc::DistanceSensor distanceLeft;

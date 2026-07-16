@@ -15,3 +15,13 @@ void Cascade::moveToPosition(int stage) {}
 TwoBar::TwoBar(pros::Motor &motor) : motor(motor) {}
 
 void TwoBar::move(int voltage) { motor.move(voltage); }
+
+void TwoBar::setBrakeMode(pros::motor_brake_mode_e brakeMode) { motor.set_brake_mode(brakeMode); }
+
+// Gripper
+
+Gripper::Gripper(pros::Motor &motor) : motor(motor) {}
+
+void Gripper::move(int voltage) { motor.move(voltage); }
+
+void Gripper::setBrakeMode(pros::motor_brake_mode_e brakeMode) { motor.set_brake_mode(brakeMode); }
