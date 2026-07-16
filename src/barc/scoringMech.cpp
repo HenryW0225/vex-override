@@ -11,7 +11,7 @@ void Cascade::setBrakeMode(pros::motor_brake_mode_e brakeMode) { motor.set_brake
 
 void Cascade::moveToPosition(int stage) {}
 
-// FourBar
-FourBar::FourBar(pros::Motor &motor) : motor(motor) {}
+// TwoBar
+TwoBar::TwoBar(pros::Motor &motor) : motor(motor) {}
 
-void FourBar::move(int voltage) { motor.move(voltage); }
+void TwoBar::move(int voltage) { motor.move(voltage); }

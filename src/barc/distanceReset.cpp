@@ -13,7 +13,7 @@ const double MM_TO_INCHES = 25.4;
 const double minSensorReading = 2.0;
 const double minDistanceForConfidence = 7.88;
 const double minConfidence = 50.0;
-const double minSizeOfObject = 60.0;
+const double minSizeOfObject = 70.0;
 const double minChange = 4.0;
 
 // DistanceSensor
@@ -186,7 +186,7 @@ void DistanceReset::run(barc::Chassis &chassis, barc::Odometry &odometry) {
   resetTask = new pros::Task{[&] {
     while (true) {
       fullReset(chassis, odometry);
-      pros::delay(100);
+      pros::delay(500);
     }
   }};
 }

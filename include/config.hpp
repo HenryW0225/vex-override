@@ -58,7 +58,7 @@ extern barc::Odometry verticalOnlyOdometry;
 extern barc::Cascade cascade;
 
 // Fourbar
-extern barc::FourBar fourBar;
+extern barc::TwoBar twoBar;
 
 // Distance resets
 extern barc::DistanceSensor distanceFront;

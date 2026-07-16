@@ -23,9 +23,9 @@ private:
   int currentStage = 0;
 };
 
-class FourBar {
+class TwoBar {
 public:
-  FourBar(pros::Motor &motor);
+  TwoBar(pros::Motor &motor);
 
   void move(int voltage);
 
