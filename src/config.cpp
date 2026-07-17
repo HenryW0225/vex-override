@@ -5,6 +5,7 @@
 #include "barc/pid.hpp"
 #include "barc/pose.hpp"
 #include "barc/trackingWheel.hpp"
+#include "barc/visionSensor.hpp"
 #include "main.h"
 #include "pros/distance.hpp"
 #include <cmath>
@@ -176,3 +177,5 @@ barc::DistanceReset distanceReset{distanceFront, distanceBack, distanceLeft, dis
 // Vision AI sensors
 
 pros::AIVision ai_sensor(19);
+
+VisionSensor aiVisionSensor{ai_sensor, 0, 0, 0};

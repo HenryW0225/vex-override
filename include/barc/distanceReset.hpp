@@ -1,5 +1,6 @@
 #pragma once
 #include "barc/chassis.hpp"
+#include "barc/odom.hpp"
 #include "pros/distance.hpp"
 
 namespace barc {
