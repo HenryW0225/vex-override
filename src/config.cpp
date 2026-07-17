@@ -114,7 +114,7 @@ const float wheelDiameter = 3.25;
 const float rpm = 450;
 const float slew = 10;
 
-TrackingWheel leftMotorsTracking{&leftMotors, wheelDiameter, trackWidth / 2, rpm};
+TrackingWheel leftMotorsTracking{&leftMotors, wheelDiameter, -trackWidth / 2, rpm};
 TrackingWheel rightMotorsTracking{&rightMotors, wheelDiameter, trackWidth / 2, rpm};
 Odometry drivetrainOdometry{&leftMotorsTracking, &rightMotorsTracking, imu, barc::OdometryType::DRIVETRAIN};
 
@@ -152,13 +152,13 @@ Cascade cascade{cascadeMotor, armRotation};
 
 // distance resets
 
-pros::Distance front_sensor{1};
+pros::Distance front_sensor{12};
 pros::Distance left_sensor{17};
 pros::Distance right_sensor{7};
 pros::Distance back_sensor{11};
 
-double distanceFrontOffsetX = 0;
-double distanceFrontOffsetY = 0;
+double distanceFrontOffsetX = -3;
+double distanceFrontOffsetY = 2.13;
 double distanceLeftOffsetX = -6.78;
 double distanceLeftOffsetY = 2.75;
 double distanceRightOffsetX = 6.78;
