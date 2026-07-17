@@ -36,6 +36,8 @@ public:
 
   void fullReset(barc::Chassis &chassis, barc::Odometry &odometry);
 
+  void fullResetTask(barc::Chassis &chassis, barc::Odometry &odometry);
+
   void run(barc::Chassis &chassis, barc::Odometry &odometry);
 
   pros::Task *resetTask = nullptr;

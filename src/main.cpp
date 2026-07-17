@@ -36,10 +36,6 @@ void initialize() {
   distanceReset.run(chassis, chassis.getOdometry());
 
   lvgl_screen_init();
-
-  ai_sensor.reset();
-  ai_sensor.enable_detection_types(pros::AivisionModeType::tags);
-  ai_sensor.set_tag_family(pros::AivisionTagFamily::tag_21H7);
 }
 
 /**

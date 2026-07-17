@@ -13,8 +13,10 @@ const double MM_TO_INCHES = 25.4;
 const double minSensorReading = 2.0;
 const double minDistanceForConfidence = 7.88;
 const double minConfidence = 50.0;
-const double minSizeOfObject = 70.0;
-const double minChange = 4.0;
+const double minSizeOfObject = 60.0;
+const double minChange = 0.25;
+const double maxChange = 5;
+const double interpolationFactor = 0.4;
 
 // DistanceSensor
 DistanceSensor::DistanceSensor(pros::Distance &sensor, double s_x, double s_y, double sensor_heading_offset,
@@ -119,24 +121,36 @@ void DistanceSensor::resetPosition(Odometry &odometry, double imu_heading, doubl
 
   // Don't reset if the change is too small to avoid jittering
   Pose pose = odometry.getPose();
+  double delta;
   if (resettingX) {
-    if (fabs(actualPos - pose.x) < minChange) {
-      logMessage(TRACE, "[CHANGE TOO SMALL] (%.2f)\n", fabs(actualPos - pose.x));
+    delta = actualPos - pose.x;
+    if (fabs(delta) > maxChange) {
+      logMessage(TRACE, "[DELTA TOO LARGE] (%.2f)\n", fabs(actualPos - pose.x));
+      return;
+    }
+    if (fabs(delta) < minChange) {
+      logMessage(TRACE, "[DELTA TOO SMALL] (%.2f)\n", fabs(delta));
       return;
     }
   } else {
-    if (fabs(actualPos - pose.y) < minChange) {
-      logMessage(TRACE, "[CHANGE TOO SMALL] (%.2f)\n", fabs(actualPos - pose.y));
+    delta = actualPos - pose.y;
+    if (fabs(delta) > maxChange) {
+      logMessage(TRACE, "[DELTA TOO LARGE] (%.2f)\n", fabs(actualPos - pose.y));
+      return;
+    }
+    if (fabs(delta) < minChange) {
+      logMessage(TRACE, "[DELTA TOO SMALL] (%.2f)\n", fabs(actualPos - pose.y));
       return;
     }
   }
-
-  logMessage(TRACE, "Resetting %s to %.2f in.\n", resettingX ? "X" : "Y", actualPos);
+  float scaledDelta = (float)delta * interpolationFactor;
 
   if (resettingX) {
-    odometry.setPose({actualPos, odometry.getPose().y, odometry.getPose().theta}, false);
+    odometry.setPose({pose.x + scaledDelta, odometry.getPose().y, odometry.getPose().theta}, false);
+    logMessage(DEBUG, "[%s] Resetting X to %.2f in. (delta: %.2f)\n", name.c_str(), pose.x + scaledDelta, scaledDelta);
   } else {
-    odometry.setPose({odometry.getPose().x, actualPos, odometry.getPose().theta}, false);
+    odometry.setPose({odometry.getPose().x, pose.y + scaledDelta, odometry.getPose().theta}, false);
+    logMessage(DEBUG, "[%s] Resetting Y to %.2f in. (delta: %.2f)\n", name.c_str(), pose.y + scaledDelta, scaledDelta);
   }
 }
 
@@ -164,12 +178,32 @@ void DistanceReset::resetPositionRight(barc::Chassis &chassis) {
 
 void DistanceReset::fullReset(barc::Chassis &chassis, barc::Odometry &odometry) {
   logMessage(TRACE, "Performing full distance reset using all sensors.\n");
+  logMessage(DEBUG, "Position before reset: (%.2f, %.2f, %.2f)\n", odometry.getPose().x, odometry.getPose().y,
+             odometry.getPose().theta);
+
+  // Reset the position using each sensor
+  logMessage(TRACE, "-------------------------\n");
+  resetPositionFront(chassis);
+  logMessage(TRACE, "-------------------------\n");
+  resetPositionBack(chassis);
+  logMessage(TRACE, "-------------------------\n");
+  resetPositionLeft(chassis);
+  logMessage(TRACE, "-------------------------\n");
+  resetPositionRight(chassis);
+  logMessage(TRACE, "-------------------------\n");
+
+  logMessage(DEBUG, "Position after reset: (%.2f, %.2f, %.2f)\n", odometry.getPose().x, odometry.getPose().y,
+             odometry.getPose().theta);
+}
+
+void DistanceReset::fullResetTask(barc::Chassis &chassis, barc::Odometry &odometry) {
+  logMessage(TRACE, "Performing full distance reset using all sensors.\n");
   logMessage(TRACE, "Position before reset: (%.2f, %.2f, %.2f)\n", odometry.getPose().x, odometry.getPose().y,
              odometry.getPose().theta);
 
   // Reset the position using each sensor
-  // logMessage(TRACE, "-------------------------\n");
-  // resetPositionFront(chassis);
+  logMessage(TRACE, "-------------------------\n");
+  resetPositionFront(chassis);
   logMessage(TRACE, "-------------------------\n");
   resetPositionBack(chassis);
   logMessage(TRACE, "-------------------------\n");
@@ -185,8 +219,8 @@ void DistanceReset::fullReset(barc::Chassis &chassis, barc::Odometry &odometry) 
 void DistanceReset::run(barc::Chassis &chassis, barc::Odometry &odometry) {
   resetTask = new pros::Task{[&] {
     while (true) {
-      fullReset(chassis, odometry);
-      pros::delay(500);
+      fullResetTask(chassis, odometry);
+      pros::delay(25);
     }
   }};
 }
