@@ -1,5 +1,4 @@
 #include "barc/test.hpp"
-#include "log.hpp"
 #include "pros/misc.hpp"
 #include "pros/motors.h"
 #include <cmath>

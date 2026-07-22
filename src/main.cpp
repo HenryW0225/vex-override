@@ -16,6 +16,7 @@ Stopwatch overallStopwatch{"general"};
  * All other competition modes are blocked by initialize; it is recommended
  * to keep execution time for this mode under a few seconds.
  */
+
 void initialize() {
   currentLevel = barc::DEBUG;
 
@@ -33,7 +34,7 @@ void initialize() {
 
   chassis.getOdometry().run();
   chassis.run();
-  distanceReset.run(chassis, chassis.getOdometry());
+  // distanceReset.run(chassis, chassis.getOdometry());
 
   lvgl_screen_init();
 }
@@ -137,7 +138,10 @@ void autonomous() {
  * task, not resume it from where it left off.
  */
 void opcontrol() {
-  distanceReset.resetTask->remove();
+  if (distanceReset.resetTask != nullptr) {
+    distanceReset.resetTask->remove();
+    distanceReset.resetTask = nullptr;
+  }
 
   logMessage(barc::INFO, "Driver control\n");
 
@@ -150,6 +154,8 @@ void opcontrol() {
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
 
   uint32_t last = pros::c::millis();
+
+  test::trackDistanceDriverControl(chassis, chassis.getOdometry(), controller);
 
   while (true) {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
