@@ -12,11 +12,12 @@ const double MM_TO_INCHES = 25.4;
 // config constants
 const double minSensorReading = 2.0;
 const double minDistanceForConfidence = 7.88;
-const double minConfidence = 50.0;
+const double minDistanceForSize = 2.0;
+const double minConfidence = 10.0;
 const double minSizeOfObject = 60.0;
 const double minChange = 0.25;
 const double maxChange = 5;
-const double interpolationFactor = 0.4;
+double interpolationFactor = 0.4;
 
 // DistanceSensor
 DistanceSensor::DistanceSensor(pros::Distance &sensor, double s_x, double s_y, double sensor_heading_offset,
@@ -38,6 +39,131 @@ void DistanceSensor::resetPosition(Odometry &odometry, double imu_heading, doubl
 
   // Check if the sensor reading is a valid distance
   if (sensorReading < minSensorReading || sensorReading > field_half_size) {
+    logMessage(DEBUG, "[OUT OF BOUNDS] Sensor reading %.2f. Not resetting position.\n", sensorReading);
+    return;
+  }
+
+  // Check if sensor is confident in it's reading
+  double confidence = (double)sensor.get_confidence();
+  if (sensorReading > minDistanceForConfidence && confidence < minConfidence) {
+    logMessage(DEBUG, "[CONFIDENCE LOW] Sensor confidence %.2f. Not resetting position.\n", confidence);
+    return;
+  } else if (confidence < minConfidence) {
+    logMessage(DEBUG, "[NO CONFIDENCE READING] Too close to object.\n");
+  }
+
+  // Check using object size if the sensor is seeing a wall or not
+  double sizeOfObject = (double)sensor.get_object_size();
+  if (sizeOfObject > minDistanceForSize && sizeOfObject < minSizeOfObject) {
+    logMessage(DEBUG, "[OBJECT TOO SMALL] Sensor object size %.2f. Not resetting position.\n", sizeOfObject);
+    return;
+  } else if (sizeOfObject < minDistanceForSize) {
+    logMessage(DEBUG, "[NO SIZE READING] Too close to object.\n");
+  }
+
+  /*// Check using object velocity if the sensor is seeing a wall or not
+  if (sensor.get_object_velocity() != 0) {
+    logMessage(TRACE, "[OBJECT MOVING] Sensor object velocity %.2f. Not resetting position.\n",
+  (double)sensor.get_object_velocity()); return;
+  }*/
+
+  logMessage(DEBUG, "[PROCEEDING WITH RESET] Sensor reading: %.2f in.\n", sensorReading);
+
+  double sensor_heading_deg = sensor_heading_offset + imu_heading;
+
+  double heading = fmod(sensor_heading_deg, 360.0);
+  if (heading < 0) {
+    heading += 360;
+  }
+
+  bool resettingX = false;
+  double wallAngle = 0;
+  double wallSign = 1.0;
+
+  // Identify which wall we are looking at
+  if (heading <= 45 || heading >= 315) {
+    resettingX = false;
+    wallAngle = 0;
+    wallSign = 1.0;
+  } // North (+Y)
+  else if (heading > 45 && heading <= 135) {
+    resettingX = true;
+    wallAngle = 90;
+    wallSign = 1.0;
+  } // East (+X)
+  else if (heading > 135 && heading <= 225) {
+    resettingX = false;
+    wallAngle = 180;
+    wallSign = -1.0;
+  } // South (-Y)
+  else {
+    resettingX = true;
+    wallAngle = 270;
+    wallSign = -1.0;
+  } // West (-X)
+
+  // Calculate the perpendicular distance from sensor to wall
+  double angleErrorRad = (heading - wallAngle) * M_PI / 180.0;
+  double perpendicularDistance = sensorReading * cos(angleErrorRad);
+
+  // Convert robot heading to radians
+  double thetaRad = imu_heading * M_PI / 180.0;
+  double rotatedOffset;
+
+  if (resettingX) {
+    // Contribution of the sensor's X/Y physical position to the X-axis distance
+    rotatedOffset = (s_x * cos(thetaRad)) + (s_y * sin(thetaRad));
+  } else {
+    // Contribution of the sensor's X/Y physical position to the Y-axis distance
+    rotatedOffset = (-s_x * sin(thetaRad)) + (s_y * cos(thetaRad));
+  }
+
+  // Final Position Calculation
+  double wallToCenter = perpendicularDistance + (wallSign * rotatedOffset);
+  float actualPos = (float)wallSign * (field_half_size - wallToCenter);
+
+  // Don't reset if the change is too small to avoid jittering
+  Pose pose = odometry.getPose();
+  double delta;
+  if (resettingX) {
+    delta = actualPos - pose.x;
+    if (fabs(delta) > maxChange) {
+      logMessage(DEBUG, "[DELTA TOO LARGE] (%.2f)\n", fabs(actualPos - pose.x));
+      return;
+    }
+    if (fabs(delta) < minChange) {
+      logMessage(DEBUG, "[DELTA TOO SMALL] (%.2f)\n", fabs(delta));
+      return;
+    }
+  } else {
+    delta = actualPos - pose.y;
+    if (fabs(delta) > maxChange) {
+      logMessage(DEBUG, "[DELTA TOO LARGE] (%.2f)\n", fabs(actualPos - pose.y));
+      return;
+    }
+    if (fabs(delta) < minChange) {
+      logMessage(DEBUG, "[DELTA TOO SMALL] (%.2f)\n", fabs(actualPos - pose.y));
+      return;
+    }
+  }
+  float scaledDelta = (float)delta * interpolationFactor;
+
+  if (resettingX) {
+    odometry.setPose({pose.x + scaledDelta, odometry.getPose().y, odometry.getPose().theta}, false);
+    logMessage(DEBUG, "[%s] Resetting X to %.2f in. (delta: %.2f)\n", name.c_str(), pose.x + scaledDelta, scaledDelta);
+  } else {
+    odometry.setPose({odometry.getPose().x, pose.y + scaledDelta, odometry.getPose().theta}, false);
+    logMessage(DEBUG, "[%s] Resetting Y to %.2f in. (delta: %.2f)\n", name.c_str(), pose.y + scaledDelta, scaledDelta);
+  }
+}
+
+void DistanceSensor::resetPositionTask(Odometry &odometry, double imu_heading, double field_half_size) {
+  logMessage(TRACE, "Starting distance reset for sensor: %s\n", name.c_str());
+
+  double sensorReading = (double)sensor.get() / MM_TO_INCHES;
+
+  // Check if the sensor reading is a valid distance
+  if (sensorReading < minSensorReading || sensorReading > field_half_size) {
     logMessage(TRACE, "[OUT OF BOUNDS] Sensor reading %.2f. Not resetting position.\n", sensorReading);
     return;
   }
@@ -53,9 +179,11 @@ void DistanceSensor::resetPosition(Odometry &odometry, double imu_heading, doubl
 
   // Check using object size if the sensor is seeing a wall or not
   double sizeOfObject = (double)sensor.get_object_size();
-  if (sizeOfObject < minSizeOfObject) { // Check if the object is large enough to be a wall
+  if (sizeOfObject > minDistanceForSize && sizeOfObject < minSizeOfObject) {
     logMessage(TRACE, "[OBJECT TOO SMALL] Sensor object size %.2f. Not resetting position.\n", sizeOfObject);
     return;
+  } else if (sizeOfObject < minDistanceForSize) {
+    logMessage(TRACE, "[NO SIZE READING] Too close to object.\n");
   }
 
   /*// Check using object velocity if the sensor is seeing a wall or not
@@ -147,10 +275,10 @@ void DistanceSensor::resetPosition(Odometry &odometry, double imu_heading, doubl
 
   if (resettingX) {
     odometry.setPose({pose.x + scaledDelta, odometry.getPose().y, odometry.getPose().theta}, false);
-    logMessage(DEBUG, "[%s] Resetting X to %.2f in. (delta: %.2f)\n", name.c_str(), pose.x + scaledDelta, scaledDelta);
+    logMessage(TRACE, "[%s] Resetting X to %.2f in. (delta: %.2f)\n", name.c_str(), pose.x + scaledDelta, scaledDelta);
   } else {
     odometry.setPose({odometry.getPose().x, pose.y + scaledDelta, odometry.getPose().theta}, false);
-    logMessage(DEBUG, "[%s] Resetting Y to %.2f in. (delta: %.2f)\n", name.c_str(), pose.y + scaledDelta, scaledDelta);
+    logMessage(TRACE, "[%s] Resetting Y to %.2f in. (delta: %.2f)\n", name.c_str(), pose.y + scaledDelta, scaledDelta);
   }
 }
 
@@ -176,24 +304,42 @@ void DistanceReset::resetPositionRight(barc::Chassis &chassis) {
   right_sensor.resetPosition(chassis.getOdometry(), chassis.getOdometry().getPose().theta, field_half_size);
 }
 
+void DistanceReset::resetPositionFrontTask(barc::Chassis &chassis) {
+  front_sensor.resetPositionTask(chassis.getOdometry(), chassis.getOdometry().getPose().theta, field_half_size);
+}
+
+void DistanceReset::resetPositionBackTask(barc::Chassis &chassis) {
+  back_sensor.resetPositionTask(chassis.getOdometry(), chassis.getOdometry().getPose().theta, field_half_size);
+}
+
+void DistanceReset::resetPositionLeftTask(barc::Chassis &chassis) {
+  left_sensor.resetPositionTask(chassis.getOdometry(), chassis.getOdometry().getPose().theta, field_half_size);
+}
+
+void DistanceReset::resetPositionRightTask(barc::Chassis &chassis) {
+  right_sensor.resetPositionTask(chassis.getOdometry(), chassis.getOdometry().getPose().theta, field_half_size);
+}
+
 void DistanceReset::fullReset(barc::Chassis &chassis, barc::Odometry &odometry) {
-  logMessage(TRACE, "Performing full distance reset using all sensors.\n");
+  logMessage(DEBUG, "Performing full distance reset using all sensors.\n");
   logMessage(DEBUG, "Position before reset: (%.2f, %.2f, %.2f)\n", odometry.getPose().x, odometry.getPose().y,
              odometry.getPose().theta);
 
+  double beforeInterpolationFactor = interpolationFactor;
+  interpolationFactor = 1.0;
   // Reset the position using each sensor
-  logMessage(TRACE, "-------------------------\n");
+  logMessage(DEBUG, "Front -------------------------\n");
   resetPositionFront(chassis);
-  logMessage(TRACE, "-------------------------\n");
+  logMessage(DEBUG, "Back -------------------------\n");
   resetPositionBack(chassis);
-  logMessage(TRACE, "-------------------------\n");
+  logMessage(DEBUG, "Left -------------------------\n");
   resetPositionLeft(chassis);
-  logMessage(TRACE, "-------------------------\n");
+  logMessage(DEBUG, "Right -------------------------\n");
   resetPositionRight(chassis);
-  logMessage(TRACE, "-------------------------\n");
 
   logMessage(DEBUG, "Position after reset: (%.2f, %.2f, %.2f)\n", odometry.getPose().x, odometry.getPose().y,
              odometry.getPose().theta);
+  interpolationFactor = beforeInterpolationFactor;
 }
 
 void DistanceReset::fullResetTask(barc::Chassis &chassis, barc::Odometry &odometry) {
@@ -202,15 +348,15 @@ void DistanceReset::fullResetTask(barc::Chassis &chassis, barc::Odometry &odomet
              odometry.getPose().theta);
 
   // Reset the position using each sensor
-  logMessage(TRACE, "-------------------------\n");
-  resetPositionFront(chassis);
-  logMessage(TRACE, "-------------------------\n");
-  resetPositionBack(chassis);
-  logMessage(TRACE, "-------------------------\n");
-  resetPositionLeft(chassis);
-  logMessage(TRACE, "-------------------------\n");
-  resetPositionRight(chassis);
-  logMessage(TRACE, "-------------------------\n");
+  logMessage(TRACE, "Front -------------------------\n");
+  resetPositionFrontTask(chassis);
+  logMessage(TRACE, "Back -------------------------\n");
+  resetPositionBackTask(chassis);
+  logMessage(TRACE, "Left -------------------------\n");
+  resetPositionLeftTask(chassis);
+  logMessage(TRACE, "Right -------------------------\n");
+  resetPositionRightTask(chassis);
+  logMessage(TRACE, "Overall -------------------------\n");
 
   logMessage(TRACE, "Position after reset: (%.2f, %.2f, %.2f)\n", odometry.getPose().x, odometry.getPose().y,
              odometry.getPose().theta);
@@ -220,7 +366,7 @@ void DistanceReset::run(barc::Chassis &chassis, barc::Odometry &odometry) {
   resetTask = new pros::Task{[&] {
     while (true) {
       fullResetTask(chassis, odometry);
-      pros::delay(25);
+      pros::delay(50);
     }
   }};
 }

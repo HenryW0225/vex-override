@@ -34,7 +34,7 @@ void initialize() {
 
   chassis.getOdometry().run();
   chassis.run();
-  // distanceReset.run(chassis, chassis.getOdometry());
+  distanceReset.run(chassis, chassis.getOdometry());
 
   lvgl_screen_init();
 }

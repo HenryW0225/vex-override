@@ -16,6 +16,7 @@ public:
   double getSensorAngleOffset();
 
   void resetPosition(Odometry &odometry, double imu_heading, double field_half_size);
+  void resetPositionTask(Odometry &odometry, double imu_heading, double field_half_size);
 
 private:
   pros::Distance &sensor;
@@ -34,6 +35,11 @@ public:
   void resetPositionBack(barc::Chassis &chassis);
   void resetPositionLeft(barc::Chassis &chassis);
   void resetPositionRight(barc::Chassis &chassis);
+
+  void resetPositionFrontTask(barc::Chassis &chassis);
+  void resetPositionBackTask(barc::Chassis &chassis);
+  void resetPositionLeftTask(barc::Chassis &chassis);
+  void resetPositionRightTask(barc::Chassis &chassis);
 
   void fullReset(barc::Chassis &chassis, barc::Odometry &odometry);
 
