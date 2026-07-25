@@ -23,9 +23,9 @@ private:
   int currentStage = 0;
 };
 
-class FourBar {
+class TwoBar {
 public:
-  FourBar(pros::Motor &motor);
+  TwoBar(pros::Motor &motor, pros::Rotation &rotation);
 
   void move(int voltage);
 
@@ -33,6 +33,7 @@ public:
 
 private:
   pros::Motor &motor;
+  pros::Rotation &rotation;
 };
 
 class Intake {
@@ -40,11 +41,22 @@ public:
   Intake(pros::Motor &motor);
 
   void move(int voltage);
-
   void setBrakeMode(pros::motor_brake_mode_e brakeMode);
 
 private:
   pros::Motor &motor;
+};
+
+class Claw {
+public:
+  Claw(pros::Motor &motor, pros::Rotation &rotation);
+
+  void move(int voltage);
+  void setBrakeMode(pros::motor_brake_mode_e brakeMode);
+
+private:
+  pros::Motor &motor;
+  pros::Rotation &rotation;
 };
 
 } // namespace barc

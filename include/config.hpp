@@ -58,10 +58,14 @@ extern barc::Odometry verticalOnlyOdometry;
 extern barc::Cascade cascade;
 
 // Fourbar
-extern barc::FourBar fourBar;
+extern barc::TwoBar twoBar;
 
 // Intake
 extern barc::Intake intake;
+
+// Claw
+
+extern barc::Claw claw;
 
 // Distance resets
 extern barc::DistanceSensor distanceFront;
