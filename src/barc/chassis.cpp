@@ -8,7 +8,6 @@
 #include "barc/timer.hpp"
 #include "barc/util.hpp"
 #include "config.hpp"
-#include "pros/misc.h"
 #include "pros/rtos.hpp"
 #include <algorithm>
 #include <cmath>
@@ -501,7 +500,8 @@ void Chassis::moveToPointInternal(Movement movement) {
   }
 
   logMessage(DEBUG, "Finished movement to %f, %f\n", movement.x, movement.y);
-  logMessage(DEBUG, "Actual location: %f, %f, %f\n", lastPose.x, lastPose.y, lastPose.theta);
+  Pose currentPose = odometry.getPose();
+  logMessage(DEBUG, "Actual location: %f, %f, %f\n", currentPose.x, currentPose.y, currentPose.theta);
 }
 
 void Chassis::turnToPointInternal(Movement movement) {

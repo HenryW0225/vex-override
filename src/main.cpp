@@ -6,6 +6,7 @@
 #include "pros/misc.h"
 #include "pros/motors.h"
 #include "pros/rtos.hpp"
+#include <cmath>
 #include <map>
 
 Stopwatch overallStopwatch{"general"};
@@ -16,6 +17,7 @@ Stopwatch overallStopwatch{"general"};
  * All other competition modes are blocked by initialize; it is recommended
  * to keep execution time for this mode under a few seconds.
  */
+
 void initialize() {
   currentLevel = barc::DEBUG;
 
@@ -33,11 +35,9 @@ void initialize() {
 
   chassis.getOdometry().run();
   chassis.run();
+  distanceReset.run(chassis, chassis.getOdometry());
 
   lvgl_screen_init();
-  ai_sensor.reset();
-  ai_sensor.enable_detection_types(pros::AivisionModeType::tags);
-  ai_sensor.set_tag_family(pros::AivisionTagFamily::tag_21H7);
 }
 
 /**
@@ -139,6 +139,11 @@ void autonomous() {
  * task, not resume it from where it left off.
  */
 void opcontrol() {
+  if (distanceReset.resetTask != nullptr) {
+    distanceReset.resetTask->remove();
+    distanceReset.resetTask = nullptr;
+  }
+
   logMessage(barc::INFO, "Driver control\n");
 
   // autonomous();
@@ -150,6 +155,9 @@ void opcontrol() {
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
 
   uint32_t last = pros::c::millis();
+
+  test::trackDistanceDriverControl(chassis, chassis.getOdometry(), controller);
+
   while (true) {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
     int leftX = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_X);

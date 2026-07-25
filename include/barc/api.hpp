@@ -16,3 +16,4 @@
 #include "timer.hpp"
 #include "trackingWheel.hpp"
 #include "util.hpp"
+#include "visionSensor.hpp"

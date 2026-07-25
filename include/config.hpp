@@ -5,7 +5,7 @@
 #include "barc/scoringMech.hpp"
 #include "barc/stopwatch.h"
 #include "barc/trackingWheel.hpp"
-#include "pros/ai_vision.hpp"
+#include "barc/visionSensor.hpp"
 #include "pros/misc.hpp"
 #include "pros/motor_group.hpp"
 #include "pros/rotation.hpp"
@@ -64,7 +64,6 @@ extern barc::TwoBar twoBar;
 extern barc::Intake intake;
 
 // Claw
-
 extern barc::Claw claw;
 
 // Distance resets
@@ -76,4 +75,4 @@ extern barc::DistanceSensor distanceBack;
 extern barc::DistanceReset distanceReset;
 
 // AI Vision sensors
-extern pros::AIVision ai_sensor;
+extern barc::VisionSensor aiVisionSensor;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "barc/chassis.hpp"
+#include "barc/distanceReset.hpp"
 #include "barc/piston.hpp"
 
 namespace barc {
@@ -14,6 +15,8 @@ void driveForward(Chassis &chassis, Odometry &odometry, double lengthOfMovement,
 void turnToHeading(Chassis &chassis, Odometry &odometry);
 void DanisTurnTest(Chassis &chassis);
 void pistonTest(Piston &piston, pros::Controller &controller, int numberOfActuations, int breakInterval, int delayTime);
+void distanceResetTest(Chassis &chassis, Odometry &odometry, DistanceReset &distanceReset,
+                       pros::Controller &controller);
 
 } // namespace test
 } // namespace barc

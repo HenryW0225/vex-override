@@ -3,7 +3,9 @@
 #include "barc/distanceReset.hpp"
 #include "barc/odom.hpp"
 #include "barc/pid.hpp"
+#include "barc/pose.hpp"
 #include "barc/trackingWheel.hpp"
+#include "barc/visionSensor.hpp"
 #include "main.h"
 #include "pros/distance.hpp"
 #include <cmath>
@@ -12,10 +14,10 @@
 AllianceColor color = barc::RED;
 
 // side of field to run auton (can be changed on brain)
-AutonSide side = barc::RIGHT;
+AutonSide side = barc::LEFT;
 
 // auton program to run by default (can be changed on brain)
-AutonType autonType = barc::PLACEHOLDER_8;
+AutonType autonType = barc::SKILLS;
 
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
@@ -108,12 +110,12 @@ ExitCondition swingLargeExit{5, 300};
 
 // physical configuration of drivetrain
 
-const float trackWidth = 11;
+const float trackWidth = 10.3125;
 const float wheelDiameter = 3.25;
 const float rpm = 450;
 const float slew = 10;
 
-TrackingWheel leftMotorsTracking{&leftMotors, wheelDiameter, trackWidth / 2, rpm};
+TrackingWheel leftMotorsTracking{&leftMotors, wheelDiameter, -trackWidth / 2, rpm};
 TrackingWheel rightMotorsTracking{&rightMotors, wheelDiameter, trackWidth / 2, rpm};
 Odometry drivetrainOdometry{&leftMotorsTracking, &rightMotorsTracking, imu, barc::OdometryType::DRIVETRAIN};
 
@@ -125,7 +127,7 @@ Chassis chassis{
     trackWidth,
     wheelDiameter,
     rpm,
-    drivetrainOdometry,
+    verticalOnlyOdometry,
     {lateralPID_2ft, lateralPID_4ft},
     {angularPID_15, angularPID_30, angularPID_45, angularPID_60, angularPID_90, angularPID_120, angularPID_180},
     curvePID,
@@ -172,27 +174,29 @@ Claw claw{clawMotor, clawRotation};
 
 // distance resets
 
-pros::Distance front_sensor{1};
-pros::Distance left_sensor{2};
-pros::Distance right_sensor{3};
-pros::Distance back_sensor{4};
+pros::Distance front_sensor{12};
+pros::Distance left_sensor{17};
+pros::Distance right_sensor{7};
+pros::Distance back_sensor{11};
 
-double distanceFrontOffsetX = 0;
-double distanceFrontOffsetY = 6.5;
-double distanceLeftOffsetX = -6.5;
-double distanceLeftOffsetY = 0;
-double distanceRightOffsetX = 6.5;
-double distanceRightOffsetY = 0;
-double distanceBackOffsetX = 0;
-double distanceBackOffsetY = -6.5;
+double distanceFrontOffsetX = -3;
+double distanceFrontOffsetY = 2.13;
+double distanceLeftOffsetX = -6.78;
+double distanceLeftOffsetY = 2.75;
+double distanceRightOffsetX = 6.78;
+double distanceRightOffsetY = 2.75;
+double distanceBackOffsetX = -2.25;
+double distanceBackOffsetY = -3.16;
 
-barc::DistanceSensor distanceFront{front_sensor, distanceFrontOffsetX, distanceFrontOffsetY, 0};
-barc::DistanceSensor distanceLeft{left_sensor, distanceLeftOffsetX, distanceLeftOffsetY, 90};
-barc::DistanceSensor distanceRight{right_sensor, distanceRightOffsetX, distanceRightOffsetY, -90};
-barc::DistanceSensor distanceBack{back_sensor, distanceBackOffsetX, distanceBackOffsetY, 180};
+barc::DistanceSensor distanceFront{front_sensor, distanceFrontOffsetX, distanceFrontOffsetY, 0, "Front"};
+barc::DistanceSensor distanceLeft{left_sensor, distanceLeftOffsetX, distanceLeftOffsetY, -90, "Left"};
+barc::DistanceSensor distanceRight{right_sensor, distanceRightOffsetX, distanceRightOffsetY, 90, "Right"};
+barc::DistanceSensor distanceBack{back_sensor, distanceBackOffsetX, distanceBackOffsetY, 180, "Back"};
 
-barc::DistanceReset distanceReset{distanceFront, distanceBack, distanceLeft, distanceRight, 72};
+barc::DistanceReset distanceReset{distanceFront, distanceBack, distanceLeft, distanceRight, 70.25};
 
 // Vision AI sensors
 
 pros::AIVision ai_sensor(19);
+
+VisionSensor aiVisionSensor{ai_sensor, 0, 0, 0};
