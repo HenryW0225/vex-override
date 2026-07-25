@@ -6,6 +6,8 @@ void auton::skills() {
   distanceReset.fullReset(chassis, chassis.getOdometry());
   pros::delay(100);
 
+  // don't forget to hit the toggle
+
   chassis
       .moveToPoint(-24 - chassis.getOdometry().getPose().y, chassis.getOdometry().getPose().y,
                    {.voltMax = 100, .voltMin = 2.5, .exitRange = 0.5, .timeout = 5000})
@@ -34,15 +36,18 @@ void auton::skills() {
   pros::delay(1000);
 
   chassis.move(50);
-  pros::delay(100);
+  pros::delay(75);
   chassis.move(0);
-  chassis.turnToPoint(-33, 24, {.voltMax = 60, .voltMin = 1, .exitRange = 0.5, .timeout = 5000}).waitUntilDone();
+  chassis.turnToPoint(-33.5, 24, {.voltMax = 60, .voltMin = 1, .exitRange = 0.5, .timeout = 5000}).waitUntilDone();
   // intake on
   chassis.moveDistance(50);
   pros::delay(250);
   chassis.move(0);
   pros::delay(1000);
 
-  chassis.moveToPose(-48, -12, 0, {.forwards = false, .voltMax = 60, .voltMin = 2.5, .exitRange = 0.5, .timeout = 5000})
+  chassis.moveToPoint(-48, -14, {.forwards = false, .voltMax = 80, .voltMin = 2.5, .exitRange = 0.5, .timeout = 5000})
       .waitUntilDone();
+  chassis.turnToPoint(-48, 0, {.voltMax = 80, .voltMin = 1, .exitRange = 0.5, .timeout = 5000}).waitUntilDone();
+
+  // score the pin
 }
