@@ -181,7 +181,7 @@ void opcontrol() {
     }
 
     if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)) {
-      test::DanisTurnTest(chassis);
+      test::DanisTurnTest(chassis, imu);
     }
 
     pros::c::task_delay_until(&last, 60);

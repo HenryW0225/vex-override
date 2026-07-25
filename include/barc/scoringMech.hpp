@@ -1,7 +1,5 @@
 #pragma once
 
-#include "api.hpp"
-#include "pros/adi.hpp"
 #include "pros/motors.hpp"
 #include "pros/rotation.hpp"
 

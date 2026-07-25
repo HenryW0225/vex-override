@@ -1,4 +1,5 @@
 #include "barc/test.hpp"
+#include "barc/log.hpp"
 #include "pros/misc.hpp"
 #include "pros/motors.h"
 #include <cmath>
@@ -127,7 +128,7 @@ void barc::test::pistonTest(Piston &piston, pros::Controller &controller, int nu
   }
 }
 
-void barc::test::DanisTurnTest(Chassis &chassis) {
+void barc::test::DanisTurnTest(Chassis &chassis, Inertial &imu) {
   chassis.setMovementsEnabled(true);
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
   imu.tare_rotation();
