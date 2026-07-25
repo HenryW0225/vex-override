@@ -141,15 +141,15 @@ Chassis chassis{
     swingSmallExit,
     slew};
 
-#define SCORER_MOTOR 7
-#define ARM_ROTATION -100
+#define CASCADE_MOTOR 7
+#define CASCADE_ROTATION -100
 
 // scoring mechanism configuration
 
-pros::Motor cascadeMotor{SCORER_MOTOR, pros::MotorGears::blue, pros::MotorUnits::degrees};
-pros::Rotation armRotation{ARM_ROTATION};
+pros::Motor cascadeMotor{CASCADE_MOTOR, pros::MotorGears::blue, pros::MotorUnits::degrees};
+pros::Rotation cascadeRotation{CASCADE_ROTATION};
 
-Cascade cascade{cascadeMotor, armRotation};
+Cascade cascade{cascadeMotor, cascadeRotation};
 
 // distance resets
 
