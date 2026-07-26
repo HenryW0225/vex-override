@@ -36,6 +36,7 @@ void initialize() {
   chassis.getOdometry().run();
   chassis.run();
   distanceReset.run(chassis, chassis.getOdometry());
+  scoringMech.initialize();
 
   lvgl_screen_init();
 }
@@ -156,8 +157,6 @@ void opcontrol() {
 
   uint32_t last = pros::c::millis();
 
-  test::trackDistanceDriverControl(chassis, chassis.getOdometry(), controller);
-
   while (true) {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
     int leftX = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_X);
@@ -165,23 +164,27 @@ void opcontrol() {
     chassis.arcade(leftY, leftX);
 
     if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
-      cascade.move(127);
+      scoringMech.moveCascade(127);
     } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
-      cascade.move(-127);
+      scoringMech.moveCascade(-127);
     } else {
-      cascade.move(0);
+      scoringMech.moveCascade(0);
     }
 
     if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
-      intake.move(127);
+      scoringMech.moveIntake(127);
     } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
-      intake.move(-127);
+      scoringMech.moveIntake(-127);
     } else {
-      intake.move(0);
+      scoringMech.moveIntake(0);
     }
 
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)) {
-      test::DanisTurnTest(chassis, imu);
+    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_X)) {
+      scoringMech.moveTwoBar(127);
+    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_B)) {
+      scoringMech.moveTwoBar(-127);
+    } else {
+      scoringMech.moveTwoBar(0);
     }
 
     pros::c::task_delay_until(&last, 60);

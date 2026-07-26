@@ -1,33 +1,87 @@
 #include "barc/scoringMech.hpp"
+#include "barc/log.hpp"
 
 using namespace barc;
 
-// Cascade
-Cascade::Cascade(pros::Motor &motor, pros::Rotation &rotation) : motor(motor), rotation(rotation) {}
+// Scoring mechanism
 
-void Cascade::move(int voltage) { motor.move(voltage); }
+ScoringMech::ScoringMech(pros::Motor &cascadeMotor, pros::Motor &twoBarMotor, pros::Motor &intakeMotor,
+                         pros::Motor &clawMotor, pros::Rotation &cascadeRotation, pros::Rotation &twoBarRotation,
+                         pros::Rotation &clawRotation, Piston &clawPiston)
+    : cascadeMotor(cascadeMotor), twoBarMotor(twoBarMotor), intakeMotor(intakeMotor), clawMotor(clawMotor),
+      cascadeRotation(cascadeRotation), twoBarRotation(twoBarRotation), clawRotation(clawRotation),
+      clawPiston(clawPiston) {}
 
-void Cascade::setBrakeMode(pros::motor_brake_mode_e brakeMode) { motor.set_brake_mode(brakeMode); }
+void ScoringMech::moveCascade(int voltage) { cascadeMotor.move(voltage); }
+void ScoringMech::moveTwoBar(int voltage) { twoBarMotor.move(voltage); }
+void ScoringMech::moveIntake(int voltage) { intakeMotor.move(voltage); }
+void ScoringMech::moveClaw(int voltage) { clawMotor.move(voltage); }
 
-void Cascade::moveToPosition(int stage) {}
+void ScoringMech::setCascadeBrakeMode(pros::motor_brake_mode_e brakeMode) { cascadeMotor.set_brake_mode(brakeMode); }
+void ScoringMech::setTwoBarBrakeMode(pros::motor_brake_mode_e brakeMode) { twoBarMotor.set_brake_mode(brakeMode); }
+void ScoringMech::setIntakeBrakeMode(pros::motor_brake_mode_e brakeMode) { intakeMotor.set_brake_mode(brakeMode); }
+void ScoringMech::setClawBrakeMode(pros::motor_brake_mode_e brakeMode) { clawMotor.set_brake_mode(brakeMode); }
 
-// TwoBar
-TwoBar::TwoBar(pros::Motor &motor, pros::Rotation &rotation) : motor(motor), rotation(rotation) {}
+void ScoringMech::initialize() {
+  cascadeMotor.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+  twoBarMotor.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+  intakeMotor.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+  clawMotor.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 
-void TwoBar::move(int voltage) { motor.move(voltage); }
+  cascadeRotation.reset_position();
+  twoBarRotation.reset_position();
+  clawRotation.reset_position();
+}
 
-void TwoBar::setBrakeMode(pros::motor_brake_mode_e brakeMode) { motor.set_brake_mode(brakeMode); }
+void ScoringMech::calibration() {
+  cascadeMotor.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
+  twoBarMotor.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
+  intakeMotor.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
+  clawMotor.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
 
-// Intake
-Intake::Intake(pros::Motor &motor) : motor(motor) {}
+  cascadeRotation.reset_position();
+  twoBarRotation.reset_position();
+  clawRotation.reset_position();
 
-void Intake::move(int voltage) { motor.move(voltage); }
+  logMessage(DEBUG, "Scoring Mech Calibration\n");
+  logMessage(DEBUG, "---------------------------\n");
 
-void Intake::setBrakeMode(pros::motor_brake_mode_e brakeMode) { motor.set_brake_mode(brakeMode); }
+  while (true) {
+    logMessage(DEBUG, "Cascade: %d\n", cascadeRotation.get_position());
+    logMessage(DEBUG, "Two Bar: %d\n", twoBarRotation.get_position());
+    logMessage(DEBUG, "Claw: %d\n", clawRotation.get_position());
+    logMessage(DEBUG, "---------------------------\n");
+    pros::delay(500);
+  }
+}
 
-// Claw
-Claw::Claw(pros::Motor &motor, pros::Rotation &rotation) : motor(motor), rotation(rotation) {}
+void ScoringMech::update() {
+  // Check if the claw rotation should be following the two bar rotation
+  if (twoBarRotation.get_position() < 1000) {
+    clawPosition = 1000;
+  }
 
-void Claw::move(int voltage) { motor.move(voltage); }
+  int twoBarDelta = twoBarRotation.get_position() - twoBarPosition;
+  int clawDelta = clawRotation.get_position() - clawPosition;
 
-void Claw::setBrakeMode(pros::motor_brake_mode_e brakeMode) { motor.set_brake_mode(brakeMode); }
+  float twoBarKP = 0.5;
+  float clawKP = 0.5;
+
+  twoBarMotor.move(twoBarDelta * twoBarKP);
+  clawMotor.move(clawDelta * clawKP);
+}
+
+void ScoringMech::setState(scoringMechTargetPosition position) {
+  // Implementation for setting the state of the scoring mechanism
+
+  if (position == LOADING_POSITION) {
+    twoBarPosition = 10000;
+    clawPosition = 10000;
+  } else if (position == ABOUT_TO_SCORE) {
+    twoBarPosition = 5000;
+    clawPosition = 5000;
+  } else if (position == VERTICAL_POSITION) {
+    twoBarPosition = 0;
+    clawPosition = 0;
+  }
+}

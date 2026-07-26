@@ -147,14 +147,11 @@ Chassis chassis{
 #define CASCADE_ROTATION 15
 
 pros::Motor cascadeMotor{CASCADE_MOTOR, pros::MotorGears::blue, pros::MotorUnits::degrees};
-pros::Rotation armRotation{CASCADE_ROTATION};
-
-Cascade cascade{cascadeMotor, armRotation};
+pros::Rotation cascadeRotation{CASCADE_ROTATION};
 
 #define INTAKE_MOTOR 7
 
 pros::Motor intakeMotor{INTAKE_MOTOR, pros::MotorGears::blue, pros::MotorUnits::degrees};
-Intake intake{intakeMotor};
 
 #define TWOBAR_MOTOR 13
 #define TWOBAR_ROTATION 5
@@ -162,15 +159,17 @@ Intake intake{intakeMotor};
 pros::Motor twoBarMotor{TWOBAR_MOTOR, pros::MotorGears::blue, pros::MotorUnits::degrees};
 pros::Rotation twoBarRotation{TWOBAR_ROTATION};
 
-TwoBar twoBar{twoBarMotor, twoBarRotation};
-
 #define CLAW_MOTOR 14
-#define CLAW_ROTATION 6
+#define CLAW_ROTATION 4
 
 pros::Motor clawMotor{CLAW_MOTOR, pros::MotorGears::blue, pros::MotorUnits::degrees};
 pros::Rotation clawRotation{CLAW_ROTATION};
 
-Claw claw{clawMotor, clawRotation};
+#define CLAW_PISTON 'A'
+barc::Piston clawPiston{{CLAW_PISTON}};
+
+ScoringMech scoringMech{cascadeMotor,    twoBarMotor,    intakeMotor,  clawMotor,
+                        cascadeRotation, twoBarRotation, clawRotation, clawPiston};
 
 // distance resets
 

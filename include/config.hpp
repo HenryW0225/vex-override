@@ -54,17 +54,9 @@ extern barc::Odometry twoWheelOdometry;
 extern barc::Odometry drivetrainOdometry;
 extern barc::Odometry verticalOnlyOdometry;
 
-// Cascade
-extern barc::Cascade cascade;
+// Scoring mechanism
 
-// Fourbar
-extern barc::TwoBar twoBar;
-
-// Intake
-extern barc::Intake intake;
-
-// Claw
-extern barc::Claw claw;
+extern barc::ScoringMech scoringMech;
 
 // Distance resets
 extern barc::DistanceSensor distanceFront;

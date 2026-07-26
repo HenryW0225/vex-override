@@ -1,71 +1,50 @@
 #pragma once
 
+#include "barc/piston.hpp"
 #include "pros/motors.hpp"
 #include "pros/rotation.hpp"
 
 namespace barc {
 
-class Cascade {
+enum scoringMechTargetPosition { LOADING_POSITION, ABOUT_TO_SCORE, VERTICAL_POSITION };
+
+class ScoringMech {
 public:
-  Cascade(pros::Motor &motor, pros::Rotation &rotation);
+  ScoringMech(pros::Motor &cascadeMotor, pros::Motor &twoBarMotor, pros::Motor &intakeMotor, pros::Motor &clawMotor,
+              pros::Rotation &cascadeRotation, pros::Rotation &twoBarRotation, pros::Rotation &clawRotation,
+              Piston &clawPiston);
 
-  void move(int voltage);
-  void setBrakeMode(pros::motor_brake_mode_e brakeMode);
+  void moveCascade(int voltage);
+  void moveTwoBar(int voltage);
+  void moveIntake(int voltage);
+  void moveClaw(int voltage);
 
-  void moveToPosition(int stage);
+  void setCascadeBrakeMode(pros::motor_brake_mode_e brakeMode);
+  void setTwoBarBrakeMode(pros::motor_brake_mode_e brakeMode);
+  void setIntakeBrakeMode(pros::motor_brake_mode_e brakeMode);
+  void setClawBrakeMode(pros::motor_brake_mode_e brakeMode);
+
+  void initialize();
+  void calibration();
+
+  void update();
+
+  void setState(scoringMechTargetPosition position);
 
 private:
-  pros::Motor &motor;
-  pros::Rotation &rotation;
+  pros::Motor &cascadeMotor;
+  pros::Motor &twoBarMotor;
+  pros::Motor &intakeMotor;
+  pros::Motor &clawMotor;
 
-  int currentStage = 0;
-};
+  pros::Rotation &cascadeRotation;
+  pros::Rotation &twoBarRotation;
+  pros::Rotation &clawRotation;
 
-class TwoBar {
-public:
-  TwoBar(pros::Motor &motor, pros::Rotation &rotation);
+  Piston &clawPiston;
 
-  void move(int voltage);
-
-  void setBrakeMode(pros::motor_brake_mode_e brakeMode);
-
-private:
-  pros::Motor &motor;
-  pros::Rotation &rotation;
-};
-
-class Intake {
-public:
-  Intake(pros::Motor &motor);
-
-  void move(int voltage);
-  void setBrakeMode(pros::motor_brake_mode_e brakeMode);
-
-private:
-  pros::Motor &motor;
-};
-
-class Claw {
-public:
-  Claw(pros::Motor &motor, pros::Rotation &rotation);
-
-  void move(int voltage);
-  void setBrakeMode(pros::motor_brake_mode_e brakeMode);
-
-private:
-  pros::Motor &motor;
-  pros::Rotation &rotation;
-};
-
-class Gripper {
-public:
-  Gripper(pros::Motor &motor);
-
-  void move(int voltage);
-  void setBrakeMode(pros::motor_brake_mode_e brakeMode);
-
-private:
-  pros::Motor &motor;
+  int twoBarPosition;
+  int clawPosition;
 };
 
 } // namespace barc
