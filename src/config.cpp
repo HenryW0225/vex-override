@@ -143,7 +143,7 @@ Chassis chassis{
 
 // scoring mechanism configuration
 
-#define CASCADE_MOTOR 6
+#define CASCADE_MOTOR -6
 #define CASCADE_ROTATION 15
 
 pros::Motor cascadeMotor{CASCADE_MOTOR, pros::MotorGears::blue, pros::MotorUnits::degrees};
@@ -160,7 +160,7 @@ pros::Motor twoBarMotor{TWOBAR_MOTOR, pros::MotorGears::blue, pros::MotorUnits::
 pros::Rotation twoBarRotation{TWOBAR_ROTATION};
 
 #define CLAW_MOTOR 14
-#define CLAW_ROTATION 4
+#define CLAW_ROTATION 12
 
 pros::Motor clawMotor{CLAW_MOTOR, pros::MotorGears::blue, pros::MotorUnits::degrees};
 pros::Rotation clawRotation{CLAW_ROTATION};

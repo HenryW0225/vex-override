@@ -157,36 +157,16 @@ void opcontrol() {
 
   uint32_t last = pros::c::millis();
 
+  // scoringMech.calibration(controller);
+
   while (true) {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
     int leftX = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_X);
 
     chassis.arcade(leftY, leftX);
 
-    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
-      scoringMech.moveCascade(127);
-    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
-      scoringMech.moveCascade(-127);
-    } else {
-      scoringMech.moveCascade(0);
-    }
+    scoringMech.opcontrol(controller);
 
-    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
-      scoringMech.moveIntake(127);
-    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
-      scoringMech.moveIntake(-127);
-    } else {
-      scoringMech.moveIntake(0);
-    }
-
-    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_X)) {
-      scoringMech.moveTwoBar(127);
-    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_B)) {
-      scoringMech.moveTwoBar(-127);
-    } else {
-      scoringMech.moveTwoBar(0);
-    }
-
-    pros::c::task_delay_until(&last, 60);
+    pros::c::task_delay_until(&last, 10);
   }
 }
