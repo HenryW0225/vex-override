@@ -153,7 +153,7 @@ pros::Rotation cascadeRotation{CASCADE_ROTATION};
 
 pros::Motor intakeMotor{INTAKE_MOTOR, pros::MotorGears::blue, pros::MotorUnits::degrees};
 
-#define TWOBAR_MOTOR 13
+#define TWOBAR_MOTOR -13
 #define TWOBAR_ROTATION 5
 
 pros::Motor twoBarMotor{TWOBAR_MOTOR, pros::MotorGears::blue, pros::MotorUnits::degrees};

@@ -14,10 +14,10 @@ public:
               pros::Rotation &cascadeRotation, pros::Rotation &twoBarRotation, pros::Rotation &clawRotation,
               Piston &clawPiston);
 
-  void moveCascade(int voltage);
-  void moveTwoBar(int voltage);
-  void moveIntake(int voltage);
-  void moveClaw(int voltage);
+  void moveCascade(int velocity);
+  void moveTwoBar(int velocity);
+  void moveIntake(int velocity);
+  void moveClaw(int velocity);
 
   void setCascadeBrakeMode(pros::motor_brake_mode_e brakeMode);
   void setTwoBarBrakeMode(pros::motor_brake_mode_e brakeMode);
@@ -28,10 +28,7 @@ public:
 
   void initialize();
   void calibration(pros::Controller &controller);
-
   void opcontrol(pros::Controller &controller);
-
-  void update();
 
 private:
   pros::Motor &cascadeMotor;
@@ -45,11 +42,15 @@ private:
 
   Piston &clawPiston;
 
-  scoringMechCurrentState currentState = MANUAL;
+  bool manualCascade = true;
+  bool manualTwoBar = true;
+  bool manualClaw = true;
 
   int cascadeTargetPosition;
   int twoBarTargetAngle;
   int clawTargetAngle;
+
+  scoringMechCurrentState currentState = MANUAL;
 };
 
 } // namespace barc
