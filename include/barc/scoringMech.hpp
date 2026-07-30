@@ -6,7 +6,7 @@
 
 namespace barc {
 
-enum scoringMechCurrentState { MANUAL, MOVING_TO_LOAD, MOVING_TO_SCORE };
+enum scoringMechCurrentState { LOAD, SCORE, CLAMP };
 
 class ScoringMech {
 public:
@@ -24,11 +24,23 @@ public:
   void setIntakeBrakeMode(pros::motor_brake_mode_e brakeMode);
   void setClawBrakeMode(pros::motor_brake_mode_e brakeMode);
 
+  void openClaw();
+  void closeClaw();
   void toggleClaw();
 
   void initialize();
   void calibration(pros::Controller &controller);
   void opcontrol(pros::Controller &controller);
+
+  void updateStateMachine();
+
+  void runStateMachine();
+
+  void clawFollowTwoBar();
+
+  void autoUpdate();
+
+  scoringMechCurrentState currentState = LOAD;
 
 private:
   pros::Motor &cascadeMotor;
@@ -42,15 +54,17 @@ private:
 
   Piston &clawPiston;
 
-  bool manualCascade = true;
-  bool manualTwoBar = true;
-  bool manualClaw = true;
+  bool manual = true;
 
-  int cascadeTargetPosition;
-  int twoBarTargetAngle;
-  int clawTargetAngle;
+  bool autoCascade = false, autoTwoBar = false, autoClaw = false;
 
-  scoringMechCurrentState currentState = MANUAL;
+  int cascadeTargetPosition, twoBarTargetAngle, clawTargetAngle;
+
+  int cascadeKP, twoBarKP, clawKP;
+
+  int cascadeExitRange, twoBarExitRange, clawExitRange;
+
+  int cascadeMinSpeed, twoBarMinSpeed, clawMinSpeed;
 };
 
 } // namespace barc

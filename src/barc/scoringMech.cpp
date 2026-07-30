@@ -2,6 +2,7 @@
 #include "barc/log.hpp"
 #include <algorithm>
 #include <cmath>
+using namespace std;
 
 using namespace barc;
 
@@ -24,6 +25,8 @@ void ScoringMech::setTwoBarBrakeMode(pros::motor_brake_mode_e brakeMode) { twoBa
 void ScoringMech::setIntakeBrakeMode(pros::motor_brake_mode_e brakeMode) { intakeMotor.set_brake_mode(brakeMode); }
 void ScoringMech::setClawBrakeMode(pros::motor_brake_mode_e brakeMode) { clawMotor.set_brake_mode(brakeMode); }
 
+void ScoringMech::openClaw() { clawPiston.setValue(Piston::OPEN); }
+void ScoringMech::closeClaw() { clawPiston.setValue(Piston::CLOSED); }
 void ScoringMech::toggleClaw() { clawPiston.toggle(); }
 
 void ScoringMech::initialize() {
@@ -76,26 +79,7 @@ void ScoringMech::opcontrol(pros::Controller &controller) {
     moveIntake(0);
   }
 
-  if (currentState == MANUAL) {
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
-      logMessage(DEBUG, "MOVING TO LOAD\n");
-      currentState = MOVING_TO_LOAD;
-      cascadeTargetPosition = 0;
-      twoBarTargetAngle = 230;
-      clawTargetAngle = 173;
-    } else if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
-      logMessage(DEBUG, "MOVING TO SCORE\n");
-      toggleClaw();
-      currentState = MOVING_TO_SCORE;
-      cascadeTargetPosition = 720;
-      twoBarTargetAngle = 130;
-    }
-  }
-
-  int deltaCascade, deltaTwoBar, deltaClaw;
-  if (currentState == MANUAL) {
-    logMessage(DEBUG, "MANUAL MODE\n");
-
+  if (manual) {
     if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
       moveCascade(600);
     } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
@@ -112,66 +96,119 @@ void ScoringMech::opcontrol(pros::Controller &controller) {
       moveTwoBar(0);
     }
 
-    if (twoBarRotation.get_angle() < 160) {
-      logMessage(DEBUG, "Claw is following two bar\n");
-      clawTargetAngle = 322 - (160 - twoBarRotation.get_angle() / 100);
-      deltaClaw = clawTargetAngle - clawRotation.get_angle() / 100;
-      float clawKp = -3;
-      moveClaw(deltaClaw * clawKp);
+    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_Y)) {
+      if (clawPiston.getValue()) {
+        manual = false;
+        currentState = CLAMP;
+      } else {
+        openClaw();
+        autoCascade = true;
+        cascadeTargetPosition = cascadeRotation.get_position() + 150;
+      }
     }
+
+    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_A)) {
+      manual = false;
+      if (currentState == CLAMP or currentState == SCORE) {
+        currentState = LOAD;
+      } else {
+        currentState = SCORE;
+      }
+    }
+
+    clawFollowTwoBar();
   } else {
-    int deltaCascade, deltaTwoBar, deltaClaw;
+    runStateMachine();
+  }
 
-    deltaCascade = cascadeTargetPosition - cascadeRotation.get_position() / 100;
-    deltaTwoBar = twoBarTargetAngle - twoBarRotation.get_angle() / 100;
+  autoUpdate()
+}
 
-    if (currentState == MOVING_TO_LOAD) {
-      deltaClaw = clawTargetAngle - clawRotation.get_angle() / 100;
+void ScoringMech::updateStateMachine() {
+  if (currentState == LOAD) {
+    autoCascade = true;
+    autoTwoBar = true;
+    autoClaw = true;
 
-      float twoBarKp = -1;
-      float clawKp = -1;
+    cascadeKP = 1;
+    twoBarKP = 1;
+    clawKP = 1;
 
-      if (abs(deltaCascade) < 5) {
-        moveCascade(0);
-      } else {
-        moveCascade(-400);
-      }
+  } else if (currentState == SCORE) {
+    autoCascade = true;
+    autoTwoBar = true;
 
-      if (abs(deltaClaw) < 5) {
-        moveClaw(0);
-      } else {
-        moveClaw(deltaClaw * clawKp);
-      }
-      moveTwoBar(-deltaTwoBar / abs(deltaTwoBar) * std::max(abs(deltaTwoBar), 50));
+    cascadeKP = 1;
+    twoBarKP = 1;
+  } else if (currentState == CLAMP) {
+    autoClaw = true;
 
-      if (abs(deltaCascade) < 5 && abs(deltaTwoBar) < 5 && abs(deltaClaw) < 5) {
-        currentState = MANUAL;
-        moveCascade(0);
-        moveTwoBar(0);
-        moveClaw(0);
-      } else if (abs(deltaCascade) < 5 && abs(deltaTwoBar) < 5) {
-        twoBarTargetAngle = 315;
-      }
+    clawKP = 1;
+
+    clawTargetAngle = 16800;
+  }
+}
+
+void ScoringMech::runStateMachine() {
+  if (autoCascade) {
+    int deltaCascade = cascadeTargetPosition - cascadeRotation.get_position();
+
+    if (abs(deltaCascade) < cascadeExitRange) {
+      moveCascade(0);
+      autoCascade = false;
     } else {
-      float cascadeKp = -1;
-      float twoBarKp = 1;
-      float clawKp = -1;
+      float cascadeSpeed = deltaCascade * cascadeKP;
 
-      moveCascade(deltaCascade * cascadeKp);
-      moveTwoBar(deltaTwoBar * twoBarKp);
+      cascadeSpeed = max(cascadeMinSpeed, abs((int)cascadeSpeed));
+      cascadeSpeed = deltaCascade > 0 ? cascadeSpeed : -cascadeSpeed;
 
-      if (twoBarRotation.get_angle() < 160) {
-        clawTargetAngle = 322 - (160 - twoBarRotation.get_angle() / 100);
-        deltaClaw = clawTargetAngle - clawRotation.get_angle() / 100;
-        moveClaw(deltaClaw * clawKp);
-      }
-
-      if (abs(deltaCascade) < 5 && abs(deltaTwoBar) < 5 && abs(deltaClaw) < 5) {
-        currentState = MANUAL;
-        moveCascade(0);
-        moveTwoBar(0);
-        moveClaw(0);
-      }
+      moveCascade(cascadeSpeed);
     }
+  }
+
+  if (autoTwoBar) {
+    int deltaTwoBar = twoBarTargetAngle - twoBarRotation.get_angle();
+
+    if (abs(deltaTwoBar) < twoBarExitRange) {
+      moveTwoBar(0);
+      autoTwoBar = false;
+    } else {
+      float twoBarSpeed = deltaTwoBar * twoBarKP;
+
+      twoBarSpeed = max(twoBarMinSpeed, abs((int)twoBarSpeed));
+      twoBarSpeed = deltaTwoBar > 0 ? twoBarSpeed : -twoBarSpeed;
+
+      moveTwoBar(twoBarSpeed);
+    }
+  }
+
+  if (autoClaw) {
+    int deltaClaw = clawTargetAngle - clawRotation.get_angle();
+
+    if (abs(deltaClaw) < clawExitRange) {
+      moveClaw(0);
+      autoClaw = false;
+    } else {
+      float clawSpeed = deltaClaw * clawKP;
+
+      clawSpeed = max(clawMinSpeed, abs((int)clawSpeed));
+      clawSpeed = deltaClaw > 0 ? clawSpeed : -clawSpeed;
+
+      moveClaw(clawSpeed);
+    }
+  }
+}
+
+void ScoringMech::clawFollowTwoBar() {
+  if (twoBarRotation.get_angle() < 16000) {
+    float clawKP = 1;
+
+    int targetClawAngle = 0;
+
+    int clawExitRange = 100;
+
+    int clawMinSpeed = 50;
+
+    int deltaClaw = targetClawAngle - clawRotation.get_angle();
   }
 }

@@ -159,7 +159,7 @@ pros::Motor intakeMotor{INTAKE_MOTOR, pros::MotorGears::blue, pros::MotorUnits::
 pros::Motor twoBarMotor{TWOBAR_MOTOR, pros::MotorGears::blue, pros::MotorUnits::degrees};
 pros::Rotation twoBarRotation{TWOBAR_ROTATION};
 
-#define CLAW_MOTOR 14
+#define CLAW_MOTOR 4
 #define CLAW_ROTATION 12
 
 pros::Motor clawMotor{CLAW_MOTOR, pros::MotorGears::blue, pros::MotorUnits::degrees};

@@ -6,9 +6,19 @@
 namespace barc {
 class Piston {
 public:
+  enum PistonState { OPEN, CLOSED };
+
   Piston(std::vector<std::uint8_t> adi_ports) : adi_ports(adi_ports) {
     for (std::uint8_t port : adi_ports) {
       pistons.emplace_back(port, false);
+    }
+  }
+
+  void setValue(PistonState state) {
+    if (state == OPEN) {
+      setValue(true);
+    } else {
+      setValue(false);
     }
   }
 
