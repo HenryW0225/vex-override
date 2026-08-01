@@ -150,7 +150,13 @@ int refresh_screen_loop() {
     }
 
     if (print_to_controller || currentLevel > INFO) {
-      sprintf(text, "(%.2lf, %.2lf, %.2lf)     ", odomPos.x, odomPos.y, odomPos.theta);
+      if (scoringMech.isClawCalibrationMode()) {
+        sprintf(text, "2BAR: %d\nCLAW: %d     ", scoringMech.getTwoBarPosition(), scoringMech.getClawPosition());
+      } else {
+        snprintf(text, sizeof(text), "STATE: %s\nPHASE: %s\n2BAR: %d\nCLAW: %d\n2CMD: %d     ",
+                 scoringMech.getStateName(), scoringMech.getPhaseName(), scoringMech.getTwoBarPosition(),
+                 scoringMech.getClawPosition(), scoringMech.getTwoBarCommand());
+      }
       lv_label_set_text(stats_label, text);
     }
 

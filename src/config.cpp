@@ -48,15 +48,6 @@ pros::MotorGroup rightMotors{
 pros::Rotation vertical{VERTICAL_PORT};
 TrackingWheel verticalWheel{&vertical, VERTICAL_WHEEL_DIAMETER, VERTICAL_DISTANCE};
 
-// horizontal odometry wheel port, diameter, and distance
-
-#define HORIZONTAL_PORT -100
-#define HORIZONTAL_WHEEL_DIAMETER 2
-#define HORIZONTAL_DISTANCE -2
-
-pros::Rotation horizontal{HORIZONTAL_PORT};
-TrackingWheel horizontalWheel{&horizontal, HORIZONTAL_WHEEL_DIAMETER, HORIZONTAL_DISTANCE};
-
 // inertial sensor (IMU_SCALE is how much the imu reports when the robot spins 360 deg)
 
 #define IMU_PORT 16
@@ -64,8 +55,6 @@ TrackingWheel horizontalWheel{&horizontal, HORIZONTAL_WHEEL_DIAMETER, HORIZONTAL
 // #define IMU_SCALE 360.0   // testing
 
 Inertial imu{IMU_PORT, IMU_SCALE};
-
-Odometry twoWheelOdometry{&verticalWheel, &horizontalWheel, imu, barc::OdometryType::VERTICAL_HORIZONTAL};
 
 // PID constants
 
@@ -156,13 +145,13 @@ pros::Motor intakeMotor{INTAKE_MOTOR, pros::MotorGears::blue, pros::MotorUnits::
 #define TWOBAR_MOTOR -13
 #define TWOBAR_ROTATION 5
 
-pros::Motor twoBarMotor{TWOBAR_MOTOR, pros::MotorGears::blue, pros::MotorUnits::degrees};
+pros::Motor twoBarMotor{TWOBAR_MOTOR, pros::MotorGears::green, pros::MotorUnits::degrees};
 pros::Rotation twoBarRotation{TWOBAR_ROTATION};
 
 #define CLAW_MOTOR 4
 #define CLAW_ROTATION 12
 
-pros::Motor clawMotor{CLAW_MOTOR, pros::MotorGears::blue, pros::MotorUnits::degrees};
+pros::Motor clawMotor{CLAW_MOTOR, pros::MotorGears::green, pros::MotorUnits::degrees};
 pros::Rotation clawRotation{CLAW_ROTATION};
 
 #define CLAW_PISTON 'A'
@@ -173,10 +162,10 @@ ScoringMech scoringMech{cascadeMotor,    twoBarMotor,    intakeMotor,  clawMotor
 
 // distance resets
 
-pros::Distance front_sensor{12};
-pros::Distance left_sensor{17};
-pros::Distance right_sensor{7};
-pros::Distance back_sensor{11};
+pros::Distance front_sensor{1};
+pros::Distance left_sensor{2};
+pros::Distance right_sensor{3};
+pros::Distance back_sensor{21};
 
 double distanceFrontOffsetX = -3;
 double distanceFrontOffsetY = 2.13;
@@ -196,6 +185,5 @@ barc::DistanceReset distanceReset{distanceFront, distanceBack, distanceLeft, dis
 
 // Vision AI sensors
 
-pros::AIVision ai_sensor(19);
-
-VisionSensor aiVisionSensor{ai_sensor, 0, 0, 0};
+// pros::AIVision ai_sensor(19);
+// VisionSensor aiVisionSensor{ai_sensor, 0, 0, 0};

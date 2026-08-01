@@ -43,14 +43,11 @@ extern barc::ExitCondition lateralLargeExit;
 extern barc::ExitCondition swingSmallExit;
 
 // Tracking wheels
-extern pros::Rotation horizontal;
 extern pros::Rotation vertical;
 
-extern barc::TrackingWheel horizontalWheel;
 extern barc::TrackingWheel verticalWheel;
 
 // Odometry
-extern barc::Odometry twoWheelOdometry;
 extern barc::Odometry drivetrainOdometry;
 extern barc::Odometry verticalOnlyOdometry;
 
@@ -67,4 +64,4 @@ extern barc::DistanceSensor distanceBack;
 extern barc::DistanceReset distanceReset;
 
 // AI Vision sensors
-extern barc::VisionSensor aiVisionSensor;
+// extern barc::VisionSensor aiVisionSensor;
