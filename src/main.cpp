@@ -159,6 +159,8 @@ void opcontrol() {
 
   // scoringMech.calibration(controller);
 
+  // test::distanceResetTest(chassis, chassis.getOdometry(), distanceReset, controller);
+
   while (true) {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
     int leftX = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_X);

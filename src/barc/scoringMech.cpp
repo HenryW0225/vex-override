@@ -576,11 +576,10 @@ void ScoringMech::updateStateMachine() {
     if (!clawReady && pros::millis() - phaseStartTime >= highPrepareTimeout) {
       moveCascade(0);
       moveClaw(0);
+      moveIntake(0);
       startPhase(ScoringPhase::IDLE);
       break;
     }
-
-    moveIntake(0);
 
     if (cascadeRaiseDone && phaseIsStable(true, clawReady)) {
       startPhase(ScoringPhase::HIGH_MOVE);
@@ -622,6 +621,7 @@ void ScoringMech::updateStateMachine() {
         // physically blocked claw.
         moveClaw(0);
         currentState = ScoringState::HIGH_POSITION;
+        moveIntake(0);
         startPhase(ScoringPhase::IDLE);
         break;
       }
@@ -633,6 +633,7 @@ void ScoringMech::updateStateMachine() {
       currentState = ScoringState::HIGH_POSITION;
       startPhase(ScoringPhase::IDLE);
     }
+    moveIntake(0);
   } break;
 
   case ScoringPhase::LOW_TO_HIGH_MOVE_BAR: {
@@ -665,8 +666,7 @@ void ScoringMech::updateStateMachine() {
     // Rotate the claw to its LOAD angle and lower the cascade fully, in
     // parallel. Hold the two-bar still; advance only once both have finished.
     moveTwoBar(0);
-    clawReady = moveClawTo(loadClawPosition, highToLoadClawMaxSpeed, loadReturnClawTolerance,
-                           highToLoadClawMinSpeed);
+    clawReady = moveClawTo(loadClawPosition, highToLoadClawMaxSpeed, loadReturnClawTolerance, highToLoadClawMinSpeed);
     {
       const bool cascadeReady = lowerCascadeTo(highToLoadCascadePosition, highToLoadCascadeMaxSpeed,
                                                highToLoadCascadeTolerance, highToLoadCascadeMinSpeed);
