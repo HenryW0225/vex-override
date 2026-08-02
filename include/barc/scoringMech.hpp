@@ -125,7 +125,7 @@ private:
   static constexpr int lowTwoBarPosition = -29500;
   static constexpr int lowClawPosition = -2500;
   static constexpr int lowClampCloseTwoBarPosition = -27500;
-  static constexpr int lowClampCloseClawPosition = 1000;
+  static constexpr int lowClampCloseClawPosition = 750;
   static constexpr int lowClampKickSpeed = 200; // full speed for the green claw motor
   static constexpr int lowClampKickTime = 150;
   static constexpr int loadApproachTwoBarPosition = -10000;
@@ -144,8 +144,10 @@ private:
   // before the two-bar is allowed to rotate. Positions are in centidegrees.
   // TODO: tune the gain, speeds, and tolerance on the robot.
   static constexpr int highToLoadCascadePosition = 0;
-  static constexpr int highToLoadCascadeMaxSpeed = 300;
+  static constexpr int highToLoadCascadeMaxSpeed = 400;
   static constexpr int highToLoadCascadeMinSpeed = 30;
+  static constexpr int highToLoadClawMaxSpeed = 150;
+  static constexpr int highToLoadClawMinSpeed = 20;
   // Loose on purpose: the cascade is driven into its mechanical bottom, which
   // does not read exactly 0 after the open-loop raise, so the exit test only
   // needs to confirm it is near the bottom.
@@ -168,10 +170,10 @@ private:
   static constexpr int lowFastSpeed = 150;
   static constexpr int lowPreciseSpeed = 30;
 
-  static constexpr int loadReturnTolerance = 100;
+  static constexpr int loadReturnTolerance = 200;
   static constexpr int loadReturnPreciseError = 2500;
-  static constexpr int loadReturnFastSpeed = 60;
-  static constexpr int loadReturnPreciseSpeed = 20;
+  static constexpr int loadReturnFastSpeed = 100;
+  static constexpr int loadReturnPreciseSpeed = 30;
   static constexpr int loadReturnClawTolerance = 200;
 
   void startPhase(ScoringPhase phase);

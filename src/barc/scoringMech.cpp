@@ -665,12 +665,13 @@ void ScoringMech::updateStateMachine() {
     // Rotate the claw to its LOAD angle and lower the cascade fully, in
     // parallel. Hold the two-bar still; advance only once both have finished.
     moveTwoBar(0);
-    clawReady = moveClawTo(loadClawPosition, 100, loadReturnClawTolerance, 20);
+    clawReady = moveClawTo(loadClawPosition, highToLoadClawMaxSpeed, loadReturnClawTolerance,
+                           highToLoadClawMinSpeed);
     {
       const bool cascadeReady = lowerCascadeTo(highToLoadCascadePosition, highToLoadCascadeMaxSpeed,
                                                highToLoadCascadeTolerance, highToLoadCascadeMinSpeed);
 
-      if (!(clawReady && cascadeReady) && pros::millis() - phaseStartTime >= highToLoadCascadeTimeout) {
+      if (!cascadeReady && pros::millis() - phaseStartTime >= highToLoadCascadeTimeout) {
         // Never release the two-bar while the cascade is still up: abort the
         // transition and stop everything instead.
         moveCascade(0);
