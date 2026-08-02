@@ -38,11 +38,6 @@ public:
   void moveIntake(int velocity);
   void moveClaw(int velocity);
 
-  void setCascadeBrakeMode(pros::motor_brake_mode_e brakeMode);
-  void setTwoBarBrakeMode(pros::motor_brake_mode_e brakeMode);
-  void setIntakeBrakeMode(pros::motor_brake_mode_e brakeMode);
-  void setClawBrakeMode(pros::motor_brake_mode_e brakeMode);
-
   void openClaw();
   void closeClaw();
   void toggleClaw();
@@ -55,7 +50,6 @@ public:
   int getTwoBarPosition() const;
   int getClawPosition() const;
   int getTwoBarCommand() const;
-  int getClawCorrectionTarget() const;
   const char *getStateName() const;
   const char *getPhaseName() const;
 
@@ -63,8 +57,6 @@ public:
   void nextState();
   void previousState();
   void cancelStateControl();
-  void updateStateMachine();
-  void clawFollowTwoBar(bool twoBarInputActive);
 
 private:
   pros::Motor &cascadeMotor;
@@ -107,7 +99,6 @@ private:
   // {-18000, 9000}, {-20000, 7000}, {-29500, -2500}.
   static constexpr int clawFollowRearEnterPosition = -12000;
   static constexpr int clawFollowOffset = 27000;
-  static constexpr float clawFollowKP = 0.02f;
   static constexpr int clawSettleMaxSpeed = 100;
   static constexpr int clawSettleMinSpeed = 15;
   static constexpr int clawSettleStopError = 300;
@@ -164,6 +155,15 @@ private:
   bool moveTwoBarTo(int targetPosition, int maximumSpeed, int tolerance = stateTwoBarTolerance);
   bool moveClawTo(int targetPosition, int maximumSpeed, int tolerance = stateClawTolerance, int minimumSpeed = 0);
   bool phaseIsStable(bool twoBarReady, bool clawReady);
+
+  ScoringState effectiveState() const;
+  static int highApproachSpeed(int absError);
+  bool latchedTwoBarApproach(int currentPosition, int targetPosition, int maximumSpeed, int tolerance,
+                             bool fromAbove);
+  bool runClawOnlyPhase(int clawTarget, ScoringPhase nextPhase, int tolerance = stateClawTolerance);
+  void resetClawCorrection();
+  void updateStateMachine();
+  void clawFollowTwoBar(bool twoBarInputActive);
 };
 
 } // namespace barc

@@ -1,10 +1,10 @@
 #include "barc/scoringMech.hpp"
 #include "barc/log.hpp"
+#include "barc/util.hpp"
 #include "pros/error.h"
 #include "pros/rtos.hpp"
 #include <algorithm>
 #include <cmath>
-using namespace std;
 
 using namespace barc;
 
@@ -24,11 +24,6 @@ void ScoringMech::moveTwoBar(int velocity) {
 }
 void ScoringMech::moveIntake(int velocity) { intakeMotor.move_velocity(velocity); }
 void ScoringMech::moveClaw(int velocity) { clawMotor.move_velocity(velocity); }
-
-void ScoringMech::setCascadeBrakeMode(pros::motor_brake_mode_e brakeMode) { cascadeMotor.set_brake_mode(brakeMode); }
-void ScoringMech::setTwoBarBrakeMode(pros::motor_brake_mode_e brakeMode) { twoBarMotor.set_brake_mode(brakeMode); }
-void ScoringMech::setIntakeBrakeMode(pros::motor_brake_mode_e brakeMode) { intakeMotor.set_brake_mode(brakeMode); }
-void ScoringMech::setClawBrakeMode(pros::motor_brake_mode_e brakeMode) { clawMotor.set_brake_mode(brakeMode); }
 
 // This robot's claw pneumatic is physically reversed from the generic Piston
 // OPEN/CLOSED convention.
@@ -62,8 +57,6 @@ int ScoringMech::getTwoBarPosition() const { return twoBarRotation.get_position(
 int ScoringMech::getClawPosition() const { return clawRotation.get_position(); }
 
 int ScoringMech::getTwoBarCommand() const { return twoBarCommand; }
-
-int ScoringMech::getClawCorrectionTarget() const { return clawCorrectionTarget; }
 
 const char *ScoringMech::getStateName() const {
   switch (currentState) {
@@ -195,7 +188,6 @@ void ScoringMech::opcontrol(pros::Controller &controller) {
     previousState();
   }
 
-  const int twoBarPosition = twoBarRotation.get_position();
   const bool manualDownPressed = controller.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN);
   const bool manualUpPressed = controller.get_digital(pros::E_CONTROLLER_DIGITAL_UP);
   const bool manualInputActive = manualDownPressed || manualUpPressed;
@@ -205,6 +197,7 @@ void ScoringMech::opcontrol(pros::Controller &controller) {
     int manualSpeed = 0;
 
     if (manualDownPressed) {
+      const int twoBarPosition = twoBarRotation.get_position();
       // Positive motor speed decreases the two-bar sensor position.
       if (twoBarPosition == PROS_ERR || twoBarPosition <= twoBarRearLimitPosition) {
         manualSpeed = 0;
@@ -292,24 +285,18 @@ void ScoringMech::setState(ScoringState state) {
   }
 }
 
-void ScoringMech::nextState() {
-  const ScoringState startingState = currentPhase == ScoringPhase::IDLE ? currentState : requestedState;
+// During a transition the mechanism is between states, so step relative to
+// the state being moved toward.
+ScoringState ScoringMech::effectiveState() const {
+  return currentPhase == ScoringPhase::IDLE ? currentState : requestedState;
+}
 
-  if (startingState == ScoringState::LOAD) {
-    setState(ScoringState::HIGH_POSITION);
-  } else {
-    setState(ScoringState::LOW_POSITION);
-  }
+void ScoringMech::nextState() {
+  setState(effectiveState() == ScoringState::LOAD ? ScoringState::HIGH_POSITION : ScoringState::LOW_POSITION);
 }
 
 void ScoringMech::previousState() {
-  const ScoringState startingState = currentPhase == ScoringPhase::IDLE ? currentState : requestedState;
-
-  if (startingState == ScoringState::LOW_POSITION) {
-    setState(ScoringState::HIGH_POSITION);
-  } else {
-    setState(ScoringState::LOAD);
-  }
+  setState(effectiveState() == ScoringState::LOW_POSITION ? ScoringState::HIGH_POSITION : ScoringState::LOAD);
 }
 
 void ScoringMech::cancelStateControl() {
@@ -354,7 +341,7 @@ bool ScoringMech::moveTwoBarTo(int targetPosition, int maximumSpeed, int toleran
   speed = std::clamp(speed, 0, maximumSpeed);
 
   // Positive motor speed decreases the two-bar sensor position.
-  moveTwoBar(error < 0 ? speed : -speed);
+  moveTwoBar(-sgn(error) * speed);
   return false;
 }
 
@@ -376,8 +363,52 @@ bool ScoringMech::moveClawTo(int targetPosition, int maximumSpeed, int tolerance
   if (minimumSpeed > 0 && speed < minimumSpeed) {
     speed = std::min(minimumSpeed, maximumSpeed);
   }
-  moveClaw(error > 0 ? speed : -speed);
+  moveClaw(sgn(error) * speed);
   return false;
+}
+
+// Shared speed ladder for the two approaches to HIGH (from LOAD and from LOW).
+int ScoringMech::highApproachSpeed(int absError) {
+  if (absError > highFastError) {
+    return highFastSpeed;
+  }
+  if (absError > highPreciseError) {
+    return highMediumSpeed;
+  }
+  return highPreciseSpeed;
+}
+
+// Shared no-reverse two-bar approach: once the two-bar crosses the latch point
+// (the target itself when approaching from above, the near edge of the
+// tolerance band when approaching from below), the move latches complete and
+// the motor is never driven again this phase, so an overshoot is not
+// reverse-corrected.
+bool ScoringMech::latchedTwoBarApproach(int currentPosition, int targetPosition, int maximumSpeed, int tolerance,
+                                        bool fromAbove) {
+  const bool crossedLatch =
+      fromAbove ? currentPosition <= targetPosition : currentPosition >= targetPosition - tolerance;
+  if (crossedLatch) {
+    twoBarPhaseComplete = true;
+  } else if (!twoBarPhaseComplete) {
+    twoBarPhaseComplete = moveTwoBarTo(targetPosition, maximumSpeed, tolerance);
+  }
+
+  if (twoBarPhaseComplete) {
+    moveTwoBar(0);
+  }
+  return twoBarPhaseComplete;
+}
+
+// Shared shape for phases that hold the two-bar still and drive only the claw.
+// Returns true on the cycle the claw settles and the phase advances.
+bool ScoringMech::runClawOnlyPhase(int clawTarget, ScoringPhase nextPhase, int tolerance) {
+  moveTwoBar(0);
+  const bool clawReady = moveClawTo(clawTarget, 100, tolerance);
+  if (!phaseIsStable(true, clawReady)) {
+    return false;
+  }
+  startPhase(nextPhase);
+  return true;
 }
 
 bool ScoringMech::phaseIsStable(bool twoBarReady, bool clawReady) {
@@ -406,7 +437,7 @@ void ScoringMech::updateStateMachine() {
 
     const int error = lowClampCloseClawPosition - clawPosition;
     if (pros::millis() - phaseStartTime < lowClampKickTime && std::abs(error) > stateClawTolerance) {
-      clawMotor.move_voltage(error > 0 ? lowClampKickVoltage : -lowClampKickVoltage);
+      clawMotor.move_voltage(sgn(error) * lowClampKickVoltage);
       phaseStableCycles = 0;
       break;
     }
@@ -421,20 +452,12 @@ void ScoringMech::updateStateMachine() {
   case ScoringPhase::LOW_RETURN_CLAW:
     // After the clamp closes, return the claw to its angle from before Y was
     // pressed.
-    moveTwoBar(0);
-    clawReady = moveClawTo(lowClampReturnPosition, 100);
-    if (phaseIsStable(true, clawReady)) {
-      startPhase(ScoringPhase::IDLE);
-    }
+    runClawOnlyPhase(lowClampReturnPosition, ScoringPhase::IDLE);
     break;
 
   case ScoringPhase::LOW_PREPARE_CLAW:
     // Put the claw in its final LOW position before moving the two-bar.
-    moveTwoBar(0);
-    clawReady = moveClawTo(lowClawPosition, 100);
-    if (phaseIsStable(true, clawReady)) {
-      startPhase(ScoringPhase::LOW_MOVE);
-    }
+    runClawOnlyPhase(lowClawPosition, ScoringPhase::LOW_MOVE);
     break;
 
   case ScoringPhase::LOW_MOVE: {
@@ -448,27 +471,14 @@ void ScoringMech::updateStateMachine() {
     const int error = std::abs(lowTwoBarPosition - twoBarPosition);
     const int maximumSpeed = error > lowPreciseError ? lowFastSpeed : lowPreciseSpeed;
 
-    // LOW approaches from above. Move all the way to -29500, then stop and
-    // never reverse the motor to correct an overshoot.
-    if (twoBarPosition <= lowTwoBarPosition) {
-      twoBarPhaseComplete = true;
-    } else if (!twoBarPhaseComplete) {
-      twoBarPhaseComplete = moveTwoBarTo(lowTwoBarPosition, maximumSpeed);
-    }
-
-    // Once LOW enters the ±300 centidegree target range, never restart its
-    // PID. A small amount of mechanical settling is acceptable here.
-    if (twoBarPhaseComplete) {
-      moveTwoBar(0);
-    }
-    twoBarReady = twoBarPhaseComplete;
+    // LOW approaches from above. Move all the way to -29500.
+    twoBarReady = latchedTwoBarApproach(twoBarPosition, lowTwoBarPosition, maximumSpeed, stateTwoBarTolerance, true);
     clawReady = moveClawTo(lowClawPosition, 60);
-  }
     if (phaseIsStable(twoBarReady, clawReady)) {
       currentState = ScoringState::LOW_POSITION;
       startPhase(ScoringPhase::IDLE);
     }
-    break;
+  } break;
 
   case ScoringPhase::LOAD_APPROACH:
     twoBarReady = moveTwoBarTo(loadApproachTwoBarPosition, 150);
@@ -524,13 +534,6 @@ void ScoringMech::updateStateMachine() {
     }
 
     const int signedTwoBarError = highTwoBarPosition - twoBarPosition;
-    const int twoBarError = std::abs(signedTwoBarError);
-    int twoBarMaximumSpeed = highPreciseSpeed;
-    if (twoBarError > highFastError) {
-      twoBarMaximumSpeed = highFastSpeed;
-    } else if (twoBarError > highPreciseError) {
-      twoBarMaximumSpeed = highMediumSpeed;
-    }
 
     // Move both mechanisms together. As the two-bar travels from LOAD to
     // HIGH, the claw target changes smoothly from -7500 to 13500.
@@ -545,7 +548,7 @@ void ScoringMech::updateStateMachine() {
       moveTwoBar(loadToHighFullSpeed);
       twoBarReady = false;
     } else {
-      twoBarReady = moveTwoBarTo(highTwoBarPosition, twoBarMaximumSpeed);
+      twoBarReady = moveTwoBarTo(highTwoBarPosition, highApproachSpeed(std::abs(signedTwoBarError)));
     }
     clawReady = moveClawTo(movingClawTarget, 150, stateClawTolerance, highClawMinimumSpeed);
 
@@ -563,13 +566,12 @@ void ScoringMech::updateStateMachine() {
     } else if (!twoBarReady) {
       highClawSettleStartTime = 0;
     }
-  }
 
     if (phaseIsStable(twoBarReady, clawReady)) {
       currentState = ScoringState::HIGH_POSITION;
       startPhase(ScoringPhase::IDLE);
     }
-    break;
+  } break;
 
   case ScoringPhase::LOW_TO_HIGH_MOVE_BAR: {
     const int twoBarPosition = twoBarRotation.get_position();
@@ -579,51 +581,26 @@ void ScoringMech::updateStateMachine() {
       break;
     }
 
-    const int error = std::abs(highTwoBarPosition - twoBarPosition);
-    int maximumSpeed = highPreciseSpeed;
-    if (error > highFastError) {
-      maximumSpeed = highFastSpeed;
-    } else if (error > highPreciseError) {
-      maximumSpeed = highMediumSpeed;
-    }
-
-    // LOW approaches HIGH from below. Stop permanently at the near edge of
-    // the ±300 range instead of reversing after an overshoot.
-    if (twoBarPosition >= highTwoBarPosition - stateTwoBarTolerance) {
-      twoBarPhaseComplete = true;
-    } else if (!twoBarPhaseComplete) {
-      twoBarPhaseComplete = moveTwoBarTo(highTwoBarPosition, maximumSpeed);
-    }
-
-    if (twoBarPhaseComplete) {
-      moveTwoBar(0);
-    }
-    twoBarReady = twoBarPhaseComplete;
+    // LOW approaches HIGH from below.
+    twoBarReady = latchedTwoBarApproach(twoBarPosition, highTwoBarPosition,
+                                        highApproachSpeed(std::abs(highTwoBarPosition - twoBarPosition)),
+                                        stateTwoBarTolerance, false);
     clawReady = moveClawTo(lowClawPosition, 60);
-  }
-
     if (phaseIsStable(twoBarReady, clawReady)) {
       startPhase(ScoringPhase::LOW_TO_HIGH_LEVEL_CLAW);
     }
-    break;
+  } break;
 
   case ScoringPhase::LOW_TO_HIGH_LEVEL_CLAW:
-    moveTwoBar(0);
-    clawReady = moveClawTo(highClawPosition, 100);
-    if (phaseIsStable(true, clawReady)) {
+    if (runClawOnlyPhase(highClawPosition, ScoringPhase::IDLE)) {
       currentState = ScoringState::HIGH_POSITION;
-      startPhase(ScoringPhase::IDLE);
     }
     break;
 
   case ScoringPhase::HIGH_TO_LOAD_PREPARE_CLAW:
     // The claw was opened when this transition started. Rotate it precisely to
     // zero before moving the two-bar.
-    moveTwoBar(0);
-    clawReady = moveClawTo(loadClawPosition, 100, loadReturnClawTolerance);
-    if (phaseIsStable(true, clawReady)) {
-      startPhase(ScoringPhase::HIGH_TO_LOAD_MOVE_BAR);
-    }
+    runClawOnlyPhase(loadClawPosition, ScoringPhase::HIGH_TO_LOAD_MOVE_BAR, loadReturnClawTolerance);
     break;
 
   case ScoringPhase::HIGH_TO_LOAD_MOVE_BAR: {
@@ -637,27 +614,15 @@ void ScoringMech::updateStateMachine() {
     const int error = std::abs(loadTwoBarPosition - twoBarPosition);
     const int maximumSpeed = error > loadReturnPreciseError ? loadReturnFastSpeed : loadReturnPreciseSpeed;
 
-    // LOAD is approached from negative positions. Stop permanently inside
-    // the final 100-centidegree range and never reverse-correct.
-    if (twoBarPosition >= loadTwoBarPosition - loadReturnTolerance) {
-      twoBarPhaseComplete = true;
-    } else if (!twoBarPhaseComplete) {
-      twoBarPhaseComplete = moveTwoBarTo(loadTwoBarPosition, maximumSpeed, loadReturnTolerance);
-    }
-
-    if (twoBarPhaseComplete) {
-      moveTwoBar(0);
-    }
-    twoBarReady = twoBarPhaseComplete;
+    // LOAD is approached from negative positions.
+    twoBarReady = latchedTwoBarApproach(twoBarPosition, loadTwoBarPosition, maximumSpeed, loadReturnTolerance, false);
     clawReady = moveClawTo(loadClawPosition, 60, loadReturnClawTolerance);
-  }
-
     if (phaseIsStable(twoBarReady, clawReady)) {
       currentState = ScoringState::LOAD;
       startPhase(ScoringPhase::IDLE);
       openClaw();
     }
-    break;
+  } break;
 
   default:
     moveTwoBar(0);
@@ -666,24 +631,26 @@ void ScoringMech::updateStateMachine() {
   }
 }
 
+void ScoringMech::resetClawCorrection() {
+  clawCorrectionPending = false;
+  clawCorrectionActive = false;
+  clawCorrectionTarget = 0;
+}
+
 void ScoringMech::clawFollowTwoBar(bool twoBarInputActive) {
   const int twoBarPosition = twoBarRotation.get_position();
   const int clawPosition = clawRotation.get_position();
 
   if (twoBarPosition == PROS_ERR || clawPosition == PROS_ERR) {
     twoBarInputWasActive = twoBarInputActive;
-    clawCorrectionPending = false;
-    clawCorrectionActive = false;
-    clawCorrectionTarget = 0;
+    resetClawCorrection();
     moveClaw(0);
     return;
   }
 
   if (twoBarInputActive) {
     twoBarInputWasActive = true;
-    clawCorrectionPending = false;
-    clawCorrectionActive = false;
-    clawCorrectionTarget = 0;
+    resetClawCorrection();
     moveClaw(0);
     return;
   }
@@ -698,18 +665,14 @@ void ScoringMech::clawFollowTwoBar(bool twoBarInputActive) {
       clawPendingLastTwoBarPosition = twoBarPosition;
       clawPendingStableCycles = 0;
     } else {
-      clawCorrectionPending = false;
-      clawCorrectionActive = false;
-      clawCorrectionTarget = 0;
+      resetClawCorrection();
     }
     moveClaw(0);
     return;
   }
 
   if (twoBarPosition > clawFollowRearEnterPosition) {
-    clawCorrectionPending = false;
-    clawCorrectionActive = false;
-    clawCorrectionTarget = 0;
+    resetClawCorrection();
     moveClaw(0);
     return;
   }
@@ -739,19 +702,9 @@ void ScoringMech::clawFollowTwoBar(bool twoBarInputActive) {
     clawCorrectionActive = true;
   }
 
-  const int error = clawCorrectionTarget - clawPosition;
-  if (std::abs(error) <= clawSettleStopError) {
-    if (twoBarStable) {
-      clawCorrectionActive = false;
-    }
-    moveClaw(0);
-    return;
+  // The correction drive is the same P-move the state machine uses; the claw
+  // gain lives in clawPositionPID.
+  if (moveClawTo(clawCorrectionTarget, clawSettleMaxSpeed, clawSettleStopError, clawSettleMinSpeed) && twoBarStable) {
+    clawCorrectionActive = false;
   }
-
-  int speed = static_cast<int>(error * clawFollowKP);
-  speed = std::clamp(speed, -clawSettleMaxSpeed, clawSettleMaxSpeed);
-  if (std::abs(speed) < clawSettleMinSpeed) {
-    speed = error > 0 ? clawSettleMinSpeed : -clawSettleMinSpeed;
-  }
-  moveClaw(speed);
 }

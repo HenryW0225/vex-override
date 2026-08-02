@@ -61,13 +61,13 @@ Inertial imu{IMU_PORT, IMU_SCALE};
 DynamicPID lateralPID_2ft{.pid = PID{10, 0, 60}, .minThreshold = 0, .maxThreshold = 30};
 DynamicPID lateralPID_4ft{.pid = PID{7, 0, 60}, .minThreshold = 30, .maxThreshold = 200};
 
-DynamicPID angularPID_15{.pid = PID{2.3, 0, 2.5}, .minThreshold = 0, .maxThreshold = 23};
-DynamicPID angularPID_30{.pid = PID{1.43, 0, 2.0}, .minThreshold = 23, .maxThreshold = 37};
-DynamicPID angularPID_45{.pid = PID{1.43, 0, 5.5}, .minThreshold = 37, .maxThreshold = 55};
-DynamicPID angularPID_60{.pid = PID{1.53, 0, 7.5}, .minThreshold = 55, .maxThreshold = 75};
-DynamicPID angularPID_90{.pid = PID{1.6, 0, 9.0}, .minThreshold = 75, .maxThreshold = 110};
-DynamicPID angularPID_120{.pid = PID{1.75, 0, 11}, .minThreshold = 110, .maxThreshold = 140};
-DynamicPID angularPID_180{.pid = PID{1.6, 0, 10.4}, .minThreshold = 140, .maxThreshold = 360};
+DynamicPID angularPID_15{.pid = PID{6.75, 0.0000, 18.5}, .minThreshold = 0, .maxThreshold = 23};
+DynamicPID angularPID_30{.pid = PID{5.85, 0, 26}, .minThreshold = 23, .maxThreshold = 37};
+DynamicPID angularPID_45{.pid = PID{4.75, 0.0004, 26}, .minThreshold = 37, .maxThreshold = 55};
+DynamicPID angularPID_60{.pid = PID{4.95, 0.0007, 30}, .minThreshold = 55, .maxThreshold = 75};
+DynamicPID angularPID_90{.pid = PID{4.5, 0.0025, 31}, .minThreshold = 75, .maxThreshold = 110};
+DynamicPID angularPID_120{.pid = PID{4.45, 0.0015, 31}, .minThreshold = 110, .maxThreshold = 140};
+DynamicPID angularPID_180{.pid = PID{4.75, 0.005, 29}, .minThreshold = 140, .maxThreshold = 360};
 
 PID curvePID{5.0, 0, 10};
 PID swingPID{3.0, 0, 10};
@@ -167,14 +167,14 @@ pros::Distance left_sensor{2};
 pros::Distance right_sensor{3};
 pros::Distance back_sensor{21};
 
-double distanceFrontOffsetX = -3;
-double distanceFrontOffsetY = 2.13;
-double distanceLeftOffsetX = -6.78;
-double distanceLeftOffsetY = 2.75;
-double distanceRightOffsetX = 6.78;
-double distanceRightOffsetY = 2.75;
-double distanceBackOffsetX = -2.25;
-double distanceBackOffsetY = -3.16;
+double distanceFrontOffsetX = -6.02;
+double distanceFrontOffsetY = 0;
+double distanceLeftOffsetX = -6.5;
+double distanceLeftOffsetY = 0;
+double distanceRightOffsetX = 6.5;
+double distanceRightOffsetY = 0.196;
+double distanceBackOffsetX = -6.02;
+double distanceBackOffsetY = -2.48;
 
 barc::DistanceSensor distanceFront{front_sensor, distanceFrontOffsetX, distanceFrontOffsetY, 0, "Front"};
 barc::DistanceSensor distanceLeft{left_sensor, distanceLeftOffsetX, distanceLeftOffsetY, -90, "Left"};
