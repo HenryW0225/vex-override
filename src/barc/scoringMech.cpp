@@ -330,6 +330,7 @@ void ScoringMech::startPhase(ScoringPhase phase) {
   phaseStartTime = pros::millis();
   phaseStableCycles = 0;
   twoBarPhaseComplete = false;
+  cascadePhaseComplete = false;
   highClawSettleStartTime = 0;
   cascadeLastPosition = 0;
   cascadeStallCycles = 0;
@@ -668,10 +669,14 @@ void ScoringMech::updateStateMachine() {
     moveTwoBar(0);
     clawReady = moveClawTo(loadClawPosition, highToLoadClawMaxSpeed, loadReturnClawTolerance, highToLoadClawMinSpeed);
     {
-      const bool cascadeReady = lowerCascadeTo(highToLoadCascadePosition, highToLoadCascadeMaxSpeed,
-                                               highToLoadCascadeTolerance, highToLoadCascadeMinSpeed);
+      if (!cascadePhaseComplete) {
+        cascadePhaseComplete = lowerCascadeTo(highToLoadCascadePosition, highToLoadCascadeMaxSpeed,
+                                              highToLoadCascadeTolerance, highToLoadCascadeMinSpeed);
+      } else {
+        moveCascade(0);
+      }
 
-      if (!cascadeReady && pros::millis() - phaseStartTime >= highToLoadCascadeTimeout) {
+      if (!cascadePhaseComplete && pros::millis() - phaseStartTime >= highToLoadCascadeTimeout) {
         // Never release the two-bar while the cascade is still up: abort the
         // transition and stop everything instead.
         moveCascade(0);
@@ -681,7 +686,7 @@ void ScoringMech::updateStateMachine() {
         break;
       }
 
-      if (phaseIsStable(cascadeReady, clawReady)) {
+      if (phaseIsStable(cascadePhaseComplete, clawReady)) {
         startPhase(ScoringPhase::HIGH_TO_LOAD_MOVE_BAR);
       }
     }

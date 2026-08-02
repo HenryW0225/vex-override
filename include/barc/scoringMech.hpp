@@ -79,6 +79,7 @@ private:
   std::uint32_t phaseStartTime = 0;
   int phaseStableCycles = 0;
   bool twoBarPhaseComplete = false;
+  bool cascadePhaseComplete = false;
 
   // Start gently: proportional control only. Integral is intentionally zero
   // because it can build up and cause oscillation near the target.
