@@ -564,8 +564,9 @@ void ScoringMech::updateStateMachine() {
     // Rotate the claw to its preparation angle and raise the cascade at a fixed
     // velocity for a fixed time (open-loop). The two-bar waits until the claw
     // has settled and the timed raise has finished.
+    moveIntake(600);
     moveTwoBar(0);
-    clawReady = moveClawTo(highPrepareClawPosition, 100, stateClawTolerance, highClawMinimumSpeed);
+    clawReady = moveClawTo(highPrepareClawPosition, 200, stateClawTolerance, highClawMinimumSpeed);
 
     const bool cascadeRaiseDone = pros::millis() - phaseStartTime >= highCascadeRaiseTime;
     moveCascade(cascadeRaiseDone ? 0 : highCascadeRaiseSpeed);
@@ -576,6 +577,8 @@ void ScoringMech::updateStateMachine() {
       startPhase(ScoringPhase::IDLE);
       break;
     }
+
+    moveIntake(0);
 
     if (cascadeRaiseDone && phaseIsStable(true, clawReady)) {
       startPhase(ScoringPhase::HIGH_MOVE);

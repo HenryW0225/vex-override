@@ -131,13 +131,13 @@ private:
   static constexpr int lowClampKickTime = 150;
   static constexpr int loadApproachTwoBarPosition = -10000;
   static constexpr int highTwoBarPosition = -14000;
-  static constexpr int highPrepareClawPosition = -5000;
+  static constexpr int highPrepareClawPosition = -6500;
   static constexpr int highClawPosition = 13500;
   // LOAD -> HIGH raises the cascade open-loop at a fixed velocity for a fixed
   // time before the two-bar swings (blue cascade motor).
   static constexpr int highCascadeRaiseSpeed = 600;
   static constexpr int highCascadeRaiseTime = 1000; // TODO: set the raise duration in ms
-  static constexpr int highClawMinimumSpeed = 30;
+  static constexpr int highClawMinimumSpeed = 100;
   static constexpr int highPrepareTimeout = 1500;
   static constexpr int highClawSettleTimeout = 1000;
 
@@ -159,7 +159,7 @@ private:
 
   static constexpr int highFastError = 4000;
   static constexpr int highPreciseError = 2500;
-  static constexpr int loadToHighFullSpeed = 180;
+  static constexpr int loadToHighFullSpeed = 100;
   static constexpr int highFastSpeed = 150;
   static constexpr int highMediumSpeed = 80;
   static constexpr int highPreciseSpeed = 30;
