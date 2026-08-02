@@ -95,8 +95,6 @@ const char *ScoringMech::getPhaseName() const {
     return "L-H BAR";
   case ScoringPhase::LOW_TO_HIGH_LEVEL_CLAW:
     return "L-H CLAW";
-  case ScoringPhase::HIGH_TO_LOAD_PREPARE_CLAW:
-    return "H-L CLAW";
   case ScoringPhase::HIGH_TO_LOAD_LOWER_CASCADE:
     return "H-L CASC";
   case ScoringPhase::HIGH_TO_LOAD_MOVE_BAR:
@@ -268,7 +266,11 @@ void ScoringMech::setState(ScoringState state) {
   }
 
   if (state == ScoringState::LOW_POSITION) {
-    startPhase(ScoringPhase::LOW_PREPARE_CLAW);
+    if (currentState == ScoringState::HIGH_POSITION) {
+      startPhase(ScoringPhase::LOW_MOVE);
+    } else {
+      startPhase(ScoringPhase::LOW_PREPARE_CLAW);
+    }
   } else if (state == ScoringState::HIGH_POSITION) {
     if (currentState == ScoringState::LOAD) {
       // closeClaw() was called above. Rotate immediately so the closed clamp
@@ -281,7 +283,7 @@ void ScoringMech::setState(ScoringState state) {
     }
   } else if (currentState == ScoringState::HIGH_POSITION) {
     openClaw();
-    startPhase(ScoringPhase::HIGH_TO_LOAD_PREPARE_CLAW);
+    startPhase(ScoringPhase::HIGH_TO_LOAD_LOWER_CASCADE);
   } else if (twoBarPosition > loadApproachTwoBarPosition) {
     // Above -10000 there is no need to move backward to the approach point.
     startPhase(ScoringPhase::LOAD_FINAL);
@@ -527,7 +529,7 @@ void ScoringMech::updateStateMachine() {
 
     // LOW approaches from above. Move all the way to -29500.
     twoBarReady = latchedTwoBarApproach(twoBarPosition, lowTwoBarPosition, maximumSpeed, stateTwoBarTolerance, true);
-    clawReady = moveClawTo(lowClawPosition, 60);
+    clawReady = moveClawTo(lowClawPosition, 100);
     if (phaseIsStable(twoBarReady, clawReady)) {
       currentState = ScoringState::LOW_POSITION;
       startPhase(ScoringPhase::IDLE);
@@ -645,36 +647,30 @@ void ScoringMech::updateStateMachine() {
     twoBarReady = latchedTwoBarApproach(twoBarPosition, highTwoBarPosition,
                                         highApproachSpeed(std::abs(highTwoBarPosition - twoBarPosition)),
                                         stateTwoBarTolerance, false);
-    clawReady = moveClawTo(lowClawPosition, 60);
+    clawReady = moveClawTo(highClawPosition, 150);
+
     if (phaseIsStable(twoBarReady, clawReady)) {
-      startPhase(ScoringPhase::LOW_TO_HIGH_LEVEL_CLAW);
+      currentState = ScoringState::HIGH_POSITION;
+      startPhase(ScoringPhase::IDLE);
     }
   } break;
 
-  case ScoringPhase::LOW_TO_HIGH_LEVEL_CLAW:
-    if (runClawOnlyPhase(highClawPosition, ScoringPhase::IDLE)) {
-      currentState = ScoringState::HIGH_POSITION;
-    }
-    break;
-
-  case ScoringPhase::HIGH_TO_LOAD_PREPARE_CLAW:
-    // The claw was opened when this transition started. Rotate it precisely to
-    // zero before lowering the cascade.
-    runClawOnlyPhase(loadClawPosition, ScoringPhase::HIGH_TO_LOAD_LOWER_CASCADE, loadReturnClawTolerance);
-    break;
+    // case ScoringPhase::LOW_TO_HIGH_LEVEL_CLAW:
+    //   if (runClawOnlyPhase(highClawPosition, ScoringPhase::IDLE)) {
+    //     currentState = ScoringState::HIGH_POSITION;
+    //   }
+    //   break;
 
   case ScoringPhase::HIGH_TO_LOAD_LOWER_CASCADE:
-    // Bring the cascade fully down before the two-bar is allowed to move. Hold
-    // the two-bar still and keep the claw at its LOAD angle meanwhile. The claw
-    // was already placed at LOAD in the previous phase, so advancement is gated
-    // on the cascade alone.
+    // Rotate the claw to its LOAD angle and lower the cascade fully, in
+    // parallel. Hold the two-bar still; advance only once both have finished.
     moveTwoBar(0);
-    moveClawTo(loadClawPosition, 60, loadReturnClawTolerance);
+    clawReady = moveClawTo(loadClawPosition, 100, loadReturnClawTolerance, 20);
     {
       const bool cascadeReady = lowerCascadeTo(highToLoadCascadePosition, highToLoadCascadeMaxSpeed,
                                                highToLoadCascadeTolerance, highToLoadCascadeMinSpeed);
 
-      if (!cascadeReady && pros::millis() - phaseStartTime >= highToLoadCascadeTimeout) {
+      if (!(clawReady && cascadeReady) && pros::millis() - phaseStartTime >= highToLoadCascadeTimeout) {
         // Never release the two-bar while the cascade is still up: abort the
         // transition and stop everything instead.
         moveCascade(0);
@@ -684,7 +680,7 @@ void ScoringMech::updateStateMachine() {
         break;
       }
 
-      if (phaseIsStable(cascadeReady, true)) {
+      if (phaseIsStable(cascadeReady, clawReady)) {
         startPhase(ScoringPhase::HIGH_TO_LOAD_MOVE_BAR);
       }
     }

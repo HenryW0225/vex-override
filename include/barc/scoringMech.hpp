@@ -23,7 +23,6 @@ enum class ScoringPhase {
   HIGH_MOVE,
   LOW_TO_HIGH_MOVE_BAR,
   LOW_TO_HIGH_LEVEL_CLAW,
-  HIGH_TO_LOAD_PREPARE_CLAW,
   HIGH_TO_LOAD_LOWER_CASCADE,
   HIGH_TO_LOAD_MOVE_BAR
 };
@@ -131,7 +130,7 @@ private:
   static constexpr int lowClampKickTime = 150;
   static constexpr int loadApproachTwoBarPosition = -10000;
   static constexpr int highTwoBarPosition = -14000;
-  static constexpr int highPrepareClawPosition = -6500;
+  static constexpr int highPrepareClawPosition = -6250;
   static constexpr int highClawPosition = 13500;
   // LOAD -> HIGH raises the cascade open-loop at a fixed velocity for a fixed
   // time before the two-bar swings (blue cascade motor).
@@ -160,20 +159,20 @@ private:
   static constexpr int highFastError = 4000;
   static constexpr int highPreciseError = 2500;
   static constexpr int loadToHighFullSpeed = 100;
-  static constexpr int highFastSpeed = 150;
-  static constexpr int highMediumSpeed = 80;
+  static constexpr int highFastSpeed = 160;
+  static constexpr int highMediumSpeed = 125;
   static constexpr int highPreciseSpeed = 30;
 
   // LOW has only two speeds: fast travel and a slow final approach.
   static constexpr int lowPreciseError = 4000;
-  static constexpr int lowFastSpeed = 100;
+  static constexpr int lowFastSpeed = 150;
   static constexpr int lowPreciseSpeed = 30;
 
   static constexpr int loadReturnTolerance = 100;
   static constexpr int loadReturnPreciseError = 2500;
   static constexpr int loadReturnFastSpeed = 60;
   static constexpr int loadReturnPreciseSpeed = 20;
-  static constexpr int loadReturnClawTolerance = 100;
+  static constexpr int loadReturnClawTolerance = 200;
 
   void startPhase(ScoringPhase phase);
   bool moveTwoBarTo(int targetPosition, int maximumSpeed, int tolerance = stateTwoBarTolerance);
