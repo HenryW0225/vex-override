@@ -765,3 +765,5 @@ void ScoringMech::callibrate(pros::Controller &controller) {
 }
 
 void ScoringMech::autoScorePin() {}
+
+void ScoringMech::simpleMoveCascade(double targetPosition) {}
