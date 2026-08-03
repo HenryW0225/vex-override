@@ -156,7 +156,7 @@ void barc::test::DanisTurnTest(Chassis &chassis, Inertial &imu) {
 void barc::test::distanceResetTest(Chassis &chassis, Odometry &odometry, DistanceReset &distanceReset,
                                    pros::Controller &controller) {
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
-  chassis.getOdometry().setPose({0, 0, 90}, false);
+  chassis.getOdometry().setPose({48, 48, 270}, false);
 
   while (true) {
 

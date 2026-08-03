@@ -100,7 +100,7 @@ ExitCondition swingLargeExit{5, 300};
 // physical configuration of drivetrain
 
 const float trackWidth = 10.3125;
-const float wheelDiameter = 3.25;
+const float wheelDiameter = 2.75;
 const float rpm = 450;
 const float slew = 10;
 
@@ -158,24 +158,24 @@ pros::Rotation clawRotation{CLAW_ROTATION};
 #define CLAW_PISTON 'A'
 barc::Piston clawPiston{{CLAW_PISTON}};
 
-ScoringMech scoringMech{cascadeMotor,    twoBarMotor,    clawMotor,   cascadeRotation,
-                        twoBarRotation,  clawRotation,   clawPiston,  intake};
+ScoringMech scoringMech{cascadeMotor,   twoBarMotor,  clawMotor,  cascadeRotation,
+                        twoBarRotation, clawRotation, clawPiston, intake};
 
 // distance resets
 
-pros::Distance front_sensor{1};
-pros::Distance left_sensor{2};
-pros::Distance right_sensor{3};
-pros::Distance back_sensor{21};
+pros::Distance front_sensor{3};
+pros::Distance left_sensor{20};
+pros::Distance right_sensor{10};
+pros::Distance back_sensor{2};
 
 double distanceFrontOffsetX = -6.02;
 double distanceFrontOffsetY = 0;
-double distanceLeftOffsetX = -6.5;
+double distanceLeftOffsetX = -6.03;
 double distanceLeftOffsetY = 0;
-double distanceRightOffsetX = 6.5;
+double distanceRightOffsetX = 6.03;
 double distanceRightOffsetY = 0.196;
 double distanceBackOffsetX = -6.02;
-double distanceBackOffsetY = -2.48;
+double distanceBackOffsetY = -2.45;
 
 barc::DistanceSensor distanceFront{front_sensor, distanceFrontOffsetX, distanceFrontOffsetY, 0, "Front"};
 barc::DistanceSensor distanceLeft{left_sensor, distanceLeftOffsetX, distanceLeftOffsetY, -90, "Left"};
