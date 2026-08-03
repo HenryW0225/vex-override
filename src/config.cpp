@@ -14,7 +14,7 @@
 AllianceColor color = barc::RED;
 
 // auton program to run by default (can be changed on brain)
-AutonType autonType = barc::LEFT_MATCH;
+AutonType autonType = barc::DRIVE_TEST;
 
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
@@ -56,7 +56,7 @@ Inertial imu{IMU_PORT, IMU_SCALE};
 // PID constants
 
 DynamicPID lateralPID_2ft{.pid = PID{10, 0.0001, 55}, .minThreshold = 0, .maxThreshold = 30};
-DynamicPID lateralPID_4ft{.pid = PID{7, 0, 60}, .minThreshold = 30, .maxThreshold = 200};
+DynamicPID lateralPID_4ft{.pid = PID{9.5, 0, 65}, .minThreshold = 30, .maxThreshold = 200};
 
 DynamicPID angularPID_15{.pid = PID{6.75, 0.0000, 18.5}, .minThreshold = 0, .maxThreshold = 23};
 DynamicPID angularPID_30{.pid = PID{5.85, 0, 26}, .minThreshold = 23, .maxThreshold = 37};
