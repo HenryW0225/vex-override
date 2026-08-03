@@ -2,6 +2,7 @@
 
 #include "barc/chassis.hpp"
 #include "barc/distanceReset.hpp"
+#include "barc/intake.hpp"
 #include "barc/scoringMech.hpp"
 #include "barc/stopwatch.h"
 #include "barc/trackingWheel.hpp"
@@ -53,6 +54,7 @@ extern barc::Odometry verticalOnlyOdometry;
 
 // Scoring mechanism
 
+extern barc::Intake intake;
 extern barc::ScoringMech scoringMech;
 
 // Distance resets

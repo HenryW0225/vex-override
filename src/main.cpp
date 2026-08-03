@@ -21,6 +21,9 @@ Stopwatch overallStopwatch{"general"};
 void initialize() {
   currentLevel = barc::DEBUG;
 
+  // Draw the autonomous selector before any sensor initialization can block.
+  lvgl_screen_init();
+
   logMessage(INFO, "Initialize\n");
 
   logMessage(INFO, "Program start.\n");
@@ -36,9 +39,8 @@ void initialize() {
   chassis.getOdometry().run();
   chassis.run();
   distanceReset.run(chassis, chassis.getOdometry());
-  scoringMech.initialize();
 
-  lvgl_screen_init();
+  scoringMech.initialize();
 }
 
 /**
@@ -72,8 +74,6 @@ void competition_initialize() { logMessage(barc::INFO, "Competition initialize\n
  */
 void autonomous() {
   logMessage(barc::INFO, "Autonomous\n");
-
-  print_to_controller = false;
 
   overallStopwatch.reset();
 
@@ -147,17 +147,10 @@ void opcontrol() {
 
   logMessage(barc::INFO, "Driver control\n");
 
-  // autonomous();
-  // pros::delay(100000);
-
-  print_to_controller = false;
-
   chassis.setMovementsEnabled(false);
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
 
   uint32_t last = pros::c::millis();
-
-  // scoringMech.calibration(controller);
 
   // test::distanceResetTest(chassis, chassis.getOdometry(), distanceReset, controller);
 
@@ -167,7 +160,45 @@ void opcontrol() {
 
     chassis.arcade(leftY, leftX);
 
-    scoringMech.opcontrol(controller);
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
+      scoringMech.nextState();
+    } else if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
+      scoringMech.previousState();
+    }
+
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
+      scoringMech.toggleClaw();
+    }
+
+    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN)) {
+      scoringMech.manualTwoBarDown();
+    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_UP)) {
+      scoringMech.manualTwoBarUp();
+    } else {
+      scoringMech.stopManualTwoBar();
+    }
+
+    scoringMech.update();
+
+    if (!scoringMech.isUsingIntake()) {
+      if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
+        intake.forward();
+      } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
+        intake.reverse();
+      } else {
+        intake.stop();
+      }
+    }
+
+    if (!scoringMech.isUsingCascade()) {
+      if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
+        scoringMech.manualCascadeUp();
+      } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
+        scoringMech.manualCascadeDown();
+      } else {
+        scoringMech.stopManualCascade();
+      }
+    }
 
     pros::c::task_delay_until(&last, 10);
   }

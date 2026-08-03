@@ -1,7 +1,6 @@
 #include "main.h"
 
 std::vector<lvgl_button> button_map;
-lv_obj_t *stats_label;
 
 void refresh_all_buttons() {
   for (int i = 0; i < button_map.size(); i++) {
@@ -138,34 +137,6 @@ void create_button(std::string button_text, int width, int height, int x, int y)
   button_map.push_back(button);
 }
 
-bool print_to_controller = true;
-int refresh_screen_loop() {
-  char text[100];
-
-  while (true) {
-    barc::Pose odomPos = chassis.getOdometry().getPose();
-
-    if (print_to_controller) {
-      controller.print(2, 0, "%.1lf,%.1lf,%.1lf  ", odomPos.x, odomPos.y, odomPos.theta);
-    }
-
-    if (print_to_controller || currentLevel > INFO) {
-      if (scoringMech.isClawCalibrationMode()) {
-        sprintf(text, "2BAR: %d\nCLAW: %d     ", scoringMech.getTwoBarPosition(), scoringMech.getClawPosition());
-      } else {
-        snprintf(text, sizeof(text), "STATE: %s\nPHASE: %s\n2BAR: %d\nCLAW: %d\nCASC: %d\n2CMD: %d     ",
-                 scoringMech.getStateName(), scoringMech.getPhaseName(), scoringMech.getTwoBarPosition(),
-                 scoringMech.getClawPosition(), scoringMech.getCascadePosition(), scoringMech.getTwoBarCommand());
-      }
-      lv_label_set_text(stats_label, text);
-    }
-
-    pros::delay(300);
-  }
-
-  return 0;
-}
-
 void lvgl_screen_init() {
   // leaking memory rn
   create_button("Red", 120, 30, 5, 5);
@@ -188,12 +159,5 @@ void lvgl_screen_init() {
 
   create_button("Skills", 250, 30, 5, 180);
 
-  stats_label = lv_label_create(lv_screen_active());
-  lv_label_set_text(stats_label, "Position is loading...");
-  lv_obj_center(stats_label);
-  lv_obj_align(stats_label, LV_ALIGN_TOP_LEFT, 300, 5);
-
   refresh_all_buttons();
-
-  static pros::Task screen_task(refresh_screen_loop);
 }
