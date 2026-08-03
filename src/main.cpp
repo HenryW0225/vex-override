@@ -7,7 +7,6 @@
 #include "pros/motors.h"
 #include "pros/rtos.hpp"
 #include <cmath>
-#include <map>
 
 Stopwatch overallStopwatch{"general"};
 
@@ -38,7 +37,6 @@ void initialize() {
 
   chassis.getOdometry().run();
   chassis.run();
-  distanceReset.run(chassis, chassis.getOdometry());
 
   scoringMech.initialize();
 }
@@ -78,47 +76,27 @@ void autonomous() {
   overallStopwatch.reset();
 
   logMessage(INFO, "Battery Level: %.0lf%%\n", pros::battery::get_capacity());
-  if (autonType == SKILLS) {
+  if (autonType == LEFT_MATCH) {
+    logMessage(INFO, "Autonomous Type: %s Left Match\n", color == RED ? "Red" : "Blue");
+  } else if (autonType == RIGHT_MATCH) {
+    logMessage(INFO, "Autonomous Type: %s Right Match\n", color == RED ? "Red" : "Blue");
+  } else if (autonType == SKILLS) {
     logMessage(INFO, "Autonomous Type: Skills\n");
   } else {
-    // create an auton type to auton type string mapping for logging purposes
-    std::map<barc::AutonType, std::string> autonTypeMap = {
-        {barc::PLACEHOLDER_1, "Placeholder 1"},
-        {barc::PLACEHOLDER_2, "Placeholder 2"},
-        {barc::PLACEHOLDER_3, "Placeholder 3"},
-        {barc::PLACEHOLDER_4, "Placeholder 4"},
-        {barc::PLACEHOLDER_5, "Placeholder 5"},
-        {barc::PLACEHOLDER_6, "Placeholder 6"},
-        {barc::PLACEHOLDER_7, "Placeholder 7"},
-        {barc::PLACEHOLDER_8, "Placeholder 8"},
-        {barc::SKILLS, "Skills"},
-    };
-
-    logMessage(INFO, "Autonomous Type: %s %s\n", ((side == LEFT) ? "Left" : "Right"),
-               autonTypeMap.count(autonType) ? autonTypeMap[autonType].c_str() : "Unknown");
+    logMessage(INFO, "Autonomous Type: Drive Test\n");
   }
 
   chassis.setMovementsEnabled(true);
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
 
-  if (autonType == PLACEHOLDER_1) {
-    auton::placeholder_1();
-  } else if (autonType == PLACEHOLDER_2) {
-    auton::placeholder_2();
-  } else if (autonType == PLACEHOLDER_3) {
-    auton::placeholder_3();
-  } else if (autonType == PLACEHOLDER_4) {
-    auton::placeholder_4();
-  } else if (autonType == PLACEHOLDER_5) {
-    auton::placeholder_5();
-  } else if (autonType == PLACEHOLDER_6) {
-    auton::placeholder_6();
-  } else if (autonType == PLACEHOLDER_7) {
-    auton::placeholder_7();
-  } else if (autonType == PLACEHOLDER_8) {
-    auton::placeholder_8();
+  if (autonType == LEFT_MATCH) {
+    auton::leftMatch();
+  } else if (autonType == RIGHT_MATCH) {
+    auton::rightMatch();
   } else if (autonType == SKILLS) {
     auton::skills();
+  } else if (autonType == DRIVE_TEST) {
+    auton::driveTest();
   }
 
   chassis.move(0);

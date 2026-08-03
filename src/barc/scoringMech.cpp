@@ -348,7 +348,11 @@ void ScoringMech::updateLoadToHighPrepare() {
     return;
   }
 
-  intake.forward();
+  if (pros::millis() - phaseStartTime < LOAD_TO_HIGH_INTAKE_TIME) {
+    intake.forward();
+  } else {
+    intake.stop();
+  }
   // Move the two-bar 7 degrees toward HIGH while the cascade and claw prepare.
   moveTwoBar(twoBarPosition > LOAD_TO_HIGH_PREPARE_TWO_BAR_POSITION ? LOAD_TO_HIGH_PREPARE_TWO_BAR_SPEED : 0);
   const bool clawReady =
@@ -472,14 +476,21 @@ void ScoringMech::updateLowToHighMove() {
 }
 
 void ScoringMech::updateHighToLoadPrepare() {
-  if (cascadeRotation.get_position() == PROS_ERR || clawRotation.get_position() == PROS_ERR) {
+  const int clawPosition = clawRotation.get_position();
+  if (cascadeRotation.get_position() == PROS_ERR || clawPosition == PROS_ERR) {
     enterFault(FaultReason::SENSOR);
     return;
   }
 
   moveTwoBar(0);
-  const bool clawReady = moveClawTo(LOAD_CLAW_POSITION, HIGH_TO_LOAD_PREPARE_CLAW_MAX_SPEED,
-                                    HIGH_TO_LOAD_CLAW_TOLERANCE, HIGH_TO_LOAD_PREPARE_CLAW_MIN_SPEED);
+  // Stop after reaching the target; do not reverse the claw after an overshoot.
+  const bool clawReady = clawPosition <= HIGH_TO_LOAD_CLAW_POSITION;
+  if (clawReady) {
+    moveClaw(0);
+  } else {
+    moveClawTo(HIGH_TO_LOAD_CLAW_POSITION, HIGH_TO_LOAD_PREPARE_CLAW_MAX_SPEED, 0,
+               HIGH_TO_LOAD_PREPARE_CLAW_MIN_SPEED);
+  }
   if (!cascadeFinished) {
     cascadeFinished = lowerCascadeTo(HIGH_TO_LOAD_CASCADE_POSITION, HIGH_TO_LOAD_CASCADE_MAX_SPEED,
                                      HIGH_TO_LOAD_CASCADE_TOLERANCE, HIGH_TO_LOAD_CASCADE_MIN_SPEED);
@@ -496,7 +507,8 @@ void ScoringMech::updateHighToLoadPrepare() {
 
 void ScoringMech::updateHighToLoadMove() {
   const int twoBarPosition = twoBarRotation.get_position();
-  if (twoBarPosition == PROS_ERR || clawRotation.get_position() == PROS_ERR) {
+  const int clawPosition = clawRotation.get_position();
+  if (twoBarPosition == PROS_ERR || clawPosition == PROS_ERR) {
     enterFault(FaultReason::SENSOR);
     return;
   }
@@ -515,8 +527,13 @@ void ScoringMech::updateHighToLoadMove() {
     moveTwoBar(0);
   }
 
-  const bool clawReady =
-      moveClawTo(LOAD_CLAW_POSITION, HIGH_TO_LOAD_MOVE_CLAW_MAX_SPEED, HIGH_TO_LOAD_CLAW_TOLERANCE, CLAW_MIN_SPEED);
+  // Keep the claw movement one-way during the entire transition.
+  const bool clawReady = clawPosition <= HIGH_TO_LOAD_CLAW_POSITION;
+  if (clawReady) {
+    moveClaw(0);
+  } else {
+    moveClawTo(HIGH_TO_LOAD_CLAW_POSITION, HIGH_TO_LOAD_MOVE_CLAW_MAX_SPEED, 0, CLAW_MIN_SPEED);
+  }
 
   if (phaseIsStable(twoBarReachedTarget, clawReady)) {
     currentState = ScoringState::LOAD;

@@ -58,10 +58,11 @@ constexpr int LOAD_TO_HIGH_PREPARE_TWO_BAR_SPEED = 30;
 constexpr int LOAD_TO_HIGH_PREPARE_CLAW_POSITION = -6500;
 constexpr int LOAD_TO_HIGH_PREPARE_CLAW_MAX_SPEED = 100;
 constexpr int LOAD_TO_HIGH_PREPARE_CLAW_MIN_SPEED = 50;
+constexpr int LOAD_TO_HIGH_INTAKE_TIME = 500;
 constexpr int LOAD_TO_HIGH_CASCADE_SPEED = 200;
-constexpr int LOAD_TO_HIGH_CASCADE_TIME = 1200;
+constexpr int LOAD_TO_HIGH_CASCADE_TIME = 1300;
 constexpr int LOAD_TO_HIGH_CASCADE_RAISED_POSITION = 60000;
-constexpr int LOAD_TO_HIGH_PREPARE_TIMEOUT = 1750;
+constexpr int LOAD_TO_HIGH_PREPARE_TIMEOUT = 2000;
 
 // LOAD to HIGH movement.
 constexpr int LOAD_TO_HIGH_TWO_BAR_FULL_SPEED = 75;
@@ -85,6 +86,7 @@ constexpr int HIGH_TO_LOW_CLAW_MAX_SPEED = 75;
 
 // HIGH to LOAD preparation.
 constexpr int HIGH_TO_LOAD_CASCADE_POSITION = 0;
+constexpr int HIGH_TO_LOAD_CLAW_POSITION = -100;
 constexpr int HIGH_TO_LOAD_CASCADE_MAX_SPEED = 200;
 constexpr int HIGH_TO_LOAD_CASCADE_MIN_SPEED = 50;
 constexpr int HIGH_TO_LOAD_CASCADE_TOLERANCE = 300;
@@ -99,7 +101,6 @@ constexpr int HIGH_TO_LOAD_TWO_BAR_PRECISE_ERROR = 2500;
 constexpr int HIGH_TO_LOAD_TWO_BAR_FAST_SPEED = 70;
 constexpr int HIGH_TO_LOAD_TWO_BAR_PRECISE_SPEED = 30;
 constexpr int HIGH_TO_LOAD_TWO_BAR_MIN_SPEED = 15;
-constexpr int HIGH_TO_LOAD_CLAW_TOLERANCE = 150;
 constexpr int HIGH_TO_LOAD_MOVE_CLAW_MAX_SPEED = 30;
 
 // Cascade bottom detection.

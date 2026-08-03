@@ -155,18 +155,12 @@ void Chassis::runMovement(Movement movement) {
   Stopwatch movementWatch{"movement"};
   logMessage(DEBUG, "Movement %d running (id %d).\n", movement.type, id);
 
-  if (side == RIGHT && movement.type != MOVE_DISTANCE) {
+  const bool matchAuton = autonType == LEFT_MATCH || autonType == RIGHT_MATCH;
+  if (matchAuton && color == BLUE && movement.type != MOVE_DISTANCE) {
+    // Red and Blue match paths are the same after a 180-degree field rotation.
+    movement.x = -movement.x;
     movement.y = -movement.y;
-    movement.theta = 180 - movement.theta;
-    if (movement.theta < 0) {
-      movement.theta += 360;
-    }
-
-    if (movement.lockedSide == DriveSide::LEFT) {
-      movement.lockedSide = DriveSide::RIGHT;
-    } else {
-      movement.lockedSide = DriveSide::LEFT;
-    }
+    movement.theta = std::fmod(movement.theta + 180.0f, 360.0f);
   }
 
   choosePID(movement);

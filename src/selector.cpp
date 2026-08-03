@@ -16,44 +16,16 @@ void refresh_all_buttons() {
     lv_style_set_text_color(button_map.at(1).style, lv_color_hex(0x00D2FF));
   }
 
-  if (side == LEFT) {
-    lv_style_set_border_color(button_map.at(2).style, lv_color_hex(0x39FF14));
-    lv_style_set_text_color(button_map.at(2).style, lv_color_hex(0x39FF14));
-  } else if (side == RIGHT) {
-    lv_style_set_border_color(button_map.at(3).style, lv_color_hex(0x39FF14));
-    lv_style_set_text_color(button_map.at(3).style, lv_color_hex(0x39FF14));
+  int selectedAutonButton = 2;
+  if (autonType == RIGHT_MATCH) {
+    selectedAutonButton = 3;
+  } else if (autonType == SKILLS) {
+    selectedAutonButton = 4;
+  } else if (autonType == DRIVE_TEST) {
+    selectedAutonButton = 5;
   }
-
-  if (autonType == PLACEHOLDER_1) {
-    lv_style_set_border_color(button_map.at(6).style, lv_color_hex(0x39FF14));
-    lv_style_set_text_color(button_map.at(6).style, lv_color_hex(0x39FF14));
-  } else if (autonType == barc::PLACEHOLDER_2) {
-    lv_style_set_border_color(button_map.at(7).style, lv_color_hex(0x39FF14));
-    lv_style_set_text_color(button_map.at(7).style, lv_color_hex(0x39FF14));
-  } else if (autonType == barc::PLACEHOLDER_3) {
-    lv_style_set_border_color(button_map.at(8).style, lv_color_hex(0x39FF14));
-    lv_style_set_text_color(button_map.at(8).style, lv_color_hex(0x39FF14));
-  } else if (autonType == barc::PLACEHOLDER_4) {
-    lv_style_set_border_color(button_map.at(9).style, lv_color_hex(0x39FF14));
-    lv_style_set_text_color(button_map.at(9).style, lv_color_hex(0x39FF14));
-  } else if (autonType == barc::PLACEHOLDER_5) {
-    lv_style_set_border_color(button_map.at(10).style, lv_color_hex(0x39FF14));
-    lv_style_set_text_color(button_map.at(10).style, lv_color_hex(0x39FF14));
-  } else if (autonType == barc::PLACEHOLDER_6) {
-    lv_style_set_border_color(button_map.at(11).style, lv_color_hex(0x39FF14));
-    lv_style_set_text_color(button_map.at(11).style, lv_color_hex(0x39FF14));
-  } else if (autonType == barc::PLACEHOLDER_7) {
-    lv_style_set_border_color(button_map.at(12).style, lv_color_hex(0x39FF14));
-    lv_style_set_text_color(button_map.at(12).style, lv_color_hex(0x39FF14));
-  } else if (autonType == barc::PLACEHOLDER_8) {
-    lv_style_set_border_color(button_map.at(13).style, lv_color_hex(0x39FF14));
-    lv_style_set_text_color(button_map.at(13).style, lv_color_hex(0x39FF14));
-  }
-
-  else if (autonType == barc::SKILLS) {
-    lv_style_set_border_color(button_map.at(14).style, lv_color_hex(0x39FF14));
-    lv_style_set_text_color(button_map.at(14).style, lv_color_hex(0x39FF14));
-  }
+  lv_style_set_border_color(button_map.at(selectedAutonButton).style, lv_color_hex(0x39FF14));
+  lv_style_set_text_color(button_map.at(selectedAutonButton).style, lv_color_hex(0x39FF14));
 
   for (int i = 0; i < button_map.size(); i++) {
     if (!lv_obj_has_flag(button_map.at(i).button, LV_OBJ_FLAG_HIDDEN)) {
@@ -78,37 +50,16 @@ static void event_handler(lv_event_t *e) {
       color = BLUE;
       break;
     case 2:
-      side = LEFT;
+      autonType = LEFT_MATCH;
       break;
     case 3:
-      side = RIGHT;
+      autonType = RIGHT_MATCH;
       break;
-    case 6:
-      autonType = PLACEHOLDER_1;
-      break;
-    case 7:
-      autonType = PLACEHOLDER_2;
-      break;
-    case 8:
-      autonType = PLACEHOLDER_3;
-      break;
-    case 9:
-      autonType = PLACEHOLDER_4;
-      break;
-    case 10:
-      autonType = PLACEHOLDER_5;
-      break;
-    case 11:
-      autonType = PLACEHOLDER_6;
-      break;
-    case 12:
-      autonType = PLACEHOLDER_7;
-      break;
-    case 13:
-      autonType = PLACEHOLDER_8;
-      break;
-    case 14:
+    case 4:
       autonType = SKILLS;
+      break;
+    case 5:
+      autonType = DRIVE_TEST;
       break;
     }
 
@@ -142,22 +93,11 @@ void lvgl_screen_init() {
   create_button("Red", 120, 30, 5, 5);
   create_button("Blue", 120, 30, 135, 5);
 
-  create_button("Left", 120, 30, 5, 40);
-  create_button("Right", 120, 30, 135, 40);
+  create_button("Left Match", 120, 40, 5, 50);
+  create_button("Right Match", 120, 40, 135, 50);
 
-  create_button("Wing", 120, 30, 5, 75);
-  create_button("No Wing", 120, 30, 135, 75);
-
-  create_button("Placeholder 1", 75, 30, 5, 110);
-  create_button("Placeholder 2", 75, 30, 85, 110);
-  create_button("Placeholder 3", 75, 30, 5, 145);
-  create_button("Placeholder 4", 75, 30, 85, 145);
-  create_button("Placeholder 5", 75, 30, 165, 110);
-  create_button("Placeholder 6", 75, 30, 165, 145);
-  create_button("Placeholder 7", 75, 30, 245, 145);
-  create_button("Placeholder 8", 75, 30, 245, 110);
-
-  create_button("Skills", 250, 30, 5, 180);
+  create_button("Skills", 120, 40, 5, 95);
+  create_button("Drive Test", 120, 40, 135, 95);
 
   refresh_all_buttons();
 }

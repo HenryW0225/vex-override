@@ -1,34 +1,22 @@
+#pragma once
+
 #include "barc/allianceColor.hpp"
 
 namespace barc {
-enum AutonType {
-  PLACEHOLDER_1,
-  PLACEHOLDER_2,
-  PLACEHOLDER_3,
-  PLACEHOLDER_4,
-  PLACEHOLDER_5,
-  PLACEHOLDER_6,
-  PLACEHOLDER_7,
-  PLACEHOLDER_8,
-  SKILLS
-};
+enum AutonType { LEFT_MATCH, RIGHT_MATCH, SKILLS, DRIVE_TEST };
 }
 
 extern barc::AllianceColor color;
 extern barc::AutonType autonType;
-extern barc::AutonSide side;
 
 namespace auton {
 
-void placeholder_1();
-void placeholder_2();
-void placeholder_3();
-void placeholder_4();
-void placeholder_5();
-void placeholder_6();
-void placeholder_7();
-void placeholder_8();
-
+void leftMatch();
+void rightMatch();
 void skills();
+void driveTest();
+
+// Sets a Red-alliance starting pose and rotates it 180 degrees for Blue.
+void setMatchStartPosition(float x, float y, float heading);
 
 } // namespace auton
