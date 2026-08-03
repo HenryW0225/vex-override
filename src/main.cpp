@@ -152,7 +152,7 @@ void opcontrol() {
 
   uint32_t last = pros::c::millis();
 
-  test::distanceResetTest(chassis, chassis.getOdometry(), distanceReset, controller);
+  // test::distanceResetTest(chassis, chassis.getOdometry(), distanceReset, controller);
 
   while (true) {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);

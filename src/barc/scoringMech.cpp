@@ -342,13 +342,15 @@ void ScoringMech::updateStateMachine() {
 
 void ScoringMech::updateLoadToHighPrepare() {
   const int cascadePosition = cascadeRotation.get_position();
-  if (cascadePosition == PROS_ERR || clawRotation.get_position() == PROS_ERR) {
+  const int twoBarPosition = twoBarRotation.get_position();
+  if (cascadePosition == PROS_ERR || twoBarPosition == PROS_ERR || clawRotation.get_position() == PROS_ERR) {
     enterFault(FaultReason::SENSOR);
     return;
   }
 
   intake.forward();
-  moveTwoBar(0);
+  // Move the two-bar 7 degrees toward HIGH while the cascade and claw prepare.
+  moveTwoBar(twoBarPosition > LOAD_TO_HIGH_PREPARE_TWO_BAR_POSITION ? LOAD_TO_HIGH_PREPARE_TWO_BAR_SPEED : 0);
   const bool clawReady =
       moveClawTo(LOAD_TO_HIGH_PREPARE_CLAW_POSITION, LOAD_TO_HIGH_PREPARE_CLAW_MAX_SPEED, CLAW_TOLERANCE,
                  LOAD_TO_HIGH_PREPARE_CLAW_MIN_SPEED);

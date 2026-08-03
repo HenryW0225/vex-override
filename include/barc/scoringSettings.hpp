@@ -53,6 +53,8 @@ constexpr int LOW_CLAW_MAX_SPEED = 50;
 constexpr int LOW_CLAW_TIMEOUT = 1000;
 
 // LOAD to HIGH preparation.
+constexpr int LOAD_TO_HIGH_PREPARE_TWO_BAR_POSITION = -700;
+constexpr int LOAD_TO_HIGH_PREPARE_TWO_BAR_SPEED = 30;
 constexpr int LOAD_TO_HIGH_PREPARE_CLAW_POSITION = -6500;
 constexpr int LOAD_TO_HIGH_PREPARE_CLAW_MAX_SPEED = 100;
 constexpr int LOAD_TO_HIGH_PREPARE_CLAW_MIN_SPEED = 50;
