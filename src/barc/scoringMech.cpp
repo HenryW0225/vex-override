@@ -105,6 +105,8 @@ void ScoringMech::cancel() {
 void ScoringMech::openClaw() { clawPiston.setValue(Piston::CLOSED); }
 void ScoringMech::closeClaw() { clawPiston.setValue(Piston::OPEN); }
 
+void ScoringMech::toggleClawPiston() { clawPiston.toggle(); }
+
 void ScoringMech::toggleClaw() {
   if (currentPhase == ScoringPhase::FAULT) {
     clearFaultToManual();

@@ -36,6 +36,7 @@ public:
   void previousState();
 
   void toggleClaw();
+  void toggleClawPiston();
 
   void manualTwoBarUp();
   void manualTwoBarDown();

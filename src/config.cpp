@@ -172,7 +172,7 @@ double distanceLeftOffsetY = 0;
 double distanceRightOffsetX = 6.03;
 double distanceRightOffsetY = 0.196;
 double distanceBackOffsetX = -6.02;
-double distanceBackOffsetY = -2.45;
+double distanceBackOffsetY = -2.37;
 
 barc::DistanceSensor distanceFront{front_sensor, distanceFrontOffsetX, distanceFrontOffsetY, 0, "Front"};
 barc::DistanceSensor distanceLeft{left_sensor, distanceLeftOffsetX, distanceLeftOffsetY, -90, "Left"};

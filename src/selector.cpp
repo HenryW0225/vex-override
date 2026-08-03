@@ -61,6 +61,9 @@ static void event_handler(lv_event_t *e) {
     case 5:
       autonType = DRIVE_TEST;
       break;
+    case 6:
+      scoringMech.toggleClawPiston();
+      break;
     }
 
     refresh_all_buttons();
@@ -98,6 +101,8 @@ void lvgl_screen_init() {
 
   create_button("Skills", 120, 40, 5, 95);
   create_button("Drive Test", 120, 40, 135, 95);
+
+  create_button("Claw Pneumatic", 250, 40, 5, 140);
 
   refresh_all_buttons();
 }
