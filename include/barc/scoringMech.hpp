@@ -10,6 +10,10 @@ namespace barc {
 
 enum class ScoringState { LOAD, HIGH_POSITION, LOW_POSITION, MANUAL };
 
+enum class GoalType { ALLIANCE = 0, NEUTRAL, CENTER };
+
+enum class ScoreType { WITHOUT_PIN, WITH_PIN };
+
 enum class ScoringPhase {
   IDLE,
   LOAD_TO_HIGH_PREPARE,
@@ -53,6 +57,8 @@ public:
   int getTwoBarCommand() const;
   const char *getStateName() const;
   const char *getPhaseName() const;
+
+  void callibrate(pros::Controller &controller);
 
 private:
   enum class ManualTwoBarCommand { STOP, UP, DOWN };
@@ -122,6 +128,9 @@ private:
   void updateManualTwoBar();
   void stopClawAdjustment();
   void updateClawAdjustment(bool manualInputActive);
+  void moveCascadeToScore(GoalType type, ScoringState state, ScoreType scoreType, int pinNumber);
+  void simpleMoveCascadeToScore(int targetPosition);
+  void autoScorePin();
 };
 
 } // namespace barc

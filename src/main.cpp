@@ -130,7 +130,8 @@ void opcontrol() {
 
   uint32_t last = pros::c::millis();
 
-  test::distanceResetTest(chassis, chassis.getOdometry(), distanceReset, controller);
+  // test::distanceResetTest(chassis, chassis.getOdometry(), distanceReset, controller);
+  // scoringMech.callibrate(controller);
 
   while (true) {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
@@ -176,6 +177,10 @@ void opcontrol() {
       } else {
         scoringMech.stopManualCascade();
       }
+    }
+
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
+      logMessage(DEBUG, "Cascade: %d\n", scoringMech.getCascadePosition());
     }
 
     pros::c::task_delay_until(&last, 10);

@@ -1,4 +1,5 @@
 #include "barc/scoringMech.hpp"
+#include "barc/log.hpp"
 #include "barc/scoringSettings.hpp"
 #include "barc/util.hpp"
 #include "pros/error.h"
@@ -10,8 +11,8 @@ using namespace barc;
 using namespace barc::ScoringSettings;
 
 ScoringMech::ScoringMech(pros::Motor &cascadeMotor, pros::Motor &twoBarMotor, pros::Motor &clawMotor,
-                         pros::Rotation &cascadeRotation, pros::Rotation &twoBarRotation,
-                         pros::Rotation &clawRotation, Piston &clawPiston, Intake &intake)
+                         pros::Rotation &cascadeRotation, pros::Rotation &twoBarRotation, pros::Rotation &clawRotation,
+                         Piston &clawPiston, Intake &intake)
     : cascadeMotor(cascadeMotor), twoBarMotor(twoBarMotor), clawMotor(clawMotor), cascadeRotation(cascadeRotation),
       twoBarRotation(twoBarRotation), clawRotation(clawRotation), clawPiston(clawPiston), intake(intake) {}
 
@@ -62,8 +63,8 @@ void ScoringMech::nextState() {
 
   stopClawAdjustment();
   if (currentState == ScoringState::MANUAL) {
-    const int highBoundary = recoveringFromFault ? HIGH_TWO_BAR_POSITION
-                                                 : HIGH_TWO_BAR_POSITION + MANUAL_STATE_POSITION_THRESHOLD;
+    const int highBoundary =
+        recoveringFromFault ? HIGH_TWO_BAR_POSITION : HIGH_TWO_BAR_POSITION + MANUAL_STATE_POSITION_THRESHOLD;
     startNextStateFromPosition(highBoundary);
   } else if (currentState == ScoringState::LOAD) {
     closeClaw();
@@ -144,8 +145,7 @@ void ScoringMech::stopManualCascade() { moveCascade(0); }
 bool ScoringMech::isUsingIntake() const { return currentPhase == ScoringPhase::LOAD_TO_HIGH_PREPARE; }
 
 bool ScoringMech::isUsingCascade() const {
-  return currentPhase == ScoringPhase::LOAD_TO_HIGH_PREPARE ||
-         currentPhase == ScoringPhase::HIGH_TO_LOAD_PREPARE;
+  return currentPhase == ScoringPhase::LOAD_TO_HIGH_PREPARE || currentPhase == ScoringPhase::HIGH_TO_LOAD_PREPARE;
 }
 
 int ScoringMech::getTwoBarPosition() const { return twoBarRotation.get_position(); }
@@ -252,9 +252,7 @@ void ScoringMech::enterFault(FaultReason reason) {
   startPhase(ScoringPhase::FAULT);
 }
 
-bool ScoringMech::phaseHasTimedOut(std::uint32_t timeout) const {
-  return pros::millis() - phaseStartTime >= timeout;
-}
+bool ScoringMech::phaseHasTimedOut(std::uint32_t timeout) const { return pros::millis() - phaseStartTime >= timeout; }
 
 void ScoringMech::clearFaultToManual() {
   // Preserve the current position and return control to the driver.
@@ -357,9 +355,8 @@ void ScoringMech::updateLoadToHighPrepare() {
   }
   // Move the two-bar 7 degrees toward HIGH while the cascade and claw prepare.
   moveTwoBar(twoBarPosition > LOAD_TO_HIGH_PREPARE_TWO_BAR_POSITION ? LOAD_TO_HIGH_PREPARE_TWO_BAR_SPEED : 0);
-  const bool clawReady =
-      moveClawTo(LOAD_TO_HIGH_PREPARE_CLAW_POSITION, LOAD_TO_HIGH_PREPARE_CLAW_MAX_SPEED, CLAW_TOLERANCE,
-                 LOAD_TO_HIGH_PREPARE_CLAW_MIN_SPEED);
+  const bool clawReady = moveClawTo(LOAD_TO_HIGH_PREPARE_CLAW_POSITION, LOAD_TO_HIGH_PREPARE_CLAW_MAX_SPEED,
+                                    CLAW_TOLERANCE, LOAD_TO_HIGH_PREPARE_CLAW_MIN_SPEED);
   const bool cascadeAlreadyRaised = std::abs(cascadePosition) >= LOAD_TO_HIGH_CASCADE_RAISED_POSITION;
   const bool cascadeReady = cascadeAlreadyRaised || pros::millis() - phaseStartTime >= LOAD_TO_HIGH_CASCADE_TIME;
   moveCascade(cascadeReady ? 0 : LOAD_TO_HIGH_CASCADE_SPEED);
@@ -383,8 +380,7 @@ void ScoringMech::updateLoadToHighMove() {
   if (signedTwoBarError < -HIGH_TWO_BAR_FAST_ERROR) {
     moveTwoBar(LOAD_TO_HIGH_TWO_BAR_FULL_SPEED);
   } else {
-    twoBarReady =
-        moveTwoBarTo(HIGH_TWO_BAR_POSITION, highTwoBarSpeed(std::abs(signedTwoBarError)), TWO_BAR_TOLERANCE);
+    twoBarReady = moveTwoBarTo(HIGH_TWO_BAR_POSITION, highTwoBarSpeed(std::abs(signedTwoBarError)), TWO_BAR_TOLERANCE);
   }
 
   const float progress =
@@ -393,8 +389,8 @@ void ScoringMech::updateLoadToHighMove() {
       twoBarReady ? HIGH_CLAW_POSITION
                   : static_cast<int>(LOAD_TO_HIGH_PREPARE_CLAW_POSITION +
                                      progress * (HIGH_CLAW_POSITION - LOAD_TO_HIGH_PREPARE_CLAW_POSITION));
-  const bool clawReady = moveClawTo(movingClawTarget, LOAD_TO_HIGH_CLAW_MAX_SPEED, CLAW_TOLERANCE,
-                                    LOAD_TO_HIGH_CLAW_MIN_SPEED);
+  const bool clawReady =
+      moveClawTo(movingClawTarget, LOAD_TO_HIGH_CLAW_MAX_SPEED, CLAW_TOLERANCE, LOAD_TO_HIGH_CLAW_MIN_SPEED);
 
   if (twoBarReady && !clawReady) {
     if (highClawSettleStartTime == 0) {
@@ -436,8 +432,7 @@ void ScoringMech::updateHighToLowMove() {
     moveTwoBar(0);
   }
 
-  const bool clawReady =
-      moveClawTo(LOW_CLAW_POSITION, HIGH_TO_LOW_CLAW_MAX_SPEED, CLAW_TOLERANCE, CLAW_MIN_SPEED);
+  const bool clawReady = moveClawTo(LOW_CLAW_POSITION, HIGH_TO_LOW_CLAW_MAX_SPEED, CLAW_TOLERANCE, CLAW_MIN_SPEED);
 
   if (phaseIsStable(twoBarReachedTarget, clawReady)) {
     currentState = ScoringState::LOW_POSITION;
@@ -458,16 +453,14 @@ void ScoringMech::updateLowToHighMove() {
   if (twoBarPosition >= HIGH_TWO_BAR_POSITION - TWO_BAR_TOLERANCE) {
     twoBarReachedTarget = true;
   } else if (!twoBarReachedTarget) {
-    twoBarReachedTarget =
-        moveTwoBarTo(HIGH_TWO_BAR_POSITION, highTwoBarSpeed(std::abs(HIGH_TWO_BAR_POSITION - twoBarPosition)),
-                     TWO_BAR_TOLERANCE);
+    twoBarReachedTarget = moveTwoBarTo(
+        HIGH_TWO_BAR_POSITION, highTwoBarSpeed(std::abs(HIGH_TWO_BAR_POSITION - twoBarPosition)), TWO_BAR_TOLERANCE);
   }
   if (twoBarReachedTarget) {
     moveTwoBar(0);
   }
 
-  const bool clawReady =
-      moveClawTo(HIGH_CLAW_POSITION, LOW_TO_HIGH_CLAW_MAX_SPEED, CLAW_TOLERANCE, CLAW_MIN_SPEED);
+  const bool clawReady = moveClawTo(HIGH_CLAW_POSITION, LOW_TO_HIGH_CLAW_MAX_SPEED, CLAW_TOLERANCE, CLAW_MIN_SPEED);
 
   if (phaseIsStable(twoBarReachedTarget, clawReady)) {
     currentState = ScoringState::HIGH_POSITION;
@@ -490,8 +483,7 @@ void ScoringMech::updateHighToLoadPrepare() {
   if (clawReady) {
     moveClaw(0);
   } else {
-    moveClawTo(HIGH_TO_LOAD_CLAW_POSITION, HIGH_TO_LOAD_PREPARE_CLAW_MAX_SPEED, 0,
-               HIGH_TO_LOAD_PREPARE_CLAW_MIN_SPEED);
+    moveClawTo(HIGH_TO_LOAD_CLAW_POSITION, HIGH_TO_LOAD_PREPARE_CLAW_MAX_SPEED, 0, HIGH_TO_LOAD_PREPARE_CLAW_MIN_SPEED);
   }
   if (!cascadeFinished) {
     cascadeFinished = lowerCascadeTo(HIGH_TO_LOAD_CASCADE_POSITION, HIGH_TO_LOAD_CASCADE_MAX_SPEED,
@@ -516,8 +508,8 @@ void ScoringMech::updateHighToLoadMove() {
   }
 
   const int error = std::abs(LOAD_TWO_BAR_POSITION - twoBarPosition);
-  const int maximumSpeed = error > HIGH_TO_LOAD_TWO_BAR_PRECISE_ERROR ? HIGH_TO_LOAD_TWO_BAR_FAST_SPEED
-                                                                      : HIGH_TO_LOAD_TWO_BAR_PRECISE_SPEED;
+  const int maximumSpeed =
+      error > HIGH_TO_LOAD_TWO_BAR_PRECISE_ERROR ? HIGH_TO_LOAD_TWO_BAR_FAST_SPEED : HIGH_TO_LOAD_TWO_BAR_PRECISE_SPEED;
   // Stop after reaching LOAD; do not reverse the two-bar after an overshoot.
   if (twoBarPosition >= LOAD_TWO_BAR_POSITION - HIGH_TO_LOAD_TWO_BAR_TOLERANCE) {
     twoBarReachedTarget = true;
@@ -561,8 +553,7 @@ void ScoringMech::updateLowClawClose() {
     return;
   }
 
-  const bool clawReady =
-      moveClawTo(LOW_CLAW_CLOSE_POSITION, LOW_CLAW_MAX_SPEED, CLAW_TOLERANCE, CLAW_MIN_SPEED);
+  const bool clawReady = moveClawTo(LOW_CLAW_CLOSE_POSITION, LOW_CLAW_MAX_SPEED, CLAW_TOLERANCE, CLAW_MIN_SPEED);
   if (phaseIsStable(true, clawReady)) {
     closeClaw();
     startPhase(ScoringPhase::LOW_CLAW_RETURN);
@@ -743,8 +734,7 @@ void ScoringMech::updateClawAdjustment(bool manualInputActive) {
 
   const int positionChange = std::abs(twoBarPosition - lastTwoBarPosition);
   lastTwoBarPosition = twoBarPosition;
-  twoBarStoppedCycles =
-      positionChange <= CLAW_FOLLOW_STABLE_POSITION_DELTA ? twoBarStoppedCycles + 1 : 0;
+  twoBarStoppedCycles = positionChange <= CLAW_FOLLOW_STABLE_POSITION_DELTA ? twoBarStoppedCycles + 1 : 0;
   const bool twoBarStopped = twoBarStoppedCycles >= CLAW_FOLLOW_STABLE_CYCLES;
 
   if (clawAdjustment == ClawAdjustment::WAITING_FOR_TWO_BAR) {
@@ -760,3 +750,18 @@ void ScoringMech::updateClawAdjustment(bool manualInputActive) {
     clawAdjustment = ClawAdjustment::OFF;
   }
 }
+
+void ScoringMech::moveCascadeToScore(GoalType type, ScoringState state, ScoreType scoreType, int pinNumber) {}
+
+void ScoringMech::callibrate(pros::Controller &controller) {
+  while (true) {
+    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_UP)) {
+      logMessage(DEBUG, "Cascade: %d\n", cascadeRotation.get_position());
+      logMessage(DEBUG, "Two Bar: %d\n", twoBarRotation.get_position());
+      logMessage(DEBUG, "Claw: %d\n", clawRotation.get_position());
+    }
+    pros::delay(100);
+  }
+}
+
+void ScoringMech::autoScorePin() {}
