@@ -95,22 +95,20 @@ void barc::test::driveForward(Chassis &chassis, Odometry &odometry, double lengt
 }
 
 void barc::test::turnToHeading(Chassis &chassis, Odometry &odometry) {
-  std::vector<int> headings_90deg = {90, 180, 270, 0, 90, 180, 270};
-  std::vector<int> headings_45deg = {45, 90, 135, 180, 225, 270, 315};
-  std::vector<int> headings_60deg = {60, 120, 180, 240, 300, 0, 60};
-  std::vector<int> headings_120deg = {120, 240, 0, 120, 240, 0, 120};
-  std::vector<int> headings_15deg = {15, 30, 45, 60, 75, 90, 105};
-  std::vector<int> headings_30deg = {30, 60, 90, 120, 150, 180, 210};
-  std::vector<int> headings_180deg = {180, 0, 180, 0, 180, 0, 180};
+  float heading = 45.0f; // CHANGE ANGLE HERE
 
-  auto headings = headings_90deg; // set this to test a specific set of headings
+  chassis.turnToHeading(heading).waitUntilDone();
 
-  for (int heading : headings) {
-    chassis.turnToHeading(heading, {}).waitUntilDone();
-    pros::delay(1000);
-    chassis.getOdometry().printPose();
-    printf("\n\n");
-  }
+  pros::delay(1000);
+
+  Pose finalPose = odometry.getPose();
+
+  printf(
+      "Target: %.2f, Final: %.2f, Error: %.2f\n",
+      heading,
+      finalPose.theta,
+      heading - finalPose.theta
+  );
 }
 
 void barc::test::pistonTest(Piston &piston, pros::Controller &controller, int numberOfActuations, int breakInterval,

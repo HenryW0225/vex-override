@@ -17,7 +17,7 @@ AllianceColor color = barc::RED;
 AutonSide side = barc::LEFT;
 
 // auton program to run by default (can be changed on brain)
-AutonType autonType = barc::SKILLS;
+AutonType autonType = barc::PLACEHOLDER_1;;
 
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
@@ -51,14 +51,14 @@ TrackingWheel verticalWheel{&vertical, VERTICAL_WHEEL_DIAMETER, VERTICAL_DISTANC
 // inertial sensor (IMU_SCALE is how much the imu reports when the robot spins 360 deg)
 
 #define IMU_PORT 16
-#define IMU_SCALE 359
+#define IMU_SCALE 358.3
 // #define IMU_SCALE 360.0   // testing
 
 Inertial imu{IMU_PORT, IMU_SCALE};
 
 // PID constants
 
-DynamicPID lateralPID_2ft{.pid = PID{10, 0, 60}, .minThreshold = 0, .maxThreshold = 30};
+DynamicPID lateralPID_2ft{.pid = PID{10, 0.0001, 55}, .minThreshold = 0, .maxThreshold = 30};
 DynamicPID lateralPID_4ft{.pid = PID{7, 0, 60}, .minThreshold = 30, .maxThreshold = 200};
 
 DynamicPID angularPID_15{.pid = PID{6.75, 0.0000, 18.5}, .minThreshold = 0, .maxThreshold = 23};
