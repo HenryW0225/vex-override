@@ -25,19 +25,18 @@ pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
 #define LEFT_MOTOR_PORT_F -19
 #define LEFT_MOTOR_PORT_B -18
-#define LEFT_MOTOR_PORT_5W -20
+
 
 pros::MotorGroup leftMotors{
-    {LEFT_MOTOR_PORT_F, LEFT_MOTOR_PORT_B, LEFT_MOTOR_PORT_5W}, pros::MotorGears::blue, pros::MotorUnits::degrees};
+    {LEFT_MOTOR_PORT_F, LEFT_MOTOR_PORT_B}, pros::MotorGears::blue, pros::MotorUnits::degrees};
 
 // right side of drivetrain motors
 
 #define RIGHT_MOTOR_PORT_F 9
 #define RIGHT_MOTOR_PORT_B 8
-#define RIGHT_MOTOR_PORT_5W 10
 
 pros::MotorGroup rightMotors{
-    {RIGHT_MOTOR_PORT_F, RIGHT_MOTOR_PORT_B, RIGHT_MOTOR_PORT_5W}, pros::MotorGears::blue, pros::MotorUnits::degrees};
+    {RIGHT_MOTOR_PORT_F, RIGHT_MOTOR_PORT_B}, pros::MotorGears::blue, pros::MotorUnits::degrees};
 
 // vertical odometry wheel port, diameter, and distance
 
@@ -51,7 +50,7 @@ TrackingWheel verticalWheel{&vertical, VERTICAL_WHEEL_DIAMETER, VERTICAL_DISTANC
 // inertial sensor (IMU_SCALE is how much the imu reports when the robot spins 360 deg)
 
 #define IMU_PORT 16
-#define IMU_SCALE 359
+#define IMU_SCALE 358.3
 // #define IMU_SCALE 360.0   // testing
 
 Inertial imu{IMU_PORT, IMU_SCALE};
@@ -135,23 +134,23 @@ Chassis chassis{
 #define CASCADE_MOTOR -6
 #define CASCADE_ROTATION 15
 
-pros::Motor cascadeMotor{CASCADE_MOTOR, pros::MotorGears::blue, pros::MotorUnits::degrees};
+pros::Motor cascadeMotor{CASCADE_MOTOR, pros::MotorGears::green, pros::MotorUnits::degrees};
 pros::Rotation cascadeRotation{CASCADE_ROTATION};
 
 #define INTAKE_MOTOR 7
 
-pros::Motor intakeMotor{INTAKE_MOTOR, pros::MotorGears::blue, pros::MotorUnits::degrees};
+pros::Motor intakeMotor{INTAKE_MOTOR, pros::MotorGears::green, pros::MotorUnits::degrees};
 
 #define TWOBAR_MOTOR -13
 #define TWOBAR_ROTATION 5
 
-pros::Motor twoBarMotor{TWOBAR_MOTOR, pros::MotorGears::green, pros::MotorUnits::degrees};
+pros::Motor twoBarMotor{TWOBAR_MOTOR, pros::MotorGears::red, pros::MotorUnits::degrees};
 pros::Rotation twoBarRotation{TWOBAR_ROTATION};
 
 #define CLAW_MOTOR 4
 #define CLAW_ROTATION 12
 
-pros::Motor clawMotor{CLAW_MOTOR, pros::MotorGears::green, pros::MotorUnits::degrees};
+pros::Motor clawMotor{CLAW_MOTOR, pros::MotorGears::red, pros::MotorUnits::degrees};
 pros::Rotation clawRotation{CLAW_ROTATION};
 
 #define CLAW_PISTON 'A'
@@ -162,11 +161,11 @@ ScoringMech scoringMech{cascadeMotor,    twoBarMotor,    intakeMotor,  clawMotor
 
 // distance resets
 
-pros::Distance front_sensor{1};
-pros::Distance left_sensor{2};
-pros::Distance right_sensor{3};
-pros::Distance back_sensor{21};
-
+pros::Distance front_sensor{3};
+pros::Distance left_sensor{20};
+pros::Distance right_sensor{10};
+pros::Distance back_sensor{2};
+// right is postive x, front is postitive y
 double distanceFrontOffsetX = -6.02;
 double distanceFrontOffsetY = 0;
 double distanceLeftOffsetX = -6.5;
