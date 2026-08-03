@@ -80,7 +80,6 @@ private:
   bool twoBarReachedTarget = false;
   bool cascadeFinished = false;
 
-  int savedClawPosition = 0;
   int cascadeStartPosition = 0;
   int cascadeStoppedCycles = 0;
 

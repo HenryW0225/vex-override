@@ -125,7 +125,6 @@ void ScoringMech::toggleClaw() {
 
   if (clawIsOpen && twoBarPosition != PROS_ERR && clawPosition != PROS_ERR &&
       twoBarPosition <= LOW_CLAW_CLOSE_TWO_BAR_POSITION) {
-    savedClawPosition = clawPosition;
     startPhase(ScoringPhase::LOW_CLAW_CLOSE);
     return;
   }
@@ -558,7 +557,7 @@ void ScoringMech::updateLowClawReturn() {
   }
 
   moveTwoBar(0);
-  const bool clawReady = moveClawTo(savedClawPosition, LOW_CLAW_MAX_SPEED, CLAW_TOLERANCE, CLAW_MIN_SPEED);
+  const bool clawReady = moveClawTo(LOW_CLAW_POSITION, LOW_CLAW_MAX_SPEED, CLAW_TOLERANCE, CLAW_MIN_SPEED);
   if (phaseIsStable(true, clawReady)) {
     startPhase(ScoringPhase::IDLE);
   } else if (phaseHasTimedOut(LOW_CLAW_TIMEOUT)) {
