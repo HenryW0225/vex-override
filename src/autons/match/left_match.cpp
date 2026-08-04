@@ -79,17 +79,15 @@ void auton::leftMatch() {
 
   chassis.turnToPoint(-24, -24, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
 
-  chassis.moveToPoint(-24, -24, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  chassis.moveToPoint(-24, -24, {.forwards = true, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
 
   chassis.turnToPoint(0, 0, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
 
   chassis.moveToPoint(-46, -44, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
 
-  //get yellow pin
+  // get yellow
 
-  chassis.moveToPoint(-24, -24, {.forwards = true, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  chassis.turnToPoint(-36, -68, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
 
-  chassis.turnToPoint(0, -24, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
-
-  chassis.moveToPoint(-44, -24, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  chassis.moveToPoint(-44, -27, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
 }
