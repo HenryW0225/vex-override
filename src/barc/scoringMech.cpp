@@ -40,16 +40,19 @@ void ScoringMech::update() {
     }
     updateManualTwoBar();
     updateClawAdjustment(true);
+    updateCascadeControl();
     return;
   }
 
   if (currentPhase != ScoringPhase::IDLE) {
     updateStateMachine();
+    updateCascadeControl();
     return;
   }
 
   moveTwoBar(0);
   updateClawAdjustment(false);
+  updateCascadeControl();
 }
 
 // X is pressed
@@ -138,8 +141,15 @@ void ScoringMech::toggleClaw() {
 void ScoringMech::manualTwoBarUp() { manualTwoBarCommand = ManualTwoBarCommand::UP; }
 void ScoringMech::manualTwoBarDown() { manualTwoBarCommand = ManualTwoBarCommand::DOWN; }
 void ScoringMech::stopManualTwoBar() { manualTwoBarCommand = ManualTwoBarCommand::STOP; }
-void ScoringMech::manualCascadeUp() { moveCascade(MANUAL_CASCADE_SPEED); }
-void ScoringMech::manualCascadeDown() { moveCascade(-MANUAL_CASCADE_SPEED); }
+// Manual cascade input overrides and cancels any background cascade move.
+void ScoringMech::manualCascadeUp() {
+  cascadeControlActive = false;
+  moveCascade(MANUAL_CASCADE_SPEED);
+}
+void ScoringMech::manualCascadeDown() {
+  cascadeControlActive = false;
+  moveCascade(-MANUAL_CASCADE_SPEED);
+}
 void ScoringMech::stopManualCascade() { moveCascade(0); }
 
 bool ScoringMech::isUsingIntake() const { return currentPhase == ScoringPhase::LOAD_TO_HIGH_PREPARE; }
@@ -696,6 +706,11 @@ void ScoringMech::stopClawAdjustment() {
 }
 
 void ScoringMech::updateClawAdjustment(bool manualInputActive) {
+  // While autonScore() is driving the claw directly, do not command it here.
+  if (autonClawOverride) {
+    return;
+  }
+
   const int twoBarPosition = twoBarRotation.get_position();
   const int clawPosition = clawRotation.get_position();
   if (twoBarPosition == PROS_ERR || clawPosition == PROS_ERR) {
@@ -764,6 +779,10 @@ void ScoringMech::callibrate(pros::Controller &controller) {
   }
 }
 
+// Per-tick proportional move of the cascade to an arbitrary position (either
+// direction). Uses the same gain/speeds as the HIGH->LOAD cascade move;
+// positive output raises, so sgn(error)*speed drives the correct way. Holds at
+// 0 once inside tolerance. Call every cycle.
 void ScoringMech::simpleCascade(int targetPosition) {
   const int currentPosition = cascadeRotation.get_position();
   if (currentPosition == PROS_ERR) {
@@ -782,6 +801,34 @@ void ScoringMech::simpleCascade(int targetPosition) {
   moveCascade(sgn(error) * speed);
 }
 
+// Requests a background cascade move to targetPosition. This is a background
+// controller, not a phase: it runs concurrently with any state transition that
+// does not itself drive the cascade (e.g. HIGH -> LOW), and yields to the ones
+// that do (the LOAD<->HIGH prepares).
+void ScoringMech::moveCascadeToPosition(int targetPosition) {
+  cascadeTargetPosition = targetPosition;
+  cascadeControlActive = true;
+}
+
+// Runs every update() tick. Drives the cascade toward its background target
+// unless a phase currently owns the cascade (LOAD->HIGH / HIGH->LOAD prepares),
+// in which case it yields. Deactivates once within tolerance.
+void ScoringMech::updateCascadeControl() {
+  if (!cascadeControlActive || isUsingCascade()) {
+    return;
+  }
+
+  const int cascadePosition = cascadeRotation.get_position();
+  if (cascadePosition != PROS_ERR &&
+      std::abs(cascadeTargetPosition - cascadePosition) <= HIGH_TO_LOAD_CASCADE_TOLERANCE) {
+    moveCascade(0);
+    cascadeControlActive = false;
+    return;
+  }
+
+  simpleCascade(cascadeTargetPosition);
+}
+
 void ScoringMech::startAutonControlTask() {
   if (autonControlTask == nullptr) {
     autonControlTask = new pros::Task([this]() {
@@ -791,4 +838,27 @@ void ScoringMech::startAutonControlTask() {
       }
     });
   }
+}
+
+void ScoringMech::autonScore() {
+  // Take the claw away from update()'s control task for the duration.
+  autonClawOverride = true;
+
+  bool clawReady = false;
+  while (!clawReady) {
+    clawReady = moveClawTo(LOW_CLAW_AUTON_DROP_POSITION, LOW_CLAW_MAX_SPEED, CLAW_TOLERANCE, CLAW_MIN_SPEED);
+    pros::delay(200);
+  }
+
+  pros::delay(200);
+  openClaw();
+  pros::delay(300);
+
+  clawReady = false;
+  while (!clawReady) {
+    clawReady = moveClawTo(LOW_CLAW_POSITION, LOW_CLAW_MAX_SPEED, CLAW_TOLERANCE, CLAW_MIN_SPEED);
+    pros::delay(10);
+  }
+
+  autonClawOverride = false;
 }

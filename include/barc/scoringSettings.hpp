@@ -9,12 +9,12 @@ constexpr int LOAD_CLAW_POSITION = 0;
 constexpr int HIGH_TWO_BAR_POSITION = -14000;
 constexpr int HIGH_CLAW_POSITION = 13000;
 constexpr int LOW_TWO_BAR_POSITION = -29500;
-constexpr int LOW_CLAW_POSITION = -2500;
+constexpr int LOW_CLAW_POSITION = -2500; // runtime-tunable (autons adjust it), so inline (not constexpr)
 
 // Position-control gains.
-constexpr float TWO_BAR_KP = 0.03f;
-constexpr float CLAW_KP = 0.04f;
-constexpr float CASCADE_KP = 0.03f;
+constexpr float TWO_BAR_KP = 0.04f;
+constexpr float CLAW_KP = 0.05f;
+constexpr float CASCADE_KP = 0.04f;
 
 // General state completion.
 constexpr int TWO_BAR_TOLERANCE = 500; // centidegrees
@@ -47,6 +47,7 @@ constexpr int CLAW_FOLLOW_STABLE_CYCLES = 5;
 // LOW claw close operation.
 constexpr int LOW_CLAW_CLOSE_TWO_BAR_POSITION = -27500;
 constexpr int LOW_CLAW_CLOSE_POSITION = 750;
+constexpr int LOW_CLAW_AUTON_DROP_POSITION = -200;
 constexpr int LOW_CLAW_CLOSE_SPEED = 100;
 constexpr int LOW_CLAW_CLOSE_TIME = 150;
 constexpr int LOW_CLAW_MAX_SPEED = 50;
@@ -60,8 +61,8 @@ constexpr int LOAD_TO_HIGH_PREPARE_CLAW_MAX_SPEED = 100;
 constexpr int LOAD_TO_HIGH_PREPARE_CLAW_MIN_SPEED = 30;
 constexpr int LOAD_TO_HIGH_INTAKE_TIME = 500;
 constexpr int LOAD_TO_HIGH_CASCADE_SPEED = 200;
-constexpr int LOAD_TO_HIGH_CASCADE_TIME = 1300;
-constexpr int LOAD_TO_HIGH_CASCADE_RAISED_POSITION = 60000;
+constexpr int LOAD_TO_HIGH_CASCADE_TIME = 1250;
+constexpr int LOAD_TO_HIGH_CASCADE_RAISED_POSITION = 24000;
 constexpr int LOAD_TO_HIGH_PREPARE_TIMEOUT = 2000;
 
 // LOAD to HIGH movement.

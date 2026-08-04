@@ -62,12 +62,24 @@ public:
 
   void simpleCascade(int targetPosition);
 
+  // Requests a background cascade move to an arbitrary position, using the same
+  // proportional control as the HIGH->LOAD cascade move. Runs concurrently with
+  // state transitions that do not drive the cascade (e.g. HIGH -> LOW), and
+  // yields to the ones that do (the LOAD<->HIGH prepares).
+  void moveCascadeToPosition(int targetPosition);
+
   void moveCascadeToScore(GoalType type, ScoringState state, ScoreType scoreType, int pinNumber);
-  void simpleMoveCascade(int targetPosition);
 
   void startAutonControlTask();
-
   pros::Task *autonControlTask = nullptr;
+
+  void openClaw();
+  void closeClaw();
+  void cancel();
+  void autonScore();
+
+  ScoringState currentState = ScoringState::LOAD;
+  ScoringPhase currentPhase = ScoringPhase::IDLE;
 
 private:
   enum class ManualTwoBarCommand { STOP, UP, DOWN };
@@ -83,8 +95,6 @@ private:
   Piston &clawPiston;
   Intake &intake;
 
-  ScoringState currentState = ScoringState::LOAD;
-  ScoringPhase currentPhase = ScoringPhase::IDLE;
   ManualTwoBarCommand manualTwoBarCommand = ManualTwoBarCommand::STOP;
   ClawAdjustment clawAdjustment = ClawAdjustment::OFF;
   FaultReason faultReason = FaultReason::NONE;
@@ -98,6 +108,11 @@ private:
 
   int cascadeStartPosition = 0;
   int cascadeStoppedCycles = 0;
+  int cascadeTargetPosition = 0;
+  bool cascadeControlActive = false;
+
+  // Set while autonScore() owns the claw directly, so update() leaves it alone.
+  bool autonClawOverride = false;
 
   bool twoBarWasMoving = false;
   int lastTwoBarPosition = 0;
@@ -107,10 +122,6 @@ private:
   void moveTwoBar(int velocity);
   void moveClaw(int velocity);
   void stopAll();
-
-  void openClaw();
-  void closeClaw();
-  void cancel();
 
   void startPhase(ScoringPhase phase);
   void updateStateMachine();
@@ -127,6 +138,7 @@ private:
   void updateHighToLoadMove();
   void updateLowClawClose();
   void updateLowClawReturn();
+  void updateCascadeControl();
 
   bool moveTwoBarTo(int targetPosition, int maximumSpeed, int tolerance, int minimumSpeed = 0);
   bool moveClawTo(int targetPosition, int maximumSpeed, int tolerance, int minimumSpeed = 0);

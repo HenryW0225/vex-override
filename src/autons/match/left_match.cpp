@@ -31,7 +31,6 @@ void auton::leftMatch() {
   const float alignedHeading = color == barc::BLUE ? 270.0f : 90.0f;
   chassis.getOdometry().setPose({pose.x, pose.y, alignedHeading}, false);
   pros::delay(100);
-  scoringMech.nextState();
 
   // Move away from the wall so all distance sensors can take useful readings.
   chassis.moveDistance(WALL_CLEAR_DISTANCE, {.voltMax = 60, .exitRange = 0.25, .timeout = 1500}).waitUntilDone();
@@ -40,7 +39,10 @@ void auton::leftMatch() {
 
   distanceReset.fullReset(chassis, chassis.getOdometry());
   pros::delay(100);
+  distanceReset.fullReset(chassis, chassis.getOdometry());
+  pros::delay(100);
 
+  scoringMech.nextState();
   // score preload
   chassis
       .moveToPoint(-24 + chassis.getOdometry().getPose().y, chassis.getOdometry().getPose().y,
@@ -50,43 +52,42 @@ void auton::leftMatch() {
   int x_at_middle_auto = chassis.getOdometry().getPose().x;
   int y_at_middle_auto = chassis.getOdometry().getPose().y;
 
-  chassis.turnToPoint(-24, 0, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
+  chassis.turnToPoint(-24, 0, {.voltMax = 80, .voltMin = 10, .exitRange = 0.25, .timeout = 1250}).waitUntilDone();
+
+  while (scoringMech.currentPhase != barc::ScoringPhase::IDLE) {
+    pros::delay(10);
+  }
+  scoringMech.moveCascadeToPosition(1000);
   scoringMech.nextState();
-  scoringMech.simpleCascade(1000);
-
-  chassis.moveToPoint(-42, -18, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
-
-  // pros::delay(500); // scoring
+  chassis.moveToPoint(-41.5, -17.5, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000})
+      .waitUntilDone();
+  pros::delay(1000);
+  scoringMech.autonScore();
 
   // score yellow cup
-  chassis.moveToPoint(x_at_middle_auto, y_at_middle_auto, {.voltMax = 80, .exitRange = 0.25, .timeout = 800})
-      .waitUntilDone();
-
+  chassis.moveToPoint(-36, -12, {.voltMax = 80, .exitRange = 0.25, .timeout = 800}).waitUntilDone();
   chassis.turnToPoint(-48, 0, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
-
-  chassis.moveToPoint(-30, -20, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 800}).waitUntilDone();
-
-  chassis.moveToPoint(x_at_middle_auto, y_at_middle_auto, {.voltMax = 80, .exitRange = 0.25, .timeout = 800})
-      .waitUntilDone();
-
-  chassis.turnToPoint(-24, 0, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
-
-  chassis.moveToPoint(-42, -18, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
-
-  pros::delay(500); // scoring
+  // chassis.moveToPoint(-32, -16, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout =
+  // 800}).waitUntilDone(); scoringMech.toggleClaw(); pros::delay(350); scoringMech.moveCascadeToPosition(10000);
+  // chassis.moveToPoint(-36, -12, {.voltMax = 80, .exitRange = 0.25, .timeout = 800}).waitUntilDone();
+  // chassis.turnToPoint(-24, 0, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
+  // chassis.moveToPoint(-40, -16, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout =
+  // 1000}).waitUntilDone(); scoringMech.openClaw(); pros::delay(250);
 
   // score second yellow cup
 
-  chassis.turnToPoint(-24, -24, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
-
+  /*chassis.turnToPoint(-24, -24, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
+  scoringMech.moveCascadeToPosition(250);
   chassis.moveToPoint(-24, -24, {.forwards = true, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
-
   chassis.turnToPoint(0, 0, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
-
   chassis.moveToPoint(-43.5, -41.5, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000})
       .waitUntilDone();
-
+  scoringMech.toggleClaw();
+  pros::delay(350);
+  scoringMech.moveCascadeToPosition(7600);
   chassis.turnToPoint(-36, -68, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
-
+  pros::delay(500);
   chassis.moveToPoint(-44, -25, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  scoringMech.openClaw();
+  pros::delay(250);*/
 }
