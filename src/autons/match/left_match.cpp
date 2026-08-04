@@ -12,7 +12,7 @@ constexpr float WALL_CLEAR_DISTANCE = 6;
 
 void auton::leftMatch() {
   //  Red Left is the reference position; Blue is rotated 180 degrees.
-  setMatchStartPosition(-60, -12, 115);
+  setMatchStartPosition(12, -60, 25);
 
   // Move only the left drivetrain to set the Toggle and square against the wall.
   leftMotors.move(-TOGGLE_VOLTAGE);
@@ -28,7 +28,7 @@ void auton::leftMatch() {
 
   // Wall contact gives us a known heading after the Toggle movement.
   const barc::Pose pose = chassis.getOdometry().getPose();
-  const float alignedHeading = color == barc::BLUE ? 270.0f : 90.0f;
+  const float alignedHeading = color == barc::BLUE ? 180.0f : 0.0f;
   chassis.getOdometry().setPose({pose.x, pose.y, alignedHeading}, false);
   pros::delay(100);
 
@@ -45,7 +45,7 @@ void auton::leftMatch() {
   scoringMech.nextState();
   // score preload
   chassis
-      .moveToPoint(-24 + chassis.getOdometry().getPose().y, chassis.getOdometry().getPose().y,
+      .moveToPoint(chassis.getOdometry().getPose().x, -24 - chassis.getOdometry().getPose().x,
                    {.voltMax = 80, .exitRange = 0.25, .timeout = 1000})
       .waitUntilDone();
 
