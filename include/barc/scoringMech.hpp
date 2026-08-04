@@ -18,6 +18,7 @@ enum class ScoringPhase {
   IDLE,
   LOAD_TO_HIGH_PREPARE,
   LOAD_TO_HIGH_MOVE,
+  LOAD_TO_LOW_MOVE,
   HIGH_TO_LOW_MOVE,
   LOW_TO_HIGH_MOVE,
   HIGH_TO_LOAD_PREPARE,
@@ -38,6 +39,7 @@ public:
 
   void nextState();
   void previousState();
+  void moveLoadToLow(int clawPosition, int cascadePosition);
 
   void toggleClaw();
   void toggleClawPiston();
@@ -61,6 +63,7 @@ public:
   void callibrate(pros::Controller &controller);
 
   void simpleCascade(int targetPosition);
+  void moveTwoBarAndClawToPosition(int twoBarPosition, int clawPosition);
   void moveClawToPosition(int targetPosition);
 
   // Requests a background cascade move to an arbitrary position, using the same
@@ -106,6 +109,8 @@ private:
   int twoBarCommand = 0;
   bool twoBarReachedTarget = false;
   bool cascadeFinished = false;
+  bool loadToLowRequested = false;
+  int loadToLowClawPosition = 0;
 
   int cascadeStartPosition = 0;
   int cascadeStoppedCycles = 0;
@@ -113,6 +118,7 @@ private:
   bool cascadeControlActive = false;
 
   // Set while an autonomous helper owns the claw, so update() leaves it alone.
+  bool autonTwoBarOverride = false;
   bool autonClawOverride = false;
 
   bool twoBarWasMoving = false;
@@ -133,6 +139,7 @@ private:
   void startPreviousStateFromPosition(int highBoundary);
   void updateLoadToHighPrepare();
   void updateLoadToHighMove();
+  void updateLoadToLowMove();
   void updateHighToLowMove();
   void updateLowToHighMove();
   void updateHighToLoadPrepare();

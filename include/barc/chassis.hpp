@@ -4,6 +4,9 @@
 #include "barc/odom.hpp"
 #include "barc/pid.hpp"
 #include "pros/motor_group.hpp"
+#include "pros/rtos.hpp"
+#include <atomic>
+#include <cstdint>
 #include <queue>
 #include <vector>
 
@@ -24,6 +27,7 @@ enum MovementType { MOVE_TO_POINT = 0, TURN_TO_POINT, TURN_TO_HEADING, MOVE_TO_P
 
 struct Movement {
   MovementType type;
+  std::uint32_t queueId = 0;
 
   // target position
   float x = 0;
@@ -120,10 +124,12 @@ private:
 
   float slew;
 
-  bool movementsEnabled = true;
+  std::atomic<bool> movementsEnabled{true};
   std::queue<Movement> movements;
+  pros::Mutex movementsMutex;
   pros::Task *movementsTask = nullptr;
-  int movementNumber = 0;
+  std::atomic<std::uint32_t> lastQueuedMovementId{0};
+  std::atomic<std::uint32_t> lastCompletedMovementId{0};
 
   void runMovement(Movement movement);
 
@@ -137,7 +143,7 @@ private:
   void chooseLateralPID(Movement &movement);
   void chooseAngularPID(Movement &movement);
 
-  float distanceTraveled = 0;
+  std::atomic<float> distanceTraveled{0};
 
   float throttleDeadzone = 5;
   float turnDeadzone = 15;

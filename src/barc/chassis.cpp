@@ -12,6 +12,8 @@
 #include <algorithm>
 #include <cmath>
 #include <initializer_list>
+#include <mutex>
+#include <optional>
 
 using namespace barc;
 
@@ -30,7 +32,7 @@ Chassis::Chassis(pros::MotorGroup &leftMotors, pros::MotorGroup &rightMotors, fl
 Odometry &Chassis::getOdometry() { return odometry; }
 
 void Chassis::setMovementsEnabled(bool enabled) {
-  movementsEnabled = enabled;
+  movementsEnabled.store(enabled);
   logMessage(DEBUG, "[chassis] movements %s\n", enabled ? "enabled" : "disabled");
 }
 
@@ -96,38 +98,40 @@ Chassis &Chassis::queue(MovementType type, Movement movement) {
 }
 
 Chassis &Chassis::queue(Movement movement) {
-  movementsEnabled = true;
+  movementsEnabled.store(true);
   if (movement.exitRange > 0 && movement.voltMin == 0)
     movement.voltMin = 10;
-  movements.push(movement);
 
-  logMessage(DEBUG, "[chassis] queued movement type %d\n", movement.type);
+  movement.queueId = lastQueuedMovementId.fetch_add(1) + 1;
+  {
+    std::lock_guard<pros::Mutex> lock(movementsMutex);
+    movements.push(movement);
+  }
+
+  logMessage(DEBUG, "[chassis] queued movement type %d (id %u)\n", movement.type, movement.queueId);
   return *this;
 }
 
 void Chassis::waitUntilDone() {
-  int currentMovementNumber = movementNumber;
-  int queueSize = movements.size();
+  const std::uint32_t targetMovementId = lastQueuedMovementId.load();
 
   uint32_t last = pros::c::millis();
-  while (movementNumber < currentMovementNumber + queueSize) {
+  while (lastCompletedMovementId.load() < targetMovementId) {
     pros::c::task_delay_until(&last, 10);
   }
 
   logMessage(DEBUG, "[chassis] movement has been completed\n");
 }
 
-float Chassis::getDistanceTraveled() { return distanceTraveled; }
+float Chassis::getDistanceTraveled() { return distanceTraveled.load(); }
 
 void Chassis::waitUntilDistance(float distance) {
-  // if queue is empty, movements have been completed
-  if (movements.size() == 0)
+  const std::uint32_t targetMovementId = lastQueuedMovementId.load();
+  if (lastCompletedMovementId.load() >= targetMovementId)
     return;
 
-  // wait until movement number increments
-  int currentMovementNumber = movementNumber;
   uint32_t last = pros::c::millis();
-  while (distanceTraveled < distance && movementNumber < currentMovementNumber + 1) {
+  while (distanceTraveled.load() < distance && lastCompletedMovementId.load() < targetMovementId) {
     pros::c::task_delay_until(&last, 10);
   }
 
@@ -139,7 +143,7 @@ void Chassis::stop() { move(0); }
 void Chassis::move(int voltage) { move(voltage, voltage); }
 
 void Chassis::move(int leftVoltage, int rightVoltage) {
-  movementsEnabled = false;
+  movementsEnabled.store(false);
   leftMotors.move(leftVoltage);
   rightMotors.move(rightVoltage);
   // logMessage(TRACE, "Moving drivetrain at voltage %d, %d\n", leftVoltage, rightVoltage);
@@ -151,7 +155,7 @@ void Chassis::setBrakeMode(pros::motor_brake_mode_e brakeMode) {
 }
 
 void Chassis::runMovement(Movement movement) {
-  int id = rand() % 200 + 1;
+  const int id = static_cast<int>(movement.queueId);
   Stopwatch movementWatch{"movement"};
   logMessage(DEBUG, "Movement %d running (id %d).\n", movement.type, id);
 
@@ -186,7 +190,8 @@ void Chassis::runMovement(Movement movement) {
     break;
   }
 
-  chassis.move(0);
+  leftMotors.move(0);
+  rightMotors.move(0);
   logMessage(DEBUG, "Movement id %d time: %.3lf seconds.\n", id, (movementWatch.get() / 1000.0));
   logMessage(DEBUG, "Movement id %d overall time: %.3lf seconds.\n", id, (overallStopwatch.get() / 1000.0));
 }
@@ -196,16 +201,27 @@ void Chassis::run() {
     movementsTask = new pros::Task{[&] {
       uint32_t last = pros::c::millis();
       while (true) {
-        if (movementsEnabled) {
-          if (movements.size() > 0) {
-            logMessage(DEBUG, "Starting to run movement type %d\n", movements.front().type);
-            runMovement(movements.front());
-
-            distanceTraveled = 0;
-
-            movements.pop();
-            movementNumber += 1;
+        std::optional<Movement> nextMovement;
+        if (movementsEnabled.load()) {
+          std::lock_guard<pros::Mutex> lock(movementsMutex);
+          if (!movements.empty()) {
+            nextMovement = movements.front();
           }
+        }
+
+        if (nextMovement.has_value()) {
+          logMessage(DEBUG, "Starting to run movement type %d (id %u)\n", nextMovement->type,
+                     nextMovement->queueId);
+          runMovement(*nextMovement);
+
+          distanceTraveled.store(0);
+          {
+            std::lock_guard<pros::Mutex> lock(movementsMutex);
+            if (!movements.empty() && movements.front().queueId == nextMovement->queueId) {
+              movements.pop();
+            }
+          }
+          lastCompletedMovementId.store(nextMovement->queueId);
         }
 
         pros::c::task_delay_until(&last, 10);
@@ -230,7 +246,7 @@ void Chassis::moveToPoseInternal(Movement movement) {
 
   // initialize vars used between iterations
   Pose lastPose = odometry.getPose();
-  distanceTraveled = 0;
+  distanceTraveled.store(0);
   Timer timer(movement.timeout);
   bool close = false;
   bool lateralSettled = false;
@@ -241,12 +257,12 @@ void Chassis::moveToPoseInternal(Movement movement) {
   logMessage(DEBUG, "Starting movement to %f, %f, %f\n", movement.x, movement.y, movement.theta);
 
   // main loop
-  while (!timer.isDone() && ((!lateralSettled) || !close) && movementsEnabled) {
+  while (!timer.isDone() && ((!lateralSettled) || !close) && movementsEnabled.load()) {
     // update position
     const Pose pose = odometry.getPose(true, true);
 
     // update distance traveled
-    distanceTraveled += pose.distance(lastPose);
+    distanceTraveled.store(distanceTraveled.load() + pose.distance(lastPose));
     lastPose = pose;
 
     // calculate distance to the target point
@@ -368,7 +384,7 @@ void Chassis::moveToPointInternal(Movement movement) {
 
   // initialize vars used between iterations
   Pose lastPose = odometry.getPose();
-  distanceTraveled = 0;
+  distanceTraveled.store(0);
   Timer timer(movement.timeout);
   bool close = false;
   float prevLateralOut = 0; // previous lateral power
@@ -383,12 +399,12 @@ void Chassis::moveToPointInternal(Movement movement) {
 
   // main loop
   while (!timer.isDone() && ((!lateralSmallExit.getExit() && !lateralLargeExit.getExit()) || !close) &&
-         movementsEnabled) {
+         movementsEnabled.load()) {
     // update position
     const Pose pose = odometry.getPose(true, true);
 
     // update distance traveled
-    distanceTraveled += pose.distance(lastPose);
+    distanceTraveled.store(distanceTraveled.load() + pose.distance(lastPose));
     lastPose = pose;
 
     // calculate distance to the target point
@@ -507,7 +523,7 @@ void Chassis::turnToPointInternal(Movement movement) {
   bool settling = false;
   std::optional<float> prevRawDeltaTheta = std::nullopt;
   std::optional<float> prevDeltaTheta = std::nullopt;
-  distanceTraveled = 0;
+  distanceTraveled.store(0);
   Timer timer(movement.timeout);
   angularVeryLargeExit.reset();
   angularLargeExit.reset();
@@ -517,13 +533,13 @@ void Chassis::turnToPointInternal(Movement movement) {
   // main loop
   bool logged = false;
   while (!timer.isDone() && !angularVeryLargeExit.getExit() && !angularLargeExit.getExit() &&
-         !angularSmallExit.getExit() && movementsEnabled) {
+         !angularSmallExit.getExit() && movementsEnabled.load()) {
     // update variables
     Pose pose = odometry.getPose();
     pose.theta = (movement.forwards) ? fmod(pose.theta, 360) : fmod(pose.theta - 180, 360);
 
     // update completion vars
-    distanceTraveled = fabs(angleError(pose.theta, startTheta, false));
+    distanceTraveled.store(fabs(angleError(pose.theta, startTheta, false)));
 
     deltaX = movement.x - pose.x;
     deltaY = movement.y - pose.y;
@@ -604,7 +620,7 @@ void Chassis::turnToHeadingInternal(Movement movement) {
 
   bool settling = false;
 
-  distanceTraveled = 0;
+  distanceTraveled.store(0);
 
   // reset PID & exit
   angularVeryLargeExit.reset();
@@ -615,12 +631,12 @@ void Chassis::turnToHeadingInternal(Movement movement) {
   bool logged = false;
   uint32_t last = pros::c::millis();
   while (!timer.isDone() && !angularVeryLargeExit.getExit() && !angularLargeExit.getExit() &&
-         !angularSmallExit.getExit() && movementsEnabled) {
+         !angularSmallExit.getExit() && movementsEnabled.load()) {
     // update variables
     Pose pose = odometry.getPose();
     targetTheta = movement.theta;
 
-    distanceTraveled = fabs(angleError(pose.theta, startTheta, false));
+    distanceTraveled.store(fabs(angleError(pose.theta, startTheta, false)));
 
     // check if settling
     const float rawDeltaTheta = angleError(targetTheta, pose.theta, false);
@@ -697,7 +713,7 @@ void Chassis::swingToHeadingInternal(Movement movement) {
   std::optional<float> prevRawDeltaTheta = std::nullopt;
   std::optional<float> prevDeltaTheta = std::nullopt;
 
-  distanceTraveled = 0;
+  distanceTraveled.store(0);
 
   Timer timer(movement.timeout);
 
@@ -717,13 +733,13 @@ void Chassis::swingToHeadingInternal(Movement movement) {
   logMessage(DEBUG, "Starting swing to %f\n", movement.theta);
 
   // main loop
-  while (!timer.isDone() && !swingLargeExit.getExit() && !swingSmallExit.getExit() && movementsEnabled) {
+  while (!timer.isDone() && !swingLargeExit.getExit() && !swingSmallExit.getExit() && movementsEnabled.load()) {
     // update variables
     Pose pose = odometry.getPose();
     pose.theta = fmod(pose.theta, 360);
 
     // update completion vars
-    distanceTraveled = fabs(angleError(pose.theta, startTheta, false));
+    distanceTraveled.store(fabs(angleError(pose.theta, startTheta, false)));
     targetTheta = movement.theta;
 
     // check if settling

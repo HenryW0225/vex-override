@@ -29,6 +29,7 @@ void ScoringMech::initialize() {
   clawRotation.reset_position();
 
   currentState = ScoringState::LOAD;
+  loadToLowRequested = false;
   startPhase(ScoringPhase::IDLE);
   openClaw();
 }
@@ -50,7 +51,9 @@ void ScoringMech::update() {
     return;
   }
 
-  moveTwoBar(0);
+  if (!autonTwoBarOverride) {
+    moveTwoBar(0);
+  }
   updateClawAdjustment(false);
   updateCascadeControl();
 }
@@ -70,6 +73,7 @@ void ScoringMech::nextState() {
         recoveringFromFault ? HIGH_TWO_BAR_POSITION : HIGH_TWO_BAR_POSITION + MANUAL_STATE_POSITION_THRESHOLD;
     startNextStateFromPosition(highBoundary);
   } else if (currentState == ScoringState::LOAD) {
+    loadToLowRequested = false;
     closeClaw();
     startPhase(ScoringPhase::LOAD_TO_HIGH_PREPARE);
   } else if (currentState == ScoringState::HIGH_POSITION) {
@@ -100,7 +104,21 @@ void ScoringMech::previousState() {
   }
 }
 
+void ScoringMech::moveLoadToLow(int clawPosition, int cascadePosition) {
+  if (currentPhase != ScoringPhase::IDLE || currentState != ScoringState::LOAD) {
+    return;
+  }
+
+  loadToLowRequested = true;
+  loadToLowClawPosition = clawPosition;
+  stopClawAdjustment();
+  closeClaw();
+  startPhase(ScoringPhase::LOAD_TO_HIGH_PREPARE);
+  moveCascadeToPosition(cascadePosition);
+}
+
 void ScoringMech::cancel() {
+  loadToLowRequested = false;
   stopAll();
   startPhase(ScoringPhase::IDLE);
 }
@@ -182,6 +200,8 @@ const char *ScoringMech::getPhaseName() const {
     return "LOAD-HIGH PREP";
   case ScoringPhase::LOAD_TO_HIGH_MOVE:
     return "LOAD-HIGH MOVE";
+  case ScoringPhase::LOAD_TO_LOW_MOVE:
+    return "LOAD-LOW MOVE";
   case ScoringPhase::HIGH_TO_LOW_MOVE:
     return "HIGH-LOW MOVE";
   case ScoringPhase::LOW_TO_HIGH_MOVE:
@@ -283,6 +303,7 @@ void ScoringMech::startNextStateFromPosition(int highBoundary) {
     const int loadSafetyBoundary = LOAD_TWO_BAR_POSITION - MANUAL_STATE_POSITION_THRESHOLD;
     if (twoBarPosition > loadSafetyBoundary) {
       // Leaving the LOAD area requires the normal cascade/intake preparation.
+      loadToLowRequested = false;
       startPhase(ScoringPhase::LOAD_TO_HIGH_PREPARE);
     } else {
       // Outside the LOAD area, leave the cascade where the driver put it.
@@ -322,6 +343,9 @@ void ScoringMech::updateStateMachine() {
     break;
   case ScoringPhase::LOAD_TO_HIGH_MOVE:
     updateLoadToHighMove();
+    break;
+  case ScoringPhase::LOAD_TO_LOW_MOVE:
+    updateLoadToLowMove();
     break;
   case ScoringPhase::HIGH_TO_LOW_MOVE:
     updateHighToLowMove();
@@ -363,8 +387,13 @@ void ScoringMech::updateLoadToHighPrepare() {
   } else {
     intake.stop();
   }
-  // Move the two-bar 7 degrees toward HIGH while the cascade and claw prepare.
-  moveTwoBar(twoBarPosition > LOAD_TO_HIGH_PREPARE_TWO_BAR_POSITION ? LOAD_TO_HIGH_PREPARE_TWO_BAR_SPEED : 0);
+  if (loadToLowRequested) {
+    // Autonomous LOAD -> LOW keeps moving while the cascade and claw prepare.
+    moveTwoBar(twoBarPosition > LOW_TWO_BAR_POSITION ? LOAD_TO_HIGH_PREPARE_TWO_BAR_SPEED : 0);
+  } else {
+    // Normal LOAD -> HIGH moves only 7 degrees during preparation.
+    moveTwoBar(twoBarPosition > LOAD_TO_HIGH_PREPARE_TWO_BAR_POSITION ? LOAD_TO_HIGH_PREPARE_TWO_BAR_SPEED : 0);
+  }
   const bool clawReady = moveClawTo(LOAD_TO_HIGH_PREPARE_CLAW_POSITION, LOAD_TO_HIGH_PREPARE_CLAW_MAX_SPEED,
                                     CLAW_TOLERANCE, LOAD_TO_HIGH_PREPARE_CLAW_MIN_SPEED);
   const bool cascadeAlreadyRaised = std::abs(cascadePosition) >= LOAD_TO_HIGH_CASCADE_RAISED_POSITION;
@@ -372,7 +401,12 @@ void ScoringMech::updateLoadToHighPrepare() {
   moveCascade(cascadeReady ? 0 : LOAD_TO_HIGH_CASCADE_SPEED);
 
   if (cascadeReady && phaseIsStable(true, clawReady)) {
-    startPhase(ScoringPhase::LOAD_TO_HIGH_MOVE);
+    if (loadToLowRequested) {
+      loadToLowRequested = false;
+      startPhase(ScoringPhase::LOAD_TO_LOW_MOVE);
+    } else {
+      startPhase(ScoringPhase::LOAD_TO_HIGH_MOVE);
+    }
   } else if (!clawReady && phaseHasTimedOut(LOAD_TO_HIGH_PREPARE_TIMEOUT)) {
     enterFault(FaultReason::CLAW_TIMEOUT);
   }
@@ -417,6 +451,42 @@ void ScoringMech::updateLoadToHighMove() {
     currentState = ScoringState::HIGH_POSITION;
     startPhase(ScoringPhase::IDLE);
   } else if (phaseHasTimedOut(SCORING_MOVE_TIMEOUT)) {
+    enterFault(FaultReason::MOVEMENT_TIMEOUT);
+  }
+}
+
+void ScoringMech::updateLoadToLowMove() {
+  const int twoBarPosition = twoBarRotation.get_position();
+  const int clawPosition = clawRotation.get_position();
+  if (twoBarPosition == PROS_ERR || clawPosition == PROS_ERR) {
+    enterFault(FaultReason::SENSOR);
+    return;
+  }
+
+  const int twoBarError = std::abs(LOW_TWO_BAR_POSITION - twoBarPosition);
+  const int twoBarSpeed =
+      twoBarError > LOW_TWO_BAR_PRECISE_ERROR ? LOW_TWO_BAR_FAST_SPEED : LOAD_TO_LOW_TWO_BAR_PRECISE_SPEED;
+
+  // Move continuously over HIGH and stop only after reaching LOW.
+  if (twoBarPosition <= LOW_TWO_BAR_POSITION) {
+    twoBarReachedTarget = true;
+  } else if (!twoBarReachedTarget) {
+    twoBarReachedTarget = moveTwoBarTo(LOW_TWO_BAR_POSITION, twoBarSpeed, LOAD_TO_LOW_TWO_BAR_TOLERANCE,
+                                      LOAD_TO_LOW_TWO_BAR_PRECISE_SPEED);
+  }
+  if (twoBarReachedTarget) {
+    moveTwoBar(0);
+  }
+
+  const bool clawReady = moveClawTo(loadToLowClawPosition, LOAD_TO_LOW_CLAW_MAX_SPEED, CLAW_TOLERANCE,
+                                    LOAD_TO_HIGH_CLAW_MIN_SPEED);
+
+  if (phaseIsStable(twoBarReachedTarget, clawReady)) {
+    currentState = ScoringState::LOW_POSITION;
+    startPhase(ScoringPhase::IDLE);
+  } else if (phaseHasTimedOut(LOAD_TO_LOW_TIMEOUT)) {
+    logMessage(INFO, "[scoring] LOAD->LOW timeout: 2BAR %d/%d, CLAW %d/%d\n", twoBarPosition,
+               LOW_TWO_BAR_POSITION, clawPosition, loadToLowClawPosition);
     enterFault(FaultReason::MOVEMENT_TIMEOUT);
   }
 }
@@ -799,6 +869,35 @@ void ScoringMech::simpleCascade(int targetPosition) {
   int speed = std::clamp(static_cast<int>(std::abs(error) * CASCADE_KP), 0, HIGH_TO_LOAD_CASCADE_MAX_SPEED);
   speed = std::max(speed, std::min(HIGH_TO_LOAD_CASCADE_MIN_SPEED, HIGH_TO_LOAD_CASCADE_MAX_SPEED));
   moveCascade(sgn(error) * speed);
+}
+
+void ScoringMech::moveTwoBarAndClawToPosition(int twoBarPosition, int clawPosition) {
+  autonTwoBarOverride = true;
+  autonClawOverride = true;
+  stopClawAdjustment();
+  const std::uint32_t startTime = pros::millis();
+  bool twoBarReady = false;
+  bool clawReady = false;
+
+  while (pros::millis() - startTime < SCORING_MOVE_TIMEOUT) {
+    twoBarReady = moveTwoBarTo(twoBarPosition, 100, TWO_BAR_TOLERANCE, HIGH_TWO_BAR_PRECISE_SPEED);
+    clawReady = moveClawTo(clawPosition, 100, CLAW_TOLERANCE, CLAW_MIN_SPEED);
+    if (twoBarReady && clawReady) {
+      break;
+    }
+    pros::delay(10);
+  }
+
+  moveTwoBar(0);
+  moveClaw(0);
+  autonTwoBarOverride = false;
+  autonClawOverride = false;
+  currentState = ScoringState::MANUAL;
+
+  if (!twoBarReady || !clawReady) {
+    logMessage(INFO, "[scoring] 2BAR/CLAW move timeout: 2BAR %d/%d, CLAW %d/%d\n", twoBarRotation.get_position(),
+               twoBarPosition, clawRotation.get_position(), clawPosition);
+  }
 }
 
 void ScoringMech::moveClawToPosition(int targetPosition) {
