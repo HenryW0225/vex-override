@@ -60,6 +60,15 @@ public:
 
   void callibrate(pros::Controller &controller);
 
+  void simpleCascade(int targetPosition);
+
+  void moveCascadeToScore(GoalType type, ScoringState state, ScoreType scoreType, int pinNumber);
+  void simpleMoveCascade(int targetPosition);
+
+  void startAutonControlTask();
+
+  pros::Task *autonControlTask = nullptr;
+
 private:
   enum class ManualTwoBarCommand { STOP, UP, DOWN };
   enum class ClawAdjustment { OFF, WAITING_FOR_TWO_BAR, MOVING_CLAW };
@@ -128,9 +137,6 @@ private:
   void updateManualTwoBar();
   void stopClawAdjustment();
   void updateClawAdjustment(bool manualInputActive);
-  void moveCascadeToScore(GoalType type, ScoringState state, ScoreType scoreType, int pinNumber);
-  void simpleMoveCascadeToScore(int targetPosition);
-  void autoScorePin();
 };
 
 } // namespace barc

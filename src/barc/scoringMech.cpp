@@ -764,6 +764,31 @@ void ScoringMech::callibrate(pros::Controller &controller) {
   }
 }
 
-void ScoringMech::autoScorePin() {}
+void ScoringMech::simpleCascade(int targetPosition) {
+  const int currentPosition = cascadeRotation.get_position();
+  if (currentPosition == PROS_ERR) {
+    moveCascade(0);
+    return;
+  }
 
-void ScoringMech::simpleMoveCascade(double targetPosition) {}
+  const int error = targetPosition - currentPosition;
+  if (std::abs(error) <= HIGH_TO_LOAD_CASCADE_TOLERANCE) {
+    moveCascade(0);
+    return;
+  }
+
+  int speed = std::clamp(static_cast<int>(std::abs(error) * CASCADE_KP), 0, HIGH_TO_LOAD_CASCADE_MAX_SPEED);
+  speed = std::max(speed, std::min(HIGH_TO_LOAD_CASCADE_MIN_SPEED, HIGH_TO_LOAD_CASCADE_MAX_SPEED));
+  moveCascade(sgn(error) * speed);
+}
+
+void ScoringMech::startAutonControlTask() {
+  if (autonControlTask == nullptr) {
+    autonControlTask = new pros::Task([this]() {
+      while (true) {
+        update();
+        pros::delay(10);
+      }
+    });
+  }
+}

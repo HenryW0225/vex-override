@@ -12,14 +12,14 @@ constexpr int LOW_TWO_BAR_POSITION = -29500;
 constexpr int LOW_CLAW_POSITION = -2500;
 
 // Position-control gains.
-constexpr float TWO_BAR_KP = 0.015f;
-constexpr float CLAW_KP = 0.02f;
-constexpr float CASCADE_KP = 0.01f;
+constexpr float TWO_BAR_KP = 0.03f;
+constexpr float CLAW_KP = 0.04f;
+constexpr float CASCADE_KP = 0.03f;
 
 // General state completion.
 constexpr int TWO_BAR_TOLERANCE = 500; // centidegrees
-constexpr int CLAW_TOLERANCE = 300; // centidegrees
-constexpr int CLAW_MIN_SPEED = 15; // rpm
+constexpr int CLAW_TOLERANCE = 300;    // centidegrees
+constexpr int CLAW_MIN_SPEED = 15;     // rpm
 constexpr int REQUIRED_STABLE_CYCLES = 5;
 constexpr int SCORING_MOVE_TIMEOUT = 2000; // ms
 

@@ -89,6 +89,8 @@ void autonomous() {
   chassis.setMovementsEnabled(true);
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
 
+  scoringMech.startAutonControlTask();
+
   if (autonType == LEFT_MATCH) {
     auton::leftMatch();
   } else if (autonType == RIGHT_MATCH) {
@@ -121,6 +123,11 @@ void opcontrol() {
   if (distanceReset.resetTask != nullptr) {
     distanceReset.resetTask->remove();
     distanceReset.resetTask = nullptr;
+  }
+
+  if (scoringMech.autonControlTask != nullptr) {
+    scoringMech.autonControlTask->remove();
+    scoringMech.autonControlTask = nullptr;
   }
 
   logMessage(barc::INFO, "Driver control\n");
