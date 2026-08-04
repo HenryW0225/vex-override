@@ -61,6 +61,7 @@ public:
   void callibrate(pros::Controller &controller);
 
   void simpleCascade(int targetPosition);
+  void moveClawToPosition(int targetPosition);
 
   // Requests a background cascade move to an arbitrary position, using the same
   // proportional control as the HIGH->LOAD cascade move. Runs concurrently with
@@ -111,7 +112,7 @@ private:
   int cascadeTargetPosition = 0;
   bool cascadeControlActive = false;
 
-  // Set while autonScore() owns the claw directly, so update() leaves it alone.
+  // Set while an autonomous helper owns the claw, so update() leaves it alone.
   bool autonClawOverride = false;
 
   bool twoBarWasMoving = false;

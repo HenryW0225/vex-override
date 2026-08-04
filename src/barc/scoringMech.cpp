@@ -801,6 +801,19 @@ void ScoringMech::simpleCascade(int targetPosition) {
   moveCascade(sgn(error) * speed);
 }
 
+void ScoringMech::moveClawToPosition(int targetPosition) {
+  autonClawOverride = true;
+  const std::uint32_t startTime = pros::millis();
+
+  while (!moveClawTo(targetPosition, LOW_CLAW_MAX_SPEED, CLAW_TOLERANCE, CLAW_MIN_SPEED) &&
+         pros::millis() - startTime < LOW_CLAW_TIMEOUT) {
+    pros::delay(10);
+  }
+
+  moveClaw(0);
+  autonClawOverride = false;
+}
+
 // Requests a background cascade move to targetPosition. This is a background
 // controller, not a phase: it runs concurrently with any state transition that
 // does not itself drive the cascade (e.g. HIGH -> LOW), and yields to the ones
