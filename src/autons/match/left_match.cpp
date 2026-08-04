@@ -12,7 +12,7 @@ constexpr float WALL_CLEAR_DISTANCE = 6;
 
 void auton::leftMatch() {
   //  Red Left is the reference position; Blue is rotated 180 degrees.
-  setMatchStartPosition(-60, -12, 115);
+  setMatchStartPosition(12, -60, 25);
 
   // Move only the left drivetrain to set the Toggle and square against the wall.
   leftMotors.move(-TOGGLE_VOLTAGE);
@@ -28,7 +28,7 @@ void auton::leftMatch() {
 
   // Wall contact gives us a known heading after the Toggle movement.
   const barc::Pose pose = chassis.getOdometry().getPose();
-  const float alignedHeading = color == barc::BLUE ? 270.0f : 90.0f;
+  const float alignedHeading = color == barc::BLUE ? 180.0f : 0.0f;
   chassis.getOdometry().setPose({pose.x, pose.y, alignedHeading}, false);
   pros::delay(100);
   scoringMech.nextState();
@@ -43,18 +43,18 @@ void auton::leftMatch() {
 
   // score preload
   chassis
-      .moveToPoint(-24 + chassis.getOdometry().getPose().y, chassis.getOdometry().getPose().y,
+      .moveToPoint(chassis.getOdometry().getPose().x, -24 - chassis.getOdometry().getPose().x,
                    {.voltMax = 80, .exitRange = 0.25, .timeout = 1000})
       .waitUntilDone();
 
   int x_at_middle_auto = chassis.getOdometry().getPose().x;
   int y_at_middle_auto = chassis.getOdometry().getPose().y;
 
-  chassis.turnToPoint(-24, 0, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
+  chassis.turnToPoint(0, -24, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
   scoringMech.nextState();
   scoringMech.simpleCascade(1000);
 
-  chassis.moveToPoint(-42, -18, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  chassis.moveToPoint(18, -42, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
 
   // pros::delay(500); // scoring
 
@@ -62,31 +62,31 @@ void auton::leftMatch() {
   chassis.moveToPoint(x_at_middle_auto, y_at_middle_auto, {.voltMax = 80, .exitRange = 0.25, .timeout = 800})
       .waitUntilDone();
 
-  chassis.turnToPoint(-48, 0, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
+  chassis.turnToPoint(0, -48, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
 
-  chassis.moveToPoint(-30, -20, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 800}).waitUntilDone();
+  chassis.moveToPoint(20, -30, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 800}).waitUntilDone();
 
   chassis.moveToPoint(x_at_middle_auto, y_at_middle_auto, {.voltMax = 80, .exitRange = 0.25, .timeout = 800})
       .waitUntilDone();
 
-  chassis.turnToPoint(-24, 0, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
+  chassis.turnToPoint(0, -24, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
 
-  chassis.moveToPoint(-42, -18, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  chassis.moveToPoint(18, -42, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
 
   pros::delay(500); // scoring
 
   // score second yellow cup
 
-  chassis.turnToPoint(-24, -24, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
+  chassis.turnToPoint(24, -24, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
 
-  chassis.moveToPoint(-24, -24, {.forwards = true, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  chassis.moveToPoint(24, -24, {.forwards = true, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
 
   chassis.turnToPoint(0, 0, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
 
-  chassis.moveToPoint(-43.5, -41.5, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000})
+  chassis.moveToPoint(41.5, -43.5, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000})
       .waitUntilDone();
 
-  chassis.turnToPoint(-36, -68, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
+  chassis.turnToPoint(68, -36, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
 
-  chassis.moveToPoint(-44, -25, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  chassis.moveToPoint(25, -44, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
 }
