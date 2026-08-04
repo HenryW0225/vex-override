@@ -91,7 +91,7 @@ void auton::leftMatch() {
 
   scoringMech.moveClawToPosition(-2000);
   pros::delay(150);
-  scoringMech.toggleClawPiston();
+  scoringMech.toggleClaw();
   while (scoringMech.currentPhase == barc::ScoringPhase::LOW_CLAW_CLOSE) {
     pros::delay(10);
   }
@@ -104,9 +104,12 @@ void auton::leftMatch() {
   chassis.turnToPoint(24, 6, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
 
   chassis.moveToPoint(-41.0, -19.3, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
-  pros::delay(250);
+  scoringMech.moveCascadeToPosition(41000);
+  scoringMech.moveClawToPosition(-2000);
+  pros::delay(700);
   scoringMech.toggleClaw();
   pros::delay(350);
+  chassis.moveDistance(4, {.voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
   logMessage(barc::INFO, "\n[LEFT AUTON] Second pin/cup scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // scoringMech.openClaw(); 
@@ -114,7 +117,7 @@ void auton::leftMatch() {
 
   // score second yellow cup
 
-  chassis.turnToHeading(90, {.voltMax = 80, .voltMin = 0.25, .exitRange = 1., .timeout = 800}).waitUntilDone();
+  /*chassis.turnToHeading(90, {.voltMax = 80, .voltMin = 0.25, .exitRange = 1., .timeout = 800}).waitUntilDone();
   distanceReset.fullReset(chassis, chassis.getOdometry());
   pros::delay(100);
   distanceReset.fullReset(chassis, chassis.getOdometry());
@@ -149,5 +152,5 @@ void auton::leftMatch() {
       .waitUntilDone();
   pros::delay(150);
   scoringMech.toggleClaw();
-  logMessage(barc::INFO, "\n[LEFT AUTON] Third pin/cup scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
+  logMessage(barc::INFO, "\n[LEFT AUTON] Third pin/cup scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);*/
 }
