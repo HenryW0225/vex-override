@@ -100,7 +100,7 @@ void autonomous() {
   } else if (autonType == RIGHT_MATCH) {
     auton::rightMatch();
   } else if (autonType == LEFT_ELIMS) {
-    auton::leftElims();
+    auton::leftElimAlt();
   } else if (autonType == RIGHT_ELIMS) {
     auton::rightElims();
   } else if (autonType == SKILLS) {

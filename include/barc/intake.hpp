@@ -9,7 +9,7 @@ public:
   explicit Intake(pros::Motor &motor);
 
   void initialize();
-  void forward();
+  void forward(int percent = 100);
   void reverse();
   void stop();
 

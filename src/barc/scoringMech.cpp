@@ -117,6 +117,19 @@ void ScoringMech::moveLoadToLow(int clawPosition, int cascadePosition) {
   moveCascadeToPosition(cascadePosition);
 }
 
+void ScoringMech::moveLowToLoad() {
+  if (currentPhase != ScoringPhase::IDLE || currentState != ScoringState::LOW_POSITION) {
+    return;
+  }
+
+  stopClawAdjustment();
+  // The autonomous preload was just released; keep the piston open while
+  // returning the mechanism to LOAD so it cannot grab the Pin again.
+  openClaw();
+  cascadeControlActive = false;
+  startPhase(ScoringPhase::LOW_TO_LOAD_MOVE);
+}
+
 void ScoringMech::cancel() {
   loadToLowRequested = false;
   stopAll();
@@ -173,7 +186,8 @@ void ScoringMech::stopManualCascade() { moveCascade(0); }
 bool ScoringMech::isUsingIntake() const { return currentPhase == ScoringPhase::LOAD_TO_HIGH_PREPARE; }
 
 bool ScoringMech::isUsingCascade() const {
-  return currentPhase == ScoringPhase::LOAD_TO_HIGH_PREPARE || currentPhase == ScoringPhase::HIGH_TO_LOAD_PREPARE;
+  return currentPhase == ScoringPhase::LOAD_TO_HIGH_PREPARE || currentPhase == ScoringPhase::LOW_TO_LOAD_MOVE ||
+         currentPhase == ScoringPhase::HIGH_TO_LOAD_PREPARE;
 }
 
 int ScoringMech::getTwoBarPosition() const { return twoBarRotation.get_position(); }
@@ -202,6 +216,8 @@ const char *ScoringMech::getPhaseName() const {
     return "LOAD-HIGH MOVE";
   case ScoringPhase::LOAD_TO_LOW_MOVE:
     return "LOAD-LOW MOVE";
+  case ScoringPhase::LOW_TO_LOAD_MOVE:
+    return "LOW-LOAD MOVE";
   case ScoringPhase::HIGH_TO_LOW_MOVE:
     return "HIGH-LOW MOVE";
   case ScoringPhase::LOW_TO_HIGH_MOVE:
@@ -263,8 +279,9 @@ void ScoringMech::startPhase(ScoringPhase phase) {
   twoBarReachedTarget = false;
   cascadeFinished = false;
   cascadeStoppedCycles = 0;
+  lowToLoadClawReady = false;
 
-  if (phase == ScoringPhase::HIGH_TO_LOAD_PREPARE) {
+  if (phase == ScoringPhase::LOW_TO_LOAD_MOVE || phase == ScoringPhase::HIGH_TO_LOAD_PREPARE) {
     cascadeStartPosition = cascadeRotation.get_position();
   }
 
@@ -346,6 +363,9 @@ void ScoringMech::updateStateMachine() {
     break;
   case ScoringPhase::LOAD_TO_LOW_MOVE:
     updateLoadToLowMove();
+    break;
+  case ScoringPhase::LOW_TO_LOAD_MOVE:
+    updateLowToLoadMove();
     break;
   case ScoringPhase::HIGH_TO_LOW_MOVE:
     updateHighToLowMove();
@@ -487,6 +507,66 @@ void ScoringMech::updateLoadToLowMove() {
   } else if (phaseHasTimedOut(LOAD_TO_LOW_TIMEOUT)) {
     logMessage(INFO, "[scoring] LOAD->LOW timeout: 2BAR %d/%d, CLAW %d/%d\n", twoBarPosition,
                LOW_TWO_BAR_POSITION, clawPosition, loadToLowClawPosition);
+    enterFault(FaultReason::MOVEMENT_TIMEOUT);
+  }
+}
+
+void ScoringMech::updateLowToLoadMove() {
+  const int twoBarPosition = twoBarRotation.get_position();
+  const int clawPosition = clawRotation.get_position();
+  if (twoBarPosition == PROS_ERR || clawPosition == PROS_ERR || cascadeRotation.get_position() == PROS_ERR) {
+    enterFault(FaultReason::SENSOR);
+    return;
+  }
+
+  // Lower the cascade while the two-bar returns toward LOAD.
+  if (!cascadeFinished) {
+    cascadeFinished = lowerCascadeTo(HIGH_TO_LOAD_CASCADE_POSITION, HIGH_TO_LOAD_CASCADE_MAX_SPEED,
+                                     HIGH_TO_LOAD_CASCADE_TOLERANCE, HIGH_TO_LOAD_CASCADE_MIN_SPEED);
+  } else {
+    moveCascade(0);
+  }
+
+  // Give the two-bar 100 ms to lift the claw clear of the intake, then rotate
+  // the claw directly into its LOAD position.
+  if (pros::millis() - phaseStartTime < LOW_TO_LOAD_CLAW_DELAY) {
+    moveClaw(0);
+  } else if (!lowToLoadClawReady && clawPosition >= LOAD_CLAW_POSITION - LOW_TO_LOAD_CLAW_TOLERANCE) {
+    // This movement is one-way. Stop after reaching the target instead of
+    // reversing and oscillating around it.
+    moveClaw(0);
+    lowToLoadClawReady = true;
+  } else if (!lowToLoadClawReady) {
+    lowToLoadClawReady = moveClawTo(LOAD_CLAW_POSITION, LOAD_TO_LOW_CLAW_MAX_SPEED,
+                                    LOW_TO_LOAD_CLAW_TOLERANCE, CLAW_MIN_SPEED);
+  } else {
+    moveClaw(0);
+  }
+
+  const int twoBarSpeed =
+      twoBarPosition < LOW_TO_LOAD_SLOW_POSITION ? LOW_TWO_BAR_FAST_SPEED : LOW_TO_LOAD_SLOW_SPEED;
+
+  // Move continuously, slowing only after passing HIGH on the way to LOAD.
+  if (twoBarPosition >= LOAD_TWO_BAR_POSITION) {
+    twoBarReachedTarget = true;
+  } else if (!lowToLoadClawReady && twoBarPosition >= LOW_TO_LOAD_WAIT_POSITION) {
+    // Wait just before HIGH only when the claw has not reached 0 yet.
+    moveTwoBar(0);
+  } else if (!twoBarReachedTarget) {
+    twoBarReachedTarget = moveTwoBarTo(LOAD_TWO_BAR_POSITION, twoBarSpeed, LOAD_TO_LOW_TWO_BAR_TOLERANCE,
+                                      LOW_TO_LOAD_SLOW_SPEED);
+  }
+  if (twoBarReachedTarget) {
+    moveTwoBar(0);
+  }
+
+  if (phaseIsStable(twoBarReachedTarget, cascadeFinished && lowToLoadClawReady)) {
+    currentState = ScoringState::LOAD;
+    openClaw();
+    startPhase(ScoringPhase::IDLE);
+  } else if (phaseHasTimedOut(LOW_TO_LOAD_TIMEOUT)) {
+    logMessage(INFO, "[scoring] LOW->LOAD timeout: 2BAR %d/%d, CLAW %d/%d\n", twoBarPosition,
+               LOAD_TWO_BAR_POSITION, clawPosition, LOAD_CLAW_POSITION);
     enterFault(FaultReason::MOVEMENT_TIMEOUT);
   }
 }
@@ -707,11 +787,15 @@ bool ScoringMech::lowerCascadeTo(int targetPosition, int maximumSpeed, int toler
     return false;
   }
 
-  const int error = targetPosition - currentPosition;
-  if (std::abs(error) <= tolerance) {
+  // Lowering is a one-way winch movement. Stop once the sensor reaches or
+  // passes the target; continuing past it would wrap the winch and raise the
+  // cascade again.
+  if (currentPosition <= targetPosition + tolerance) {
     moveCascade(0);
     return true;
   }
+
+  const int error = targetPosition - currentPosition;
 
   const int distanceMoved = std::abs(currentPosition - cascadeStartPosition);
   const bool movedEnough = distanceMoved >= HIGH_TO_LOAD_CASCADE_MIN_TRAVEL;

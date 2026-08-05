@@ -14,6 +14,7 @@ namespace auton {
 void leftMatch();
 void rightMatch();
 void leftElims();
+void leftElimAlt();
 void rightElims();
 void skills();
 void driveTest();

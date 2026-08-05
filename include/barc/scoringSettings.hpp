@@ -77,6 +77,14 @@ constexpr int LOAD_TO_LOW_TWO_BAR_PRECISE_SPEED = 30;
 constexpr int LOAD_TO_LOW_TWO_BAR_TOLERANCE = 100;
 constexpr int LOAD_TO_LOW_TIMEOUT = 3500;
 
+// Continuous LOW to LOAD movement used by autonomous.
+constexpr int LOW_TO_LOAD_CLAW_DELAY = 100;
+constexpr int LOW_TO_LOAD_WAIT_POSITION = -15000;
+constexpr int LOW_TO_LOAD_SLOW_POSITION = -10000;
+constexpr int LOW_TO_LOAD_SLOW_SPEED = 45;
+constexpr int LOW_TO_LOAD_CLAW_TOLERANCE = 50;
+constexpr int LOW_TO_LOAD_TIMEOUT = 3500;
+
 // Movement toward HIGH.
 constexpr int HIGH_TWO_BAR_FAST_ERROR = 4000;
 constexpr int HIGH_TWO_BAR_PRECISE_ERROR = 2500;
