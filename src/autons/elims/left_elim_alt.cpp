@@ -54,6 +54,7 @@ void auton::leftElimAlt() {
   pros::delay(TOGGLE_MOVE_BACK_TIME);
   leftMotors.move(0);
   pros::delay(TOGGLE_STOP_TIME);
+  scoringMech.moveLoadToLow(0, 7500);
   leftMotors.move(TOGGLE_VOLTAGE);
   pros::delay(TOGGLE_MOVE_FWD_TIME);
   leftMotors.move(-TOGGLE_VOLTAGE);
@@ -74,8 +75,6 @@ void auton::leftElimAlt() {
   chassis.moveDistance(WALL_CLEAR_DISTANCE, {.voltMax = 60, .exitRange = 0.25, .timeout = 1500}).waitUntilDone();
   chassis.stop();
   pros::delay(WALL_SETTLE_TIME);
-
-  scoringMech.moveLoadToLow(0, 7500);
 
   distanceReset.fullReset(chassis, chassis.getOdometry());
   pros::delay(100);
@@ -103,12 +102,11 @@ void auton::leftElimAlt() {
     scoringMech.cancel();
   }
 
-  scoringMech.toggleClaw();
+  scoringMech.openClaw();
   pros::delay(150);
   logMessage(barc::INFO, "\n[LEFT AUTON] Preload scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // Leave the Goal while returning LOW -> LOAD.
-  waitForScoringMech(1000);
   chassis.moveToPoint(-23.5, 17, {.voltMax = 80, .exitRange = 0.25, .timeout = 1000});
   scoringMech.moveLowToLoad();
   chassis.waitUntilDone();
@@ -116,24 +114,27 @@ void auton::leftElimAlt() {
   // Collect one of the flower formation Pins on the way in.
   intake.forward(80);
 
-  chassis.moveDistance(5, {.voltMax = 60, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
-  chassis.moveDistance(-3, {.forwards = false, .voltMax = 60, .exitRange = 0.25, .timeout = 1000})
-      .waitUntilDone();
-
+  chassis.moveDistance(3, {.voltMax = 60, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
   intake.stop();
-  // Secure the intaken Pin before turning, then move LOAD -> LOW during the turn.
+
+  // // Secure the Pin, then move LOAD -> LOW while backing away and turning.
   scoringMech.closeClaw();
   pros::delay(150);
   scoringMech.moveLoadToLow(-800, 35000);
 
+  // chassis.moveDistance(-3, {.forwards = false, .voltMax = 60, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  // chassis.turnToPoint(-30, 12, {.voltMax = 80, .exitRange = 0.5, .timeout = 1250}).waitUntilDone();
+  chassis.moveToPoint(-30, 12, {.voltMax = 80, .exitRange = 0.5, .timeout = 800}).waitUntilDone();
   chassis.turnToPoint(-24, 24, {.forwards = false, .voltMax = 80, .exitRange = 0.5, .timeout = 1250})
+      .waitUntilDone();
+  chassis.moveToPoint(-24.5, 16.5, {.forwards = false, .voltMax = 35, .exitRange = 0.1, .timeout = 1250})
       .waitUntilDone();
   waitForScoringMech(3500);
   pros::delay(100);
 
-  chassis.moveToPoint(-23.5, 18.5, {.forwards = false, .voltMax = 35, .exitRange = 0.1, .timeout = 1250})
-      .waitUntilDone();
+  // // Lower toward the insertion height during the final cup approach.
   scoringMech.moveCascadeToPosition(24000);
+  scoringMech.moveClawToPosition(-2500);
   waitForCascade(24000, 1000);
   scoringMech.toggleClawPiston();
   pros::delay(250);

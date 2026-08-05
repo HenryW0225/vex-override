@@ -80,8 +80,8 @@ constexpr int LOAD_TO_LOW_TIMEOUT = 3500;
 // Continuous LOW to LOAD movement used by autonomous.
 constexpr int LOW_TO_LOAD_CLAW_DELAY = 100;
 constexpr int LOW_TO_LOAD_WAIT_POSITION = -15000;
-constexpr int LOW_TO_LOAD_SLOW_POSITION = -10000;
-constexpr int LOW_TO_LOAD_SLOW_SPEED = 45;
+constexpr int LOW_TO_LOAD_SLOW_POSITION = -7000;
+constexpr int LOW_TO_LOAD_SLOW_SPEED = 55;
 constexpr int LOW_TO_LOAD_CLAW_TOLERANCE = 50;
 constexpr int LOW_TO_LOAD_TIMEOUT = 3500;
 

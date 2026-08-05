@@ -416,9 +416,21 @@ void ScoringMech::updateLoadToHighPrepare() {
   }
   const bool clawReady = moveClawTo(LOAD_TO_HIGH_PREPARE_CLAW_POSITION, LOAD_TO_HIGH_PREPARE_CLAW_MAX_SPEED,
                                     CLAW_TOLERANCE, LOAD_TO_HIGH_PREPARE_CLAW_MIN_SPEED);
-  const bool cascadeAlreadyRaised = std::abs(cascadePosition) >= LOAD_TO_HIGH_CASCADE_RAISED_POSITION;
-  const bool cascadeReady = cascadeAlreadyRaised || pros::millis() - phaseStartTime >= LOAD_TO_HIGH_CASCADE_TIME;
-  moveCascade(cascadeReady ? 0 : LOAD_TO_HIGH_CASCADE_SPEED);
+  bool cascadeReady = false;
+  if (loadToLowRequested) {
+    // Autonomous LOAD -> LOW uses its requested cascade height instead of
+    // waiting for the full LOAD -> HIGH cascade movement.
+    cascadeReady = std::abs(cascadeTargetPosition - cascadePosition) <= HIGH_TO_LOAD_CASCADE_TOLERANCE;
+    if (cascadeReady) {
+      moveCascade(0);
+    } else {
+      simpleCascade(cascadeTargetPosition);
+    }
+  } else {
+    const bool cascadeAlreadyRaised = std::abs(cascadePosition) >= LOAD_TO_HIGH_CASCADE_RAISED_POSITION;
+    cascadeReady = cascadeAlreadyRaised || pros::millis() - phaseStartTime >= LOAD_TO_HIGH_CASCADE_TIME;
+    moveCascade(cascadeReady ? 0 : LOAD_TO_HIGH_CASCADE_SPEED);
+  }
 
   if (cascadeReady && phaseIsStable(true, clawReady)) {
     if (loadToLowRequested) {
@@ -427,8 +439,8 @@ void ScoringMech::updateLoadToHighPrepare() {
     } else {
       startPhase(ScoringPhase::LOAD_TO_HIGH_MOVE);
     }
-  } else if (!clawReady && phaseHasTimedOut(LOAD_TO_HIGH_PREPARE_TIMEOUT)) {
-    enterFault(FaultReason::CLAW_TIMEOUT);
+  } else if (phaseHasTimedOut(LOAD_TO_HIGH_PREPARE_TIMEOUT)) {
+    enterFault(!clawReady ? FaultReason::CLAW_TIMEOUT : FaultReason::MOVEMENT_TIMEOUT);
   }
 }
 
