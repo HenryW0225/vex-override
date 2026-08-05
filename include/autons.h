@@ -3,7 +3,7 @@
 #include "barc/allianceColor.hpp"
 
 namespace barc {
-enum AutonType { LEFT_MATCH, RIGHT_MATCH, LEFT_ELIMS, RIGHT_ELIMS, SKILLS, DRIVE_TEST };
+enum AutonType { LEFT_MATCH, LEFT_MATCH_2, RIGHT_MATCH, LEFT_ELIMS, RIGHT_ELIMS, SKILLS, DRIVE_TEST };
 }
 
 extern barc::AllianceColor color;
@@ -12,6 +12,7 @@ extern barc::AutonType autonType;
 namespace auton {
 
 void leftMatch();
+void leftMatch2();
 void rightMatch();
 void leftElims();
 void leftElimAlt();

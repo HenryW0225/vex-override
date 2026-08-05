@@ -78,6 +78,8 @@ void autonomous() {
   logMessage(INFO, "Battery Level: %.0lf%%\n", pros::battery::get_capacity());
   if (autonType == LEFT_MATCH) {
     logMessage(INFO, "Autonomous Type: %s Left Match\n", color == RED ? "Red" : "Blue");
+  } else if (autonType == LEFT_MATCH_2) {
+    logMessage(INFO, "Autonomous Type: %s Left Match 2\n", color == RED ? "Red" : "Blue");
   } else if (autonType == RIGHT_MATCH) {
     logMessage(INFO, "Autonomous Type: %s Right Match\n", color == RED ? "Red" : "Blue");
   } else if (autonType == LEFT_ELIMS) {
@@ -97,6 +99,8 @@ void autonomous() {
 
   if (autonType == LEFT_MATCH) {
     auton::leftMatch();
+  } else if (autonType == LEFT_MATCH_2) {
+    auton::leftMatch2();
   } else if (autonType == RIGHT_MATCH) {
     auton::rightMatch();
   } else if (autonType == LEFT_ELIMS) {

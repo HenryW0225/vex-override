@@ -17,7 +17,9 @@ void refresh_all_buttons() {
   }
 
   int selectedAutonButton = 2;
-  if (autonType == RIGHT_MATCH) {
+  if (autonType == LEFT_MATCH_2) {
+    selectedAutonButton = 9;
+  } else if (autonType == RIGHT_MATCH) {
     selectedAutonButton = 3;
   } else if (autonType == LEFT_ELIMS) {
     selectedAutonButton = 4;
@@ -74,6 +76,9 @@ static void event_handler(lv_event_t *e) {
     case 8:
       scoringMech.toggleClawPiston();
       break;
+    case 9:
+      autonType = LEFT_MATCH_2;
+      break;
     }
 
     refresh_all_buttons();
@@ -116,6 +121,7 @@ void lvgl_screen_init() {
   create_button("Drive Test", 120, 40, 135, 140);
 
   create_button("Claw Pneumatic", 250, 40, 5, 185);
+  create_button("Left Match 2", 120, 40, 265, 50);
 
   refresh_all_buttons();
 }

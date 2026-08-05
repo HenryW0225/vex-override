@@ -29,11 +29,11 @@ void waitForScoringMech(int timeout) {
   scoringMech.cancel();
 }
 
-bool waitForCascade(int targetPosition, int timeout) {
+bool waitForCascade(int targetPosition, int timeout, int tolerance = 300) {
   const std::uint32_t startTime = pros::millis();
   while (pros::millis() - startTime < timeout) {
     const int position = scoringMech.getCascadePosition();
-    if (position != PROS_ERR && std::abs(targetPosition - position) <= 300) {
+    if (position != PROS_ERR && std::abs(targetPosition - position) <= tolerance) {
       return true;
     }
     pros::delay(10);
@@ -127,20 +127,20 @@ void auton::leftElimAlt() {
   chassis.moveToPoint(-30, 12, {.voltMax = 80, .exitRange = 0.5, .timeout = 800}).waitUntilDone();
   chassis.turnToPoint(-24, 24, {.forwards = false, .voltMax = 80, .exitRange = 0.5, .timeout = 1250})
       .waitUntilDone();
-  chassis.moveToPoint(-24.5, 16.5, {.forwards = false, .voltMax = 35, .exitRange = 0.1, .timeout = 1250})
-      .waitUntilDone();
-  waitForScoringMech(3500);
-  pros::delay(100);
-
-  // // Lower toward the insertion height during the final cup approach.
+  chassis.moveToPoint(-24.5, 16.5, {.forwards = false, .voltMax = 35, .exitRange = 0.1, .timeout = 1250});
+  // Lower toward the insertion height while approaching the Cup.
   scoringMech.moveCascadeToPosition(24000);
+  chassis.waitUntilDone();
+  waitForScoringMech(3500);
+
   scoringMech.moveClawToPosition(-2500);
-  waitForCascade(24000, 1000);
+  waitForCascade(24000, 1000, 750);
   scoringMech.toggleClawPiston();
   pros::delay(250);
+  // Move the claw and cascade together after releasing the Pin.
+  scoringMech.moveCascadeToPosition(0);
   scoringMech.moveClawToPosition(-1500);
   pros::delay(50);
-  scoringMech.moveCascadeToPosition(0);
   waitForCascade(0, 1200);
   scoringMech.toggleClawPiston();
   pros::delay(150);
@@ -151,10 +151,11 @@ void auton::leftElimAlt() {
   chassis.turnToPoint(-48, 24, {.forwards = false, .voltMax = 80, .exitRange = 0.5, .timeout = 800});
   scoringMech.moveClawToPosition(-2000);
   chassis.waitUntilDone();
-  waitForCascade(65000, 1000);
+  // Continue raising during the drive once the Cup safely clears the Goal.
+  waitForCascade(65000, 1000, 1500);
   chassis.moveToPoint(-39.5, 19.5, {.forwards = false, .voltMax = 80, .exitRange = 0.5, .timeout = 800}).waitUntilDone();
   scoringMech.moveCascadeToPosition(52000);
-  waitForCascade(52000, 800);
+  waitForCascade(52000, 800, 1000);
   scoringMech.toggleClawPiston();
   pros::delay(100);
 
