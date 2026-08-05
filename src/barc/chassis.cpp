@@ -159,7 +159,8 @@ void Chassis::runMovement(Movement movement) {
   Stopwatch movementWatch{"movement"};
   logMessage(DEBUG, "Movement %d running (id %d).\n", movement.type, id);
 
-  const bool matchAuton = autonType == LEFT_MATCH || autonType == RIGHT_MATCH;
+  const bool matchAuton = autonType == LEFT_MATCH || autonType == RIGHT_MATCH || autonType == LEFT_ELIMS ||
+                          autonType == RIGHT_ELIMS;
   if (matchAuton && color == BLUE && movement.type != MOVE_DISTANCE) {
     // Red and Blue match paths are the same after a 180-degree field rotation.
     movement.x = -movement.x;

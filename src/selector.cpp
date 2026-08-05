@@ -19,10 +19,14 @@ void refresh_all_buttons() {
   int selectedAutonButton = 2;
   if (autonType == RIGHT_MATCH) {
     selectedAutonButton = 3;
-  } else if (autonType == SKILLS) {
+  } else if (autonType == LEFT_ELIMS) {
     selectedAutonButton = 4;
-  } else if (autonType == DRIVE_TEST) {
+  } else if (autonType == RIGHT_ELIMS) {
     selectedAutonButton = 5;
+  } else if (autonType == SKILLS) {
+    selectedAutonButton = 6;
+  } else if (autonType == DRIVE_TEST) {
+    selectedAutonButton = 7;
   }
   lv_style_set_border_color(button_map.at(selectedAutonButton).style, lv_color_hex(0x39FF14));
   lv_style_set_text_color(button_map.at(selectedAutonButton).style, lv_color_hex(0x39FF14));
@@ -56,12 +60,18 @@ static void event_handler(lv_event_t *e) {
       autonType = RIGHT_MATCH;
       break;
     case 4:
-      autonType = SKILLS;
+      autonType = LEFT_ELIMS;
       break;
     case 5:
-      autonType = DRIVE_TEST;
+      autonType = RIGHT_ELIMS;
       break;
     case 6:
+      autonType = SKILLS;
+      break;
+    case 7:
+      autonType = DRIVE_TEST;
+      break;
+    case 8:
       scoringMech.toggleClawPiston();
       break;
     }
@@ -99,10 +109,13 @@ void lvgl_screen_init() {
   create_button("Left Match", 120, 40, 5, 50);
   create_button("Right Match", 120, 40, 135, 50);
 
-  create_button("Skills", 120, 40, 5, 95);
-  create_button("Drive Test", 120, 40, 135, 95);
+  create_button("Left Elims", 120, 40, 5, 95);
+  create_button("Right Elims", 120, 40, 135, 95);
 
-  create_button("Claw Pneumatic", 250, 40, 5, 140);
+  create_button("Skills", 120, 40, 5, 140);
+  create_button("Drive Test", 120, 40, 135, 140);
+
+  create_button("Claw Pneumatic", 250, 40, 5, 185);
 
   refresh_all_buttons();
 }

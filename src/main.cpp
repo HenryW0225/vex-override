@@ -80,6 +80,10 @@ void autonomous() {
     logMessage(INFO, "Autonomous Type: %s Left Match\n", color == RED ? "Red" : "Blue");
   } else if (autonType == RIGHT_MATCH) {
     logMessage(INFO, "Autonomous Type: %s Right Match\n", color == RED ? "Red" : "Blue");
+  } else if (autonType == LEFT_ELIMS) {
+    logMessage(INFO, "Autonomous Type: %s Left Elims\n", color == RED ? "Red" : "Blue");
+  } else if (autonType == RIGHT_ELIMS) {
+    logMessage(INFO, "Autonomous Type: %s Right Elims\n", color == RED ? "Red" : "Blue");
   } else if (autonType == SKILLS) {
     logMessage(INFO, "Autonomous Type: Skills\n");
   } else {
@@ -95,6 +99,10 @@ void autonomous() {
     auton::leftMatch();
   } else if (autonType == RIGHT_MATCH) {
     auton::rightMatch();
+  } else if (autonType == LEFT_ELIMS) {
+    auton::leftElims();
+  } else if (autonType == RIGHT_ELIMS) {
+    auton::rightElims();
   } else if (autonType == SKILLS) {
     auton::skills();
   } else if (autonType == DRIVE_TEST) {
