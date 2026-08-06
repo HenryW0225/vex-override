@@ -149,7 +149,7 @@ pros::Rotation twoBarRotation{TWOBAR_ROTATION};
 #define CLAW_MOTOR 4
 #define CLAW_ROTATION 12
 
-pros::Motor clawMotor{CLAW_MOTOR, pros::MotorGears::red, pros::MotorUnits::degrees};
+pros::Motor clawMotor{CLAW_MOTOR, pros::MotorGears::green, pros::MotorUnits::degrees};
 pros::Rotation clawRotation{CLAW_ROTATION};
 
 #define CLAW_PISTON 'A'
