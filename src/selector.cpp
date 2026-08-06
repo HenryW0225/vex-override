@@ -19,6 +19,12 @@ void refresh_all_buttons() {
   int selectedAutonButton = 2;
   if (autonType == LEFT_MATCH_2) {
     selectedAutonButton = 9;
+  } else if (autonType == LEFT_MATCH_3) {
+    selectedAutonButton = 10;
+  } else if (autonType == RIGHT_MATCH_2) {
+    selectedAutonButton = 11;
+  } else if (autonType == RIGHT_MATCH_3) {
+    selectedAutonButton = 12;
   } else if (autonType == RIGHT_MATCH) {
     selectedAutonButton = 3;
   } else if (autonType == LEFT_ELIMS) {
@@ -79,6 +85,15 @@ static void event_handler(lv_event_t *e) {
     case 9:
       autonType = LEFT_MATCH_2;
       break;
+    case 10:
+      autonType = LEFT_MATCH_3;
+      break;
+    case 11:
+      autonType = RIGHT_MATCH_2;
+      break;
+    case 12:
+      autonType = RIGHT_MATCH_3;
+      break;
     }
 
     refresh_all_buttons();
@@ -122,6 +137,9 @@ void lvgl_screen_init() {
 
   create_button("Claw Pneumatic", 250, 40, 5, 185);
   create_button("Left Match 2", 120, 40, 265, 50);
+  create_button("Left Match 3", 120, 40, 265, 95);
+  create_button("Right Match 2", 120, 40, 265, 140);
+  create_button("Right Match 3", 120, 40, 265, 185);
 
   refresh_all_buttons();
 }

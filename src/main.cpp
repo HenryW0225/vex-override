@@ -80,8 +80,14 @@ void autonomous() {
     logMessage(INFO, "Autonomous Type: %s Left Match\n", color == RED ? "Red" : "Blue");
   } else if (autonType == LEFT_MATCH_2) {
     logMessage(INFO, "Autonomous Type: %s Left Match 2\n", color == RED ? "Red" : "Blue");
+  } else if (autonType == LEFT_MATCH_3) {
+    logMessage(INFO, "Autonomous Type: %s Left Match 3\n", color == RED ? "Red" : "Blue");
   } else if (autonType == RIGHT_MATCH) {
     logMessage(INFO, "Autonomous Type: %s Right Match\n", color == RED ? "Red" : "Blue");
+  } else if (autonType == RIGHT_MATCH_2) {
+    logMessage(INFO, "Autonomous Type: %s Right Match 2\n", color == RED ? "Red" : "Blue");
+  } else if (autonType == RIGHT_MATCH_3) {
+    logMessage(INFO, "Autonomous Type: %s Right Match 3\n", color == RED ? "Red" : "Blue");
   } else if (autonType == LEFT_ELIMS) {
     logMessage(INFO, "Autonomous Type: %s Left Elims\n", color == RED ? "Red" : "Blue");
   } else if (autonType == RIGHT_ELIMS) {
@@ -101,8 +107,14 @@ void autonomous() {
     auton::leftMatch();
   } else if (autonType == LEFT_MATCH_2) {
     auton::leftMatch2();
+  } else if (autonType == LEFT_MATCH_3) {
+    auton::leftMatch3();
   } else if (autonType == RIGHT_MATCH) {
     auton::rightMatch();
+  } else if (autonType == RIGHT_MATCH_2) {
+    auton::rightMatch2();
+  } else if (autonType == RIGHT_MATCH_3) {
+    auton::rightMatch3();
   } else if (autonType == LEFT_ELIMS) {
     auton::leftElimAlt();
   } else if (autonType == RIGHT_ELIMS) {
