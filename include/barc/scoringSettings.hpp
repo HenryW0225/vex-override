@@ -9,7 +9,7 @@ constexpr int LOAD_CLAW_POSITION = 0;
 constexpr int HIGH_TWO_BAR_POSITION = -14000;
 constexpr int HIGH_CLAW_POSITION = 13000;
 constexpr int LOW_TWO_BAR_POSITION = -29500;
-constexpr int LOW_CLAW_POSITION = -2750;
+constexpr int LOW_CLAW_POSITION = -2500;
 
 // Position-control gains.
 constexpr float TWO_BAR_KP = 0.04f;
@@ -19,7 +19,7 @@ constexpr float CASCADE_KP = 0.06f;
 // General state completion.
 constexpr int TWO_BAR_TOLERANCE = 400; // centidegrees
 constexpr int CLAW_TOLERANCE = 300;    // centidegrees
-constexpr int CLAW_MIN_SPEED = 30;     // rpm
+constexpr int CLAW_MIN_SPEED = 15;     // rpm
 constexpr int REQUIRED_STABLE_CYCLES = 5;
 constexpr int SCORING_MOVE_TIMEOUT = 2000; // ms
 
@@ -95,10 +95,9 @@ constexpr int LOW_TO_HIGH_CLAW_MAX_SPEED = 75;
 
 // Movement toward LOW.
 constexpr int LOW_TWO_BAR_PRECISE_ERROR = 4000;
-constexpr int LOW_TWO_BAR_FAST_SPEED = 50;
-constexpr int LOW_TWO_BAR_PRECISE_SPEED = 45;
-constexpr int HIGH_TO_LOW_CLAW_MAX_SPEED = 120;
-constexpr int LOW_CLAW_PREPARE_POSITION = -10000;
+constexpr int LOW_TWO_BAR_FAST_SPEED = 75;
+constexpr int LOW_TWO_BAR_PRECISE_SPEED = 15;
+constexpr int HIGH_TO_LOW_CLAW_MAX_SPEED = 75;
 
 // HIGH to LOAD preparation.
 constexpr int HIGH_TO_LOAD_CASCADE_POSITION = 0;

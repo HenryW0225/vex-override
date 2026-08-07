@@ -320,22 +320,31 @@ void DistanceReset::resetPositionRightTask(barc::Chassis &chassis) {
   right_sensor.resetPositionTask(chassis.getOdometry(), chassis.getOdometry().getPose().theta, field_half_size);
 }
 
-void DistanceReset::fullReset(barc::Chassis &chassis, barc::Odometry &odometry) {
-  logMessage(DEBUG, "Performing full distance reset using all sensors.\n");
+void DistanceReset::fullReset(barc::Chassis &chassis, barc::Odometry &odometry, bool useFront, bool useLeft,
+                              bool useRight, bool useBack) {
+  logMessage(DEBUG, "Performing full distance reset using selected sensors.\n");
   logMessage(DEBUG, "Position before reset: (%.2f, %.2f, %.2f)\n", odometry.getPose().x, odometry.getPose().y,
              odometry.getPose().theta);
 
   double beforeInterpolationFactor = interpolationFactor;
   interpolationFactor = 1.0;
-  // Reset the position using each sensor
-  logMessage(DEBUG, "Front -------------------------\n");
-  resetPositionFront(chassis);
-  logMessage(DEBUG, "Back -------------------------\n");
-  resetPositionBack(chassis);
-  logMessage(DEBUG, "Left -------------------------\n");
-  resetPositionLeft(chassis);
-  logMessage(DEBUG, "Right -------------------------\n");
-  resetPositionRight(chassis);
+  // Reset the position using each selected sensor.
+  if (useFront) {
+    logMessage(DEBUG, "Front -------------------------\n");
+    resetPositionFront(chassis);
+  }
+  if (useBack) {
+    logMessage(DEBUG, "Back -------------------------\n");
+    resetPositionBack(chassis);
+  }
+  if (useLeft) {
+    logMessage(DEBUG, "Left -------------------------\n");
+    resetPositionLeft(chassis);
+  }
+  if (useRight) {
+    logMessage(DEBUG, "Right -------------------------\n");
+    resetPositionRight(chassis);
+  }
 
   logMessage(DEBUG, "Position after reset: (%.2f, %.2f, %.2f)\n", odometry.getPose().x, odometry.getPose().y,
              odometry.getPose().theta);

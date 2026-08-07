@@ -41,7 +41,8 @@ public:
   void resetPositionLeftTask(barc::Chassis &chassis);
   void resetPositionRightTask(barc::Chassis &chassis);
 
-  void fullReset(barc::Chassis &chassis, barc::Odometry &odometry);
+  void fullReset(barc::Chassis &chassis, barc::Odometry &odometry, bool useFront = true, bool useLeft = true,
+                 bool useRight = true, bool useBack = true);
 
   void fullResetTask(barc::Chassis &chassis, barc::Odometry &odometry);
 

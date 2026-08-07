@@ -2,8 +2,6 @@
 
 std::vector<lvgl_button> button_map;
 
-lv_obj_t *stats_label = nullptr;
-
 void refresh_all_buttons() {
   for (int i = 0; i < button_map.size(); i++) {
     lv_style_set_border_color(button_map.at(i).style, lv_color_white());
@@ -142,22 +140,6 @@ void lvgl_screen_init() {
   create_button("Left Match 3", 120, 40, 265, 95);
   create_button("Right Match 2", 120, 40, 265, 140);
   create_button("Right Match 3", 120, 40, 265, 185);
-
-  stats_label = lv_label_create(lv_screen_active());
-  lv_obj_align(stats_label, LV_ALIGN_TOP_LEFT, 265, 4);
-  lv_obj_set_style_text_color(stats_label, lv_color_white(), 0);
-  lv_label_set_text(stats_label, "");
-
-  new pros::Task([]() {
-    char text[96];
-    while (true) {
-      snprintf(text, sizeof(text), "%s | %s\n2B %d C %d CA %d", scoringMech.getStateName(),
-               scoringMech.getPhaseName(), scoringMech.getTwoBarPosition(), scoringMech.getClawPosition(),
-               scoringMech.getCascadePosition());
-      lv_label_set_text(stats_label, text);
-      pros::delay(300);
-    }
-  });
 
   refresh_all_buttons();
 }

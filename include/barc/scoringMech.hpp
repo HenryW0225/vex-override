@@ -21,7 +21,6 @@ enum class ScoringPhase {
   LOAD_TO_LOW_MOVE,
   LOW_TO_LOAD_MOVE,
   HIGH_TO_LOW_MOVE,
-  HIGH_TO_LOW_CLAW,
   LOW_TO_HIGH_MOVE,
   HIGH_TO_LOAD_PREPARE,
   HIGH_TO_LOAD_MOVE,
@@ -111,7 +110,6 @@ private:
   int stableCycles = 0;
   int twoBarCommand = 0;
   bool twoBarReachedTarget = false;
-  bool clawReachedTarget = false;
   bool cascadeFinished = false;
   bool loadToLowRequested = false;
   bool lowToLoadClawReady = false;
@@ -147,7 +145,6 @@ private:
   void updateLoadToLowMove();
   void updateLowToLoadMove();
   void updateHighToLowMove();
-  void updateHightToLowClaw();
   void updateLowToHighMove();
   void updateHighToLoadPrepare();
   void updateHighToLoadMove();
