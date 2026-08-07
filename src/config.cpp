@@ -167,9 +167,9 @@ pros::Distance back_sensor{2};
 
 double distanceFrontOffsetX = -6.02;
 double distanceFrontOffsetY = 0;
-double distanceLeftOffsetX = -6.03;
-double distanceLeftOffsetY = 0;
-double distanceRightOffsetX = 6.03;
+double distanceLeftOffsetX = -6.23;
+double distanceLeftOffsetY = 0.196;
+double distanceRightOffsetX = 6.23;
 double distanceRightOffsetY = 0.196;
 double distanceBackOffsetX = -6.02;
 double distanceBackOffsetY = -2.37;
