@@ -10,6 +10,8 @@ void Intake::initialize() {
   stop();
 }
 
+void Intake::forward() { motor.move_voltage(12000); }
+
 void Intake::forward(int percent) { motor.move_velocity(SPEED * std::clamp(percent, 0, 100) / 100); }
 
 void Intake::reverse() { motor.move_velocity(-SPEED); }

@@ -19,7 +19,7 @@ constexpr float CASCADE_KP = 0.06f;
 // General state completion.
 constexpr int TWO_BAR_TOLERANCE = 400; // centidegrees
 constexpr int CLAW_TOLERANCE = 300;    // centidegrees
-constexpr int CLAW_MIN_SPEED = 15;     // rpm
+constexpr int CLAW_MIN_SPEED = 10;     // rpm
 constexpr int REQUIRED_STABLE_CYCLES = 5;
 constexpr int SCORING_MOVE_TIMEOUT = 2000; // ms
 
@@ -109,6 +109,7 @@ constexpr int HIGH_TO_LOAD_CASCADE_TIMEOUT = 3000;
 constexpr int HIGH_TO_LOAD_CASCADE_MIN_TRAVEL = 1000;
 constexpr int HIGH_TO_LOAD_PREPARE_CLAW_MAX_SPEED = 75;
 constexpr int HIGH_TO_LOAD_PREPARE_CLAW_MIN_SPEED = 15;
+constexpr int HIGH_TO_LOAD_PREPARE_CLAW_TOLERANCE = 200;
 
 // HIGH to LOAD movement.
 constexpr int HIGH_TO_LOAD_TWO_BAR_TOLERANCE = 150;
@@ -117,6 +118,7 @@ constexpr int HIGH_TO_LOAD_TWO_BAR_FAST_SPEED = 70;
 constexpr int HIGH_TO_LOAD_TWO_BAR_PRECISE_SPEED = 30;
 constexpr int HIGH_TO_LOAD_TWO_BAR_MIN_SPEED = 15;
 constexpr int HIGH_TO_LOAD_MOVE_CLAW_MAX_SPEED = 30;
+constexpr int HIGH_TO_LOAD_CLAW_TOLERANCE = 100;
 
 // Cascade bottom detection.
 constexpr int CASCADE_STOPPED_SPEED = 20;

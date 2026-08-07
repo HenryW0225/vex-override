@@ -192,7 +192,7 @@ void opcontrol() {
 
     if (!scoringMech.isUsingIntake()) {
       if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
-        intake.forward();
+        intake.forward(100);
       } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
         intake.reverse();
       } else {
