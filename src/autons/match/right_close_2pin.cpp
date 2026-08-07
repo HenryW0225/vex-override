@@ -18,14 +18,14 @@ void waitForScoringMech(int timeout) {
       return;
     }
     if (scoringMech.currentPhase == barc::ScoringPhase::FAULT) {
-      logMessage(barc::INFO, "[RIGHT MATCH 2] Scoring fault: %s\n", scoringMech.getPhaseName());
+      logMessage(barc::INFO, "[RIGHT CLOSE 2PIN] Scoring fault: %s\n", scoringMech.getPhaseName());
       scoringMech.cancel();
       return;
     }
     pros::delay(10);
   }
 
-  logMessage(barc::INFO, "[RIGHT MATCH 2] Scoring operation timed out: %s\n", scoringMech.getPhaseName());
+  logMessage(barc::INFO, "[RIGHT CLOSE 2PIN] Scoring operation timed out: %s\n", scoringMech.getPhaseName());
   scoringMech.cancel();
 }
 
@@ -39,14 +39,14 @@ bool waitForCascade(int targetPosition, int timeout, int tolerance = 300) {
     pros::delay(10);
   }
 
-  logMessage(barc::INFO, "[RIGHT MATCH 2] Cascade wait timed out at %d, target %d\n", scoringMech.getCascadePosition(),
+  logMessage(barc::INFO, "[RIGHT CLOSE 2PIN] Cascade wait timed out at %d, target %d\n", scoringMech.getCascadePosition(),
              targetPosition);
   return false;
 }
 } // namespace
 
-void auton::rightMatch2() {
-  // X and Y keep the same field directions. This is the physical mirror of Left Match 2.
+void auton::rightClose2pin() {
+  // X and Y keep the same field directions. This is the physical mirror of Left Close 2pin.
   setMatchStartPosition(-12, -60, 335);
 
   // Move only the right drivetrain to set the Toggle and square against the wall.
@@ -62,14 +62,14 @@ void auton::rightMatch2() {
   rightMotors.move(0);
   pros::delay(WALL_SETTLE_TIME);
 
-  logMessage(barc::INFO, "\n[RIGHT MATCH 2] Roller flipped: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
+  logMessage(barc::INFO, "\n[RIGHT CLOSE 2PIN] Roller flipped: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // Wall contact gives us a known heading after the Toggle movement.
   const barc::Pose pose = chassis.getOdometry().getPose();
   const float alignedHeading = color == barc::BLUE ? 180.0f : 0.0f;
   chassis.getOdometry().setPose({pose.x, pose.y, alignedHeading}, false);
   pros::delay(100);
-  logMessage(barc::INFO, "\n[RIGHT MATCH 2] Heading reset: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
+  logMessage(barc::INFO, "\n[RIGHT CLOSE 2PIN] Heading reset: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // Move away from the wall so all distance sensors can take useful readings.
   chassis.moveDistance(WALL_CLEAR_DISTANCE, {.voltMax = 60, .exitRange = 0.25, .timeout = 1500}).waitUntilDone();
@@ -80,7 +80,7 @@ void auton::rightMatch2() {
   pros::delay(100);
   distanceReset.fullReset(chassis, chassis.getOdometry());
   pros::delay(100);
-  logMessage(barc::INFO, "\n[RIGHT MATCH 2] Odom x,y reset: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
+  logMessage(barc::INFO, "\n[RIGHT CLOSE 2PIN] Odom x,y reset: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // Score preload.
   chassis.turnToPoint(-24, -43, {.forwards = false, .voltMax = 80, .voltMin = 10, .exitRange = 0.25, .timeout = 1250})
@@ -93,7 +93,7 @@ void auton::rightMatch2() {
     pros::delay(10);
   }
   if (scoringMech.currentPhase == barc::ScoringPhase::FAULT) {
-    logMessage(barc::INFO, "[RIGHT MATCH 2] LOAD->LOW failed: %s\n", scoringMech.getPhaseName());
+    logMessage(barc::INFO, "[RIGHT CLOSE 2PIN] LOAD->LOW failed: %s\n", scoringMech.getPhaseName());
     scoringMech.cancel();
   }
   scoringMech.moveCascadeToPosition(0);
@@ -102,7 +102,7 @@ void auton::rightMatch2() {
 
   scoringMech.openClaw();
   pros::delay(150);
-  logMessage(barc::INFO, "\n[RIGHT MATCH 2] Preload scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
+  logMessage(barc::INFO, "\n[RIGHT CLOSE 2PIN] Preload scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   chassis.moveDistance(5, {.voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
   scoringMech.moveCascadeToPosition(13000);
@@ -145,5 +145,5 @@ void auton::rightMatch2() {
 
   chassis.moveDistance(4, {.voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
 
-  logMessage(barc::INFO, "\n[RIGHT MATCH 2] Pin/cup scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
+  logMessage(barc::INFO, "\n[RIGHT CLOSE 2PIN] Pin/cup scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 }

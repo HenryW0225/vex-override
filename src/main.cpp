@@ -76,18 +76,18 @@ void autonomous() {
   overallStopwatch.reset();
 
   logMessage(INFO, "Battery Level: %.0lf%%\n", pros::battery::get_capacity());
-  if (autonType == LEFT_MATCH) {
-    logMessage(INFO, "Autonomous Type: %s Left Match\n", color == RED ? "Red" : "Blue");
-  } else if (autonType == LEFT_MATCH_2) {
-    logMessage(INFO, "Autonomous Type: %s Left Match 2\n", color == RED ? "Red" : "Blue");
-  } else if (autonType == LEFT_MATCH_3) {
-    logMessage(INFO, "Autonomous Type: %s Left Match 3\n", color == RED ? "Red" : "Blue");
-  } else if (autonType == RIGHT_MATCH) {
-    logMessage(INFO, "Autonomous Type: %s Right Match\n", color == RED ? "Red" : "Blue");
-  } else if (autonType == RIGHT_MATCH_2) {
-    logMessage(INFO, "Autonomous Type: %s Right Match 2\n", color == RED ? "Red" : "Blue");
-  } else if (autonType == RIGHT_MATCH_3) {
-    logMessage(INFO, "Autonomous Type: %s Right Match 3\n", color == RED ? "Red" : "Blue");
+  if (autonType == LEFT_FAR_2PIN) {
+    logMessage(INFO, "Autonomous Type: %s Left Far 2pin\n", color == RED ? "Red" : "Blue");
+  } else if (autonType == LEFT_CLOSE_2PIN) {
+    logMessage(INFO, "Autonomous Type: %s Left Close 2pin\n", color == RED ? "Red" : "Blue");
+  } else if (autonType == LEFT_3PIN) {
+    logMessage(INFO, "Autonomous Type: %s Left 3pin\n", color == RED ? "Red" : "Blue");
+  } else if (autonType == RIGHT_FAR_2PIN) {
+    logMessage(INFO, "Autonomous Type: %s Right Far 2pin\n", color == RED ? "Red" : "Blue");
+  } else if (autonType == RIGHT_CLOSE_2PIN) {
+    logMessage(INFO, "Autonomous Type: %s Right Close 2pin\n", color == RED ? "Red" : "Blue");
+  } else if (autonType == RIGHT_3PIN) {
+    logMessage(INFO, "Autonomous Type: %s Right 3pin\n", color == RED ? "Red" : "Blue");
   } else if (autonType == LEFT_ELIMS) {
     logMessage(INFO, "Autonomous Type: %s Left Elims\n", color == RED ? "Red" : "Blue");
   } else if (autonType == RIGHT_ELIMS) {
@@ -103,18 +103,18 @@ void autonomous() {
 
   scoringMech.startAutonControlTask();
 
-  if (autonType == LEFT_MATCH) {
-    auton::leftMatch();
-  } else if (autonType == LEFT_MATCH_2) {
-    auton::leftMatch2();
-  } else if (autonType == LEFT_MATCH_3) {
-    auton::leftMatch3();
-  } else if (autonType == RIGHT_MATCH) {
-    auton::rightMatch();
-  } else if (autonType == RIGHT_MATCH_2) {
-    auton::rightMatch2();
-  } else if (autonType == RIGHT_MATCH_3) {
-    auton::rightMatch3();
+  if (autonType == LEFT_FAR_2PIN) {
+    auton::leftFar2pin();
+  } else if (autonType == LEFT_CLOSE_2PIN) {
+    auton::leftClose2pin();
+  } else if (autonType == LEFT_3PIN) {
+    auton::left3pin();
+  } else if (autonType == RIGHT_FAR_2PIN) {
+    auton::rightFar2pin();
+  } else if (autonType == RIGHT_CLOSE_2PIN) {
+    auton::rightClose2pin();
+  } else if (autonType == RIGHT_3PIN) {
+    auton::right3pin();
   } else if (autonType == LEFT_ELIMS) {
     auton::leftElimAlt();
   } else if (autonType == RIGHT_ELIMS) {

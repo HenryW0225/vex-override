@@ -4,12 +4,12 @@
 
 namespace barc {
 enum AutonType {
-  LEFT_MATCH,
-  LEFT_MATCH_2,
-  LEFT_MATCH_3,
-  RIGHT_MATCH,
-  RIGHT_MATCH_2,
-  RIGHT_MATCH_3,
+  LEFT_FAR_2PIN,
+  LEFT_CLOSE_2PIN,
+  LEFT_3PIN,
+  RIGHT_FAR_2PIN,
+  RIGHT_CLOSE_2PIN,
+  RIGHT_3PIN,
   LEFT_ELIMS,
   RIGHT_ELIMS,
   SKILLS,
@@ -22,12 +22,12 @@ extern barc::AutonType autonType;
 
 namespace auton {
 
-void leftMatch();
-void leftMatch2();
-void leftMatch3();
-void rightMatch();
-void rightMatch2();
-void rightMatch3();
+void leftFar2pin();
+void leftClose2pin();
+void left3pin();
+void rightFar2pin();
+void rightClose2pin();
+void right3pin();
 void leftElims();
 void leftElimAlt();
 void rightElims();

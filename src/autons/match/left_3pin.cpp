@@ -12,7 +12,7 @@ constexpr int WALL_SETTLE_TIME = 150;
 constexpr float WALL_CLEAR_DISTANCE = 6;
 } // namespace
 
-void auton::leftMatch3() {
+void auton::left3pin() {
   //  Red Left is the reference position; Blue is rotated 180 degrees.
   setMatchStartPosition(-60, -12, 115);
 
@@ -28,14 +28,14 @@ void auton::leftMatch3() {
   leftMotors.move(0);
   pros::delay(WALL_SETTLE_TIME);
 
-  logMessage(barc::INFO, "\n[LEFT MATCH 3] Roller flipped: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
+  logMessage(barc::INFO, "\n[LEFT 3PIN] Roller flipped: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // Wall contact gives us a known heading after the Toggle movement.
   const barc::Pose pose = chassis.getOdometry().getPose();
   const float alignedHeading = color == barc::BLUE ? 270.0f : 90.0f;
   chassis.getOdometry().setPose({pose.x, pose.y, alignedHeading}, false);
   pros::delay(100);
-  logMessage(barc::INFO, "\n[LEFT MATCH 3] Heading reset: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
+  logMessage(barc::INFO, "\n[LEFT 3PIN] Heading reset: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // Move away from the wall so all distance sensors can take useful readings.
   chassis.moveDistance(WALL_CLEAR_DISTANCE, {.voltMax = 60, .exitRange = 0.25, .timeout = 1500}).waitUntilDone();
@@ -48,7 +48,7 @@ void auton::leftMatch3() {
   pros::delay(100);
   distanceReset.fullReset(chassis, chassis.getOdometry());
   pros::delay(100);
-  logMessage(barc::INFO, "\n[LEFT MATCH 3] Odom x,y reset: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
+  logMessage(barc::INFO, "\n[LEFT 3PIN] Odom x,y reset: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // score preload
   chassis
@@ -66,12 +66,12 @@ void auton::leftMatch3() {
     pros::delay(10);
   }
   if (scoringMech.currentPhase == barc::ScoringPhase::FAULT) {
-    logMessage(barc::INFO, "[LEFT MATCH 3] LOAD->LOW failed: %s\n", scoringMech.getPhaseName());
+    logMessage(barc::INFO, "[LEFT 3PIN] LOAD->LOW failed: %s\n", scoringMech.getPhaseName());
     return;
   }
   scoringMech.toggleClaw();
   pros::delay(150);
-  logMessage(barc::INFO, "\n[LEFT MATCH 3] Preload scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
+  logMessage(barc::INFO, "\n[LEFT 3PIN] Preload scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // score yellow cup
   chassis.moveToPoint(-32, -12, {.voltMax = 80, .exitRange = 0.25, .timeout = 800});
@@ -104,7 +104,7 @@ void auton::leftMatch3() {
   scoringMech.toggleClaw();
   pros::delay(350);
   chassis.moveDistance(4, {.voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
-  logMessage(barc::INFO, "\n[LEFT MATCH 3] Second pin/cup scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
+  logMessage(barc::INFO, "\n[LEFT 3PIN] Second pin/cup scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // score second yellow cup
   chassis.turnToHeading(90, {.voltMax = 80, .voltMin = 0.25, .exitRange = 1., .timeout = 800}).waitUntilDone();
@@ -138,5 +138,5 @@ void auton::leftMatch3() {
   chassis.moveToPoint(-43, -32, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
   pros::delay(150);
   scoringMech.toggleClaw();
-  logMessage(barc::INFO, "\n[LEFT MATCH 3] Third pin/cup scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
+  logMessage(barc::INFO, "\n[LEFT 3PIN] Third pin/cup scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 }

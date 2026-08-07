@@ -11,7 +11,7 @@ constexpr int WALL_SETTLE_TIME = 150;
 constexpr float WALL_CLEAR_DISTANCE = 6;
 } // namespace
 
-void auton::rightMatch() {
+void auton::rightFar2pin() {
   // X and Y keep the same field directions. This is the physical mirror of Red Left.
   setMatchStartPosition(-12, -60, 335);
 
@@ -27,14 +27,14 @@ void auton::rightMatch() {
   rightMotors.move(0);
   pros::delay(WALL_SETTLE_TIME);
 
-  logMessage(barc::INFO, "\n[RIGHT AUTON] Roller flipped: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
+  logMessage(barc::INFO, "\n[RIGHT FAR 2PIN] Roller flipped: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // Wall contact gives us a known heading after the Toggle movement.
   const barc::Pose pose = chassis.getOdometry().getPose();
   const float alignedHeading = color == barc::BLUE ? 180.0f : 0.0f;
   chassis.getOdometry().setPose({pose.x, pose.y, alignedHeading}, false);
   pros::delay(100);
-  logMessage(barc::INFO, "\n[RIGHT AUTON] Heading reset: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
+  logMessage(barc::INFO, "\n[RIGHT FAR 2PIN] Heading reset: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // Move away from the wall so all distance sensors can take useful readings.
   chassis.moveDistance(WALL_CLEAR_DISTANCE, {.voltMax = 60, .exitRange = 0.25, .timeout = 1500}).waitUntilDone();
@@ -47,7 +47,7 @@ void auton::rightMatch() {
   pros::delay(100);
   distanceReset.fullReset(chassis, chassis.getOdometry());
   pros::delay(100);
-  logMessage(barc::INFO, "\n[RIGHT AUTON] Odom x,y reset: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
+  logMessage(barc::INFO, "\n[RIGHT FAR 2PIN] Odom x,y reset: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // Score preload.
   chassis
@@ -64,13 +64,13 @@ void auton::rightMatch() {
     pros::delay(10);
   }
   if (scoringMech.currentPhase == barc::ScoringPhase::FAULT) {
-    logMessage(barc::INFO, "[RIGHT AUTON] LOAD->LOW failed: %s\n", scoringMech.getPhaseName());
+    logMessage(barc::INFO, "[RIGHT FAR 2PIN] LOAD->LOW failed: %s\n", scoringMech.getPhaseName());
     return;
   }
 
   scoringMech.toggleClaw();
   pros::delay(150);
-  logMessage(barc::INFO, "\n[RIGHT AUTON] Preload scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
+  logMessage(barc::INFO, "\n[RIGHT FAR 2PIN] Preload scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // Score yellow cup.
   chassis.moveToPoint(-12, -32, {.voltMax = 80, .exitRange = 0.25, .timeout = 800});
@@ -103,5 +103,5 @@ void auton::rightMatch() {
   scoringMech.toggleClaw();
   pros::delay(350);
   chassis.moveDistance(4, {.voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
-  logMessage(barc::INFO, "\n[RIGHT AUTON] Second pin/cup scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
+  logMessage(barc::INFO, "\n[RIGHT FAR 2PIN] Second pin/cup scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 }

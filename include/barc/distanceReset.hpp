@@ -2,6 +2,8 @@
 #include "barc/chassis.hpp"
 #include "barc/odom.hpp"
 #include "pros/distance.hpp"
+#include <optional>
+#include <vector>
 
 namespace barc {
 
@@ -17,6 +19,13 @@ public:
 
   void resetPosition(Odometry &odometry, double imu_heading, double field_half_size);
   void resetPositionTask(Odometry &odometry, double imu_heading, double field_half_size);
+
+  // Reads the sensor once and returns the distance in inches, or std::nullopt
+  // when the reading fails the bounds/confidence/object-size checks.
+  std::optional<double> getValidReading(double field_half_size);
+
+  // Resets odometry X or Y from an already-trusted distance reading (inches).
+  void resetPositionWithReading(Odometry &odometry, double sensorReading, double imu_heading, double field_half_size);
 
 private:
   pros::Distance &sensor;
@@ -43,6 +52,12 @@ public:
 
   void fullReset(barc::Chassis &chassis, barc::Odometry &odometry, bool useFront = true, bool useLeft = true,
                  bool useRight = true, bool useBack = true);
+
+  // Like fullReset(), but samples each enabled sensor `samples` times, `delayMs`
+  // apart, and resets from the median reading of each sensor. The median throws
+  // out single noisy or outlier distance readings before touching odometry.
+  void fullResetMedian(barc::Chassis &chassis, barc::Odometry &odometry, bool useFront = true, bool useLeft = true,
+                       bool useRight = true, bool useBack = true, int samples = 5, int delayMs = 50);
 
   void fullResetTask(barc::Chassis &chassis, barc::Odometry &odometry);
 

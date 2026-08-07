@@ -1,8 +1,11 @@
 #include "barc/distanceReset.hpp"
 #include "barc/chassis.hpp"
 #include "barc/log.hpp"
+#include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <optional>
+#include <vector>
 
 using namespace barc;
 
@@ -13,10 +16,10 @@ const double MM_TO_INCHES = 25.4;
 const double minSensorReading = 2.0;
 const double minDistanceForConfidence = 7.88;
 const double minDistanceForSize = 2.0;
-const double minConfidence = 10.0;
+const double minConfidence = 20.0;
 const double minSizeOfObject = 60.0;
 const double minChange = 0.25;
-const double maxChange = 5;
+const double maxChange = 7.0;
 double interpolationFactor = 0.4;
 
 // DistanceSensor
@@ -32,22 +35,20 @@ double DistanceSensor::getOffsetY() { return s_y; }
 
 double DistanceSensor::getSensorAngleOffset() { return sensor_heading_offset; }
 
-void DistanceSensor::resetPosition(Odometry &odometry, double imu_heading, double field_half_size) {
-  logMessage(TRACE, "Starting distance reset for sensor: %s\n", name.c_str());
-
+std::optional<double> DistanceSensor::getValidReading(double field_half_size) {
   double sensorReading = (double)sensor.get() / MM_TO_INCHES;
 
   // Check if the sensor reading is a valid distance
   if (sensorReading < minSensorReading || sensorReading > field_half_size) {
     logMessage(DEBUG, "[OUT OF BOUNDS] Sensor reading %.2f. Not resetting position.\n", sensorReading);
-    return;
+    return std::nullopt;
   }
 
   // Check if sensor is confident in it's reading
   double confidence = (double)sensor.get_confidence();
   if (sensorReading > minDistanceForConfidence && confidence < minConfidence) {
     logMessage(DEBUG, "[CONFIDENCE LOW] Sensor confidence %.2f. Not resetting position.\n", confidence);
-    return;
+    return std::nullopt;
   } else if (confidence < minConfidence) {
     logMessage(DEBUG, "[NO CONFIDENCE READING] Too close to object.\n");
   }
@@ -56,7 +57,7 @@ void DistanceSensor::resetPosition(Odometry &odometry, double imu_heading, doubl
   double sizeOfObject = (double)sensor.get_object_size();
   if (sizeOfObject > minDistanceForSize && sizeOfObject < minSizeOfObject) {
     logMessage(DEBUG, "[OBJECT TOO SMALL] Sensor object size %.2f. Not resetting position.\n", sizeOfObject);
-    return;
+    return std::nullopt;
   } else if (sizeOfObject < minDistanceForSize) {
     logMessage(DEBUG, "[NO SIZE READING] Too close to object.\n");
   }
@@ -67,6 +68,11 @@ void DistanceSensor::resetPosition(Odometry &odometry, double imu_heading, doubl
   (double)sensor.get_object_velocity()); return;
   }*/
 
+  return sensorReading;
+}
+
+void DistanceSensor::resetPositionWithReading(Odometry &odometry, double sensorReading, double imu_heading,
+                                              double field_half_size) {
   logMessage(DEBUG, "[PROCEEDING WITH RESET] Sensor reading: %.2f in.\n", sensorReading);
 
   double sensor_heading_deg = sensor_heading_offset + imu_heading;
@@ -155,6 +161,17 @@ void DistanceSensor::resetPosition(Odometry &odometry, double imu_heading, doubl
     odometry.setPose({odometry.getPose().x, pose.y + scaledDelta, odometry.getPose().theta}, false);
     logMessage(DEBUG, "[%s] Resetting Y to %.2f in. (delta: %.2f)\n", name.c_str(), pose.y + scaledDelta, scaledDelta);
   }
+}
+
+void DistanceSensor::resetPosition(Odometry &odometry, double imu_heading, double field_half_size) {
+  logMessage(TRACE, "Starting distance reset for sensor: %s\n", name.c_str());
+
+  std::optional<double> sensorReading = getValidReading(field_half_size);
+  if (!sensorReading.has_value()) {
+    return;
+  }
+
+  resetPositionWithReading(odometry, sensorReading.value(), imu_heading, field_half_size);
 }
 
 void DistanceSensor::resetPositionTask(Odometry &odometry, double imu_heading, double field_half_size) {
@@ -349,6 +366,84 @@ void DistanceReset::fullReset(barc::Chassis &chassis, barc::Odometry &odometry, 
   logMessage(DEBUG, "Position after reset: (%.2f, %.2f, %.2f)\n", odometry.getPose().x, odometry.getPose().y,
              odometry.getPose().theta);
   interpolationFactor = beforeInterpolationFactor;
+}
+
+// Returns the median of the readings. Assumes the vector is not empty.
+static double medianOf(std::vector<double> readings) {
+  std::sort(readings.begin(), readings.end());
+  const std::size_t count = readings.size();
+  if (count % 2 == 1) {
+    return readings[count / 2];
+  }
+  return (readings[count / 2 - 1] + readings[count / 2]) / 2.0;
+}
+
+void DistanceReset::fullResetMedian(barc::Chassis &chassis, barc::Odometry &odometry, bool useFront, bool useLeft,
+                                    bool useRight, bool useBack, int samples, int delayMs) {
+  logMessage(DEBUG, "Performing median distance reset (%d samples, %d ms apart).\n", samples, delayMs);
+  logMessage(DEBUG, "Position before reset: (%.2f, %.2f, %.2f)\n", odometry.getPose().x, odometry.getPose().y,
+             odometry.getPose().theta);
+
+  std::vector<double> frontReadings;
+  std::vector<double> backReadings;
+  std::vector<double> leftReadings;
+  std::vector<double> rightReadings;
+
+  // Sample every enabled sensor once per round, collecting the readings that
+  // pass the validity checks. Invalid readings are simply skipped.
+  for (int i = 0; i < samples; i++) {
+    if (useFront) {
+      if (std::optional<double> reading = front_sensor.getValidReading(field_half_size)) {
+        frontReadings.push_back(reading.value());
+      }
+    }
+    if (useBack) {
+      if (std::optional<double> reading = back_sensor.getValidReading(field_half_size)) {
+        backReadings.push_back(reading.value());
+      }
+    }
+    if (useLeft) {
+      if (std::optional<double> reading = left_sensor.getValidReading(field_half_size)) {
+        leftReadings.push_back(reading.value());
+      }
+    }
+    if (useRight) {
+      if (std::optional<double> reading = right_sensor.getValidReading(field_half_size)) {
+        rightReadings.push_back(reading.value());
+      }
+    }
+    if (i < samples - 1) {
+      pros::delay(delayMs);
+    }
+  }
+
+  // Snap fully to the median estimate (no smoothing), matching fullReset().
+  double beforeInterpolationFactor = interpolationFactor;
+  interpolationFactor = 1.0;
+
+  // The robot is stationary during a reset, so the heading does not change as
+  // the applies below adjust X and Y.
+  const double heading = chassis.getOdometry().getPose().theta;
+  if (useFront && !frontReadings.empty()) {
+    logMessage(DEBUG, "Front (median of %d) -------------------------\n", (int)frontReadings.size());
+    front_sensor.resetPositionWithReading(chassis.getOdometry(), medianOf(frontReadings), heading, field_half_size);
+  }
+  if (useBack && !backReadings.empty()) {
+    logMessage(DEBUG, "Back (median of %d) -------------------------\n", (int)backReadings.size());
+    back_sensor.resetPositionWithReading(chassis.getOdometry(), medianOf(backReadings), heading, field_half_size);
+  }
+  if (useLeft && !leftReadings.empty()) {
+    logMessage(DEBUG, "Left (median of %d) -------------------------\n", (int)leftReadings.size());
+    left_sensor.resetPositionWithReading(chassis.getOdometry(), medianOf(leftReadings), heading, field_half_size);
+  }
+  if (useRight && !rightReadings.empty()) {
+    logMessage(DEBUG, "Right (median of %d) -------------------------\n", (int)rightReadings.size());
+    right_sensor.resetPositionWithReading(chassis.getOdometry(), medianOf(rightReadings), heading, field_half_size);
+  }
+
+  interpolationFactor = beforeInterpolationFactor;
+  logMessage(DEBUG, "Position after reset: (%.2f, %.2f, %.2f)\n", odometry.getPose().x, odometry.getPose().y,
+             odometry.getPose().theta);
 }
 
 void DistanceReset::fullResetTask(barc::Chassis &chassis, barc::Odometry &odometry) {
