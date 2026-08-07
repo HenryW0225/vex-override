@@ -4,7 +4,7 @@
 #include <cstdlib>
 
 namespace {
-constexpr int TOGGLE_VOLTAGE = 90;
+constexpr int TOGGLE_VOLTAGE = 120;
 constexpr int TOGGLE_MOVE_BACK_TIME = 300;
 constexpr int TOGGLE_MOVE_FWD_TIME = 150;
 constexpr int TOGGLE_STOP_TIME = 75;
@@ -39,8 +39,8 @@ bool waitForCascade(int targetPosition, int timeout, int tolerance = 300) {
     pros::delay(10);
   }
 
-  logMessage(barc::INFO, "[RIGHT MATCH 2] Cascade wait timed out at %d, target %d\n",
-             scoringMech.getCascadePosition(), targetPosition);
+  logMessage(barc::INFO, "[RIGHT MATCH 2] Cascade wait timed out at %d, target %d\n", scoringMech.getCascadePosition(),
+             targetPosition);
   return false;
 }
 } // namespace
@@ -83,10 +83,10 @@ void auton::rightMatch2() {
   logMessage(barc::INFO, "\n[RIGHT MATCH 2] Odom x,y reset: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // Score preload.
-  chassis.turnToPoint(-24, -43, {.forwards = false,.voltMax = 80, .voltMin = 10, .exitRange = 0.25, .timeout = 1250}).waitUntilDone();
-
-  chassis.moveDistance(-8, {.forwards = false, .voltMax = 60, .exitRange = 0.25, .timeout = 1000})
+  chassis.turnToPoint(-24, -43, {.forwards = false, .voltMax = 80, .voltMin = 10, .exitRange = 0.25, .timeout = 1250})
       .waitUntilDone();
+
+  chassis.moveDistance(-8, {.forwards = false, .voltMax = 60, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
 
   while (scoringMech.currentPhase != barc::ScoringPhase::IDLE &&
          scoringMech.currentPhase != barc::ScoringPhase::FAULT) {
@@ -104,18 +104,20 @@ void auton::rightMatch2() {
   pros::delay(150);
   logMessage(barc::INFO, "\n[RIGHT MATCH 2] Preload scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
-  chassis.moveDistance(5, {.voltMax = 80, .exitRange = 0.25, .timeout = 1000})
-      .waitUntilDone();
+  chassis.moveDistance(5, {.voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
   scoringMech.moveCascadeToPosition(13000);
 
-  chassis.turnToPoint(-36, -66, {.forwards = false,.voltMax = 80, .voltMin = 10, .exitRange = 0.25, .timeout = 1250}).waitUntilDone();
+  chassis.turnToPoint(-36, -66, {.forwards = false, .voltMax = 80, .voltMin = 10, .exitRange = 0.25, .timeout = 1250})
+      .waitUntilDone();
 
   chassis.moveDistance(-9.5, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
 
-  chassis.turnToPoint(-48, -48, {.forwards = false,.voltMax = 80, .voltMin = 10, .exitRange = 0.25, .timeout = 1250}).waitUntilDone();
+  chassis.turnToPoint(-48, -48, {.forwards = false, .voltMax = 80, .voltMin = 10, .exitRange = 0.25, .timeout = 1250})
+      .waitUntilDone();
   scoringMech.moveClawToPosition(-2750);
 
-  chassis.moveToPoint(-37.5, -48.2, {.forwards = false, .voltMax = 60, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  chassis.moveToPoint(-37.5, -48.2, {.forwards = false, .voltMax = 60, .exitRange = 0.25, .timeout = 1000})
+      .waitUntilDone();
   scoringMech.moveCascadeToPosition(0);
   chassis.waitUntilDone();
   waitForCascade(0, 0);
@@ -130,11 +132,11 @@ void auton::rightMatch2() {
   }
   pros::delay(100);
   scoringMech.moveCascadeToPosition(50000);
-  chassis.turnToPoint(-24, -43, {.forwards = false,.voltMax = 60, .voltMin = 10, .exitRange = 0.25, .timeout = 1250}).waitUntilDone();
+  chassis.turnToPoint(-24, -43, {.forwards = false, .voltMax = 60, .voltMin = 10, .exitRange = 0.25, .timeout = 1250})
+      .waitUntilDone();
   scoringMech.moveClawToPosition(-1500);
   pros::delay(700);
-  chassis.moveToPoint(-24, -46, {.forwards = false, .voltMax = 60, .exitRange = 0.25, .timeout = 1000})
-      .waitUntilDone();
+  chassis.moveToPoint(-24, -46, {.forwards = false, .voltMax = 60, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
 
   scoringMech.moveCascadeToPosition(35000);
   pros::delay(500);
@@ -143,6 +145,5 @@ void auton::rightMatch2() {
 
   chassis.moveDistance(4, {.voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
 
-  logMessage(barc::INFO, "\n[RIGHT MATCH 2] Pin/cup scored: %.3f seconds\n\n",
-             overallStopwatch.get() / 1000.0);
+  logMessage(barc::INFO, "\n[RIGHT MATCH 2] Pin/cup scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 }

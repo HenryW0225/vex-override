@@ -3,7 +3,7 @@
 #include "config.hpp"
 
 namespace {
-constexpr int TOGGLE_VOLTAGE = 90;
+constexpr int TOGGLE_VOLTAGE = 120;
 constexpr int TOGGLE_MOVE_BACK_TIME = 300;
 constexpr int TOGGLE_MOVE_FWD_TIME = 150;
 constexpr int TOGGLE_STOP_TIME = 75;
@@ -55,11 +55,9 @@ void auton::rightMatch() {
                    {.voltMax = 80, .exitRange = 0.25, .timeout = 1000})
       .waitUntilDone();
 
-  chassis.turnToPoint(0, -24, {.voltMax = 80, .voltMin = 10, .exitRange = 0.25, .timeout = 1250})
-      .waitUntilDone();
+  chassis.turnToPoint(0, -24, {.voltMax = 80, .voltMin = 10, .exitRange = 0.25, .timeout = 1250}).waitUntilDone();
 
-  chassis.moveDistance(-10.5, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000})
-      .waitUntilDone();
+  chassis.moveDistance(-10.5, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
 
   while (scoringMech.currentPhase != barc::ScoringPhase::IDLE &&
          scoringMech.currentPhase != barc::ScoringPhase::FAULT) {
@@ -80,8 +78,7 @@ void auton::rightMatch() {
   scoringMech.moveCascadeToPosition(0);
   chassis.waitUntilDone();
   chassis.turnToPoint(0, -46, {.voltMax = 70, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
-  chassis.moveToPoint(-17.1, -27.8,
-                      {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 800})
+  chassis.moveToPoint(-17.1, -27.8, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 800})
       .waitUntilDone();
 
   scoringMech.moveClawToPosition(-2000);
@@ -98,8 +95,7 @@ void auton::rightMatch() {
   pros::delay(700);
   chassis.turnToPoint(6, 24, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
 
-  chassis.moveToPoint(-19.3, -41.0,
-                      {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000})
+  chassis.moveToPoint(-19.3, -41.0, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000})
       .waitUntilDone();
   scoringMech.moveCascadeToPosition(42000);
   scoringMech.moveClawToPosition(-2000);
@@ -107,6 +103,5 @@ void auton::rightMatch() {
   scoringMech.toggleClaw();
   pros::delay(350);
   chassis.moveDistance(4, {.voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
-  logMessage(barc::INFO, "\n[RIGHT AUTON] Second pin/cup scored: %.3f seconds\n\n",
-             overallStopwatch.get() / 1000.0);
+  logMessage(barc::INFO, "\n[RIGHT AUTON] Second pin/cup scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 }

@@ -4,7 +4,7 @@
 #include <cstdlib>
 
 namespace {
-constexpr int TOGGLE_VOLTAGE = 110;
+constexpr int TOGGLE_VOLTAGE = 120;
 constexpr int TOGGLE_MOVE_BACK_TIME = 400;
 constexpr int TOGGLE_MOVE_FWD_TIME = 150;
 constexpr int TOGGLE_STOP_TIME = 75;
