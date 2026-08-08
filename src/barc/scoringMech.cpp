@@ -533,7 +533,7 @@ void ScoringMech::updateLoadToLowMove() {
     currentState = ScoringState::LOW_POSITION;
     startPhase(ScoringPhase::IDLE);
   } else if (phaseHasTimedOut(LOAD_TO_LOW_TIMEOUT)) {
-    logMessage(INFO, "[scoring] LOAD->LOW timeout: 2BAR %d/%d, CLAW %d/%d\n", twoBarPosition, LOW_TWO_BAR_POSITION,
+    logMessage(DEBUG, "[scoring] LOAD->LOW timeout: 2BAR %d/%d, CLAW %d/%d\n", twoBarPosition, LOW_TWO_BAR_POSITION,
                clawPosition, loadToLowClawPosition);
     enterFault(FaultReason::MOVEMENT_TIMEOUT);
   }

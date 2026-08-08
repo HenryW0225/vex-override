@@ -12,7 +12,7 @@ constexpr int LOW_TWO_BAR_POSITION = -29500;
 constexpr int LOW_CLAW_POSITION = -2900;
 
 // Position-control gains.
-constexpr float TWO_BAR_KP = 0.045f;
+constexpr float TWO_BAR_KP = 0.055f;
 constexpr float CLAW_KP = 0.07f;
 constexpr float CASCADE_KP = 0.08f;
 
@@ -72,9 +72,9 @@ constexpr int LOAD_TO_HIGH_CLAW_MIN_SPEED = 30;
 constexpr int LOAD_TO_HIGH_CLAW_SETTLE_TIMEOUT = 2000;
 
 // Continuous LOAD to LOW movement used by autonomous.
-constexpr int LOAD_TO_LOW_CLAW_MAX_SPEED = 80;
+constexpr int LOAD_TO_LOW_CLAW_MAX_SPEED = 150;
 constexpr int LOAD_TO_LOW_TWO_BAR_PRECISE_SPEED = 30;
-constexpr int LOAD_TO_LOW_TWO_BAR_TOLERANCE = 300;
+constexpr int LOAD_TO_LOW_TWO_BAR_TOLERANCE = 100;
 constexpr int LOAD_TO_LOW_TIMEOUT = 3500;
 
 // Continuous LOW to LOAD movement used by autonomous.
@@ -95,7 +95,7 @@ constexpr int LOW_TO_HIGH_CLAW_MAX_SPEED = 75;
 
 // Movement toward LOW.
 constexpr int LOW_TWO_BAR_PRECISE_ERROR = 4000;
-constexpr int LOW_TWO_BAR_FAST_SPEED = 75;
+constexpr int LOW_TWO_BAR_FAST_SPEED = 100;
 constexpr int LOW_TWO_BAR_PRECISE_SPEED = 15;
 constexpr int HIGH_TO_LOW_CLAW_MAX_SPEED = 75;
 

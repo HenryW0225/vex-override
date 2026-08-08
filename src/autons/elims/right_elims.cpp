@@ -61,14 +61,14 @@ void auton::rightElims() {
   pros::delay(50);
 
   // Reset odometry position
-  chassis.moveDistance(20, {.voltMax = 100, .exitRange = 1, .timeout = 1000}).waitUntilDone();
+  chassis.moveDistance(20.5, {.voltMax = 100, .exitRange = 1, .timeout = 1000}).waitUntilDone();
   pros::delay(50);
   distanceReset.fullResetMedian(chassis, chassis.getOdometry(), false, true, false, true, 3, 50);
   logMessage(barc::INFO, "\n[LEFT CLOSE 2PIN] Odom x,y reset: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // Score preload
-  chassis.turnToPoint(-20.5, -45, {.forwards = false, .voltMax = 80, .exitRange = 1, .timeout = 1250}).waitUntilDone();
-  chassis.moveToPoint(-20.5, -45, {.forwards = false, .voltMax = 80, .exitRange = 1, .timeout = 1000}).waitUntilDone();
+  chassis.turnToPoint(-20, -45, {.forwards = false, .voltMax = 80, .exitRange = 1, .timeout = 1250}).waitUntilDone();
+  chassis.moveToPoint(-20, -45, {.forwards = false, .voltMax = 80, .exitRange = 1, .timeout = 1000}).waitUntilDone();
   // scoringMech.moveClawToPosition(-1500);
   scoringMech.moveCascadeToPosition(0);
   waitForCascade(0, 1000);
@@ -81,7 +81,8 @@ void auton::rightElims() {
   chassis.waitUntilDone();
   waitForScoringMech(5000);
   intake.forward(75);
-  chassis.moveDistance(5, {.voltMax = 60, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  chassis.moveDistance(5.5, {.voltMax = 60, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  pros::delay(500);
 
   // Collect cup
   chassis.moveToPoint(2, -40, {.forwards = false, .voltMax = 100, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
@@ -94,13 +95,14 @@ void auton::rightElims() {
   intake.reverse();
   pros::delay(100);
   intake.forward(100);
-  pros::delay(400);
+  pros::delay(500);
 
   // Score pin and cup
   chassis.turnToPoint(24, -48, {.forwards = false, .voltMax = 100, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  intake.stop();
   scoringMech.moveLoadToLow(0, 30000);
   chassis.moveToPoint(24, -48, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
-  waitForScoringMech(1000);
+  waitForScoringMech(2500);
   scoringMech.moveCascadeToPosition(27500);
   waitForCascade(27500, 1000);
   pros::delay(100);
