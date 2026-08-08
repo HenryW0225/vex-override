@@ -41,7 +41,7 @@ bool waitForCascade(int targetPosition, int timeout, int tolerance = 300) {
 void auton::rightElims() {
   // Starting position
   setMatchStartPosition(-10, -64, 335);
-  scoringMech.moveLoadToLow(0, 15000);
+  scoringMech.moveLoadToLowSafe(0, 15000);
 
   // Toggle the roller twice;
   scoringMech.nextState();
@@ -100,7 +100,7 @@ void auton::rightElims() {
   // Score pin and cup
   chassis.turnToPoint(24, -48, {.forwards = false, .voltMax = 100, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
   intake.stop();
-  scoringMech.moveLoadToLow(0, 30000);
+  scoringMech.moveLoadToLowSafe(0, 30000);
   chassis.moveToPoint(24, -48, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
   waitForScoringMech(2500);
   scoringMech.moveCascadeToPosition(27500);

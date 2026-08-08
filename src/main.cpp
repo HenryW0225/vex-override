@@ -185,18 +185,18 @@ void opcontrol() {
       scoringMech.fixClawMatchLoading();
     }
 
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
-      // Test the cup-safe LOAD -> LOW path using the left-auton scoring height.
-      scoringMech.moveLoadToLowSafe(barc::ScoringSettings::LOW_CLAW_POSITION, 14000);
-    }
+    // if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
+    //   // Test the cup-safe LOAD -> LOW path using the left-auton scoring height.
+    //   scoringMech.moveLoadToLowSafe(barc::ScoringSettings::LOW_CLAW_POSITION, 14000);
+    // }
 
-    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN)) {
-      scoringMech.manualTwoBarDown();
-    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_UP)) {
-      scoringMech.manualTwoBarUp();
-    } else {
-      scoringMech.stopManualTwoBar();
-    }
+    // if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN)) {
+    //   scoringMech.manualTwoBarDown();
+    // } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_UP)) {
+    //   scoringMech.manualTwoBarUp();
+    // } else {
+    //   scoringMech.stopManualTwoBar();
+    // }
 
     scoringMech.update();
 
