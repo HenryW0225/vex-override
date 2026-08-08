@@ -105,8 +105,8 @@ void auton::leftFar2pin() {
   scoringMech.moveClawToPosition(-2800);
   scoringMech.moveCascadeToPosition(0);
   chassis.waitUntilDone();
-  chassis.turnToPoint(-46, 0, {.voltMax = 70, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
-  chassis.moveToPoint(-27.8, -17.1, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 800})
+  chassis.turnToPoint(-46, 2, {.voltMax = 70, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
+  chassis.moveToPoint(-28.2, -18.3, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 800})
       .waitUntilDone();
 
   scoringMech.moveClawToPosition(-2000);
@@ -122,7 +122,7 @@ void auton::leftFar2pin() {
   scoringMech.moveCascadeToPosition(50000);
   pros::delay(700);
   chassis.turnToPoint(24, 6, {.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
-
+  scoringMech.moveClawToPosition(-2800);
   chassis.moveToPoint(-41.0, -19.3, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000})
       .waitUntilDone();
   scoringMech.moveCascadeToPosition(41000);

@@ -106,8 +106,8 @@ void auton::left3pin() {
   scoringMech.moveClawToPosition(-2800);
   scoringMech.moveCascadeToPosition(35000);
   chassis.waitUntilDone();
-  chassis.turnToPoint(-48, 0, {.voltMax = 70, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
-  chassis.moveToPoint(-26.5, -17.5, {.forwards = false, .voltMax = 60, .exitRange = 0.25, .timeout = 1000})
+  chassis.turnToPoint(-46, 0, {.voltMax = 70, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();
+  chassis.moveToPoint(-27.8, -17.1, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 800})
       .waitUntilDone();
 
   scoringMech.moveCascadeToPosition(0);

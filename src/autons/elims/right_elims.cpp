@@ -41,7 +41,7 @@ bool waitForCascade(int targetPosition, int timeout, int tolerance = 300) {
 void auton::rightElims() {
   // Starting position
   setMatchStartPosition(-10, -64, 335);
-  scoringMech.moveLoadToLowSafe(0, 15000);
+  scoringMech.moveLoadToLowSafe(-1000, 15000);
 
   // Toggle the roller twice;
   scoringMech.nextState();
@@ -61,50 +61,55 @@ void auton::rightElims() {
   pros::delay(50);
 
   // Reset odometry position
-  chassis.moveDistance(20.5, {.voltMax = 100, .exitRange = 1, .timeout = 1000}).waitUntilDone();
+  chassis.moveDistance(18.5, {.voltMax = 100, .exitRange = 1, .timeout = 1000}).waitUntilDone();
   pros::delay(50);
   distanceReset.fullResetMedian(chassis, chassis.getOdometry(), false, true, false, true, 3, 50);
   logMessage(barc::INFO, "\n[LEFT CLOSE 2PIN] Odom x,y reset: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // Score preload
-  chassis.turnToPoint(-20, -45, {.forwards = false, .voltMax = 80, .exitRange = 1, .timeout = 1250}).waitUntilDone();
-  chassis.moveToPoint(-20, -45, {.forwards = false, .voltMax = 80, .exitRange = 1, .timeout = 1000}).waitUntilDone();
+  chassis.turnToPoint(-19.5, -44.5, {.forwards = false, .voltMax = 80, .exitRange = 1, .timeout = 1250})
+      .waitUntilDone();
+  chassis.moveToPoint(-19.5, -44.5, {.forwards = false, .voltMax = 80, .exitRange = 1, .timeout = 1000})
+      .waitUntilDone();
   // scoringMech.moveClawToPosition(-1500);
   scoringMech.moveCascadeToPosition(0);
   waitForCascade(0, 1000);
+  pros::delay(100);
   scoringMech.toggleClaw();
   distanceReset.fullResetMedian(chassis, chassis.getOdometry(), false, false, true, true, 3, 50);
+  scoringMech.moveLowToLoad();
 
   // Collect pin
-  chassis.moveToPoint(15, -26, {.voltMax = 100, .exitRange = 0.25, .timeout = 1000});
-  scoringMech.moveLowToLoad();
-  chassis.waitUntilDone();
+  chassis.moveToPoint(15, -26, {.voltMax = 100, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
   waitForScoringMech(5000);
-  intake.forward(75);
-  chassis.moveDistance(5.5, {.voltMax = 60, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
-  pros::delay(500);
+  intake.forward(65);
+  chassis.moveDistance(6, {.voltMax = 60, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  pros::delay(100);
 
   // Collect cup
-  chassis.moveToPoint(2, -40, {.forwards = false, .voltMax = 100, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
-  chassis.turnToPoint(2, -12, {.voltMax = 100, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  chassis.moveToPoint(2.5, -40, {.forwards = false, .voltMax = 100, .exitRange = 0.25, .timeout = 1000})
+      .waitUntilDone();
+  chassis.turnToPoint(2.5, -12, {.voltMax = 75, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
   intake.forward(100);
-  chassis.moveToPoint(2, -28, {.voltMax = 60, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
-  pros::delay(350);
-  chassis.moveToPoint(2, -12, {.voltMax = 40, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  chassis.moveToPoint(2.5, -28, {.voltMax = 100, .voltMin = 25, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
   pros::delay(300);
+  chassis.moveToPoint(2.5, -22, {.voltMax = 50, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  pros::delay(250);
   intake.reverse();
   pros::delay(100);
   intake.forward(100);
-  pros::delay(500);
+  pros::delay(600);
 
   // Score pin and cup
-  chassis.turnToPoint(24, -48, {.forwards = false, .voltMax = 100, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  chassis.turnToPoint(20.5, -43, {.forwards = false, .voltMax = 100, .exitRange = 0.25, .timeout = 1000})
+      .waitUntilDone();
+  pros::delay(50);
   intake.stop();
-  scoringMech.moveLoadToLowSafe(0, 30000);
-  chassis.moveToPoint(24, -48, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  scoringMech.moveLoadToLowSafe(-1000, 53500);
+  chassis.moveToPoint(20.5, -43, {.forwards = false, .voltMax = 80, .exitRange = 0.1, .timeout = 1250}).waitUntilDone();
   waitForScoringMech(2500);
-  scoringMech.moveCascadeToPosition(27500);
-  waitForCascade(27500, 1000);
-  pros::delay(100);
+  scoringMech.moveCascadeToPosition(45000);
+  waitForCascade(45000, 1000);
+  pros::delay(75);
   scoringMech.toggleClaw();
 }

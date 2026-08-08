@@ -5,7 +5,7 @@ namespace barc::ScoringSettings {
 // Completed state positions. Rotation positions are in centidegrees.
 // All TIME and TIMEOUT values are in milliseconds.
 constexpr int LOAD_TWO_BAR_POSITION = 0;
-constexpr int LOAD_CLAW_POSITION = 0;
+constexpr int LOAD_CLAW_POSITION = 250;
 constexpr int HIGH_TWO_BAR_POSITION = -14000;
 constexpr int HIGH_CLAW_POSITION = 13000;
 constexpr int LOW_TWO_BAR_POSITION = -29500;
@@ -73,8 +73,8 @@ constexpr int LOAD_TO_HIGH_CLAW_SETTLE_TIMEOUT = 1000;
 
 // Continuous LOAD to LOW movement used by autonomous.
 constexpr int LOAD_TO_LOW_CLAW_MAX_SPEED = 100;
-constexpr int LOAD_TO_LOW_TWO_BAR_PRECISE_SPEED = 30;
-constexpr int LOAD_TO_LOW_TWO_BAR_TOLERANCE = 100;
+constexpr int LOAD_TO_LOW_TWO_BAR_PRECISE_SPEED = 20;
+constexpr int LOAD_TO_LOW_TWO_BAR_TOLERANCE = 300;
 constexpr int LOAD_TO_LOW_TIMEOUT = 3500;
 constexpr int LOAD_TO_LOW_SAFE_TWO_BAR_FAST_SPEED = 65;
 constexpr int LOAD_TO_LOW_SAFE_CASCADE_CLEARANCE_POSITION = 35000;
@@ -97,7 +97,7 @@ constexpr int LOW_TO_HIGH_CLAW_MAX_SPEED = 75;
 
 // Movement toward LOW.
 constexpr int LOW_TWO_BAR_PRECISE_ERROR = 4000;
-constexpr int LOW_TWO_BAR_FAST_SPEED = 75;
+constexpr int LOW_TWO_BAR_FAST_SPEED = 73;
 constexpr int LOW_TWO_BAR_PRECISE_SPEED = 15;
 constexpr int HIGH_TO_LOW_CLAW_MAX_SPEED = 75;
 
