@@ -14,7 +14,7 @@
 AllianceColor color = barc::RED;
 
 // auton program to run by default (can be changed on brain)
-AutonType autonType = barc::LEFT_CLOSE_2PIN;
+AutonType autonType = barc::RIGHT_ELIMS;
 
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
@@ -166,20 +166,20 @@ pros::Distance right_sensor{10};
 pros::Distance back_sensor{2};
 
 double distanceFrontOffsetX = -6.02;
-double distanceFrontOffsetY = 0;
-double distanceLeftOffsetX = -6.23;
+double distanceFrontOffsetY = 0.850;
+double distanceLeftOffsetX = -7.071;
 double distanceLeftOffsetY = 0.196;
-double distanceRightOffsetX = 6.23;
+double distanceRightOffsetX = 7.071;
 double distanceRightOffsetY = 0.196;
 double distanceBackOffsetX = -6.02;
-double distanceBackOffsetY = -2.37;
+double distanceBackOffsetY = -3.331;
 
 barc::DistanceSensor distanceFront{front_sensor, distanceFrontOffsetX, distanceFrontOffsetY, 0, "Front"};
 barc::DistanceSensor distanceLeft{left_sensor, distanceLeftOffsetX, distanceLeftOffsetY, -90, "Left"};
 barc::DistanceSensor distanceRight{right_sensor, distanceRightOffsetX, distanceRightOffsetY, 90, "Right"};
 barc::DistanceSensor distanceBack{back_sensor, distanceBackOffsetX, distanceBackOffsetY, 180, "Back"};
 
-barc::DistanceReset distanceReset{distanceFront, distanceBack, distanceLeft, distanceRight, 70.25};
+barc::DistanceReset distanceReset{distanceFront, distanceBack, distanceLeft, distanceRight, 72};
 
 // Vision AI sensors
 

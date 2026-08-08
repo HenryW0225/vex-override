@@ -180,6 +180,10 @@ void opcontrol() {
       scoringMech.toggleClaw();
     }
 
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
+      scoringMech.fixClawMatchLoading();
+    }
+
     if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN)) {
       scoringMech.manualTwoBarDown();
     } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_UP)) {

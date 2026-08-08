@@ -9,7 +9,7 @@ constexpr int LOAD_CLAW_POSITION = 0;
 constexpr int HIGH_TWO_BAR_POSITION = -14000;
 constexpr int HIGH_CLAW_POSITION = 13000;
 constexpr int LOW_TWO_BAR_POSITION = -29500;
-constexpr int LOW_CLAW_POSITION = -2500;
+constexpr int LOW_CLAW_POSITION = -2900;
 
 // Position-control gains.
 constexpr float TWO_BAR_KP = 0.04f;

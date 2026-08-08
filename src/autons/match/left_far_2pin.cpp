@@ -4,12 +4,39 @@
 #include "config.hpp"
 
 namespace {
-constexpr int TOGGLE_VOLTAGE = 120;
-constexpr int TOGGLE_MOVE_BACK_TIME = 300;
-constexpr int TOGGLE_MOVE_FWD_TIME = 150;
-constexpr int TOGGLE_STOP_TIME = 75;
-constexpr int WALL_SETTLE_TIME = 150;
-constexpr float WALL_CLEAR_DISTANCE = 6;
+
+void waitForScoringMech(int timeout) {
+  const std::uint32_t startTime = pros::millis();
+  while (pros::millis() - startTime < timeout) {
+    if (scoringMech.currentPhase == barc::ScoringPhase::IDLE) {
+      return;
+    }
+    if (scoringMech.currentPhase == barc::ScoringPhase::FAULT) {
+      logMessage(barc::INFO, "[LEFT CLOSE 2PIN] Scoring fault: %s\n", scoringMech.getPhaseName());
+      scoringMech.cancel();
+      return;
+    }
+    pros::delay(10);
+  }
+
+  logMessage(barc::INFO, "[LEFT CLOSE 2PIN] Scoring operation timed out: %s\n", scoringMech.getPhaseName());
+  scoringMech.cancel();
+}
+
+bool waitForCascade(int targetPosition, int timeout, int tolerance = 300) {
+  const std::uint32_t startTime = pros::millis();
+  while (pros::millis() - startTime < timeout) {
+    const int position = scoringMech.getCascadePosition();
+    if (position != PROS_ERR && std::abs(targetPosition - position) <= tolerance) {
+      return true;
+    }
+    pros::delay(10);
+  }
+
+  logMessage(barc::INFO, "[LEFT CLOSE 2PIN] Cascade wait timed out at %d, target %d\n",
+             scoringMech.getCascadePosition(), targetPosition);
+  return false;
+}
 } // namespace
 
 void auton::leftFar2pin() {
@@ -18,16 +45,16 @@ void auton::leftFar2pin() {
   setMatchStartPosition(-60, -12, 115);
 
   // Move only the left drivetrain to set the Toggle and square against the wall.
-  leftMotors.move(-TOGGLE_VOLTAGE);
-  pros::delay(TOGGLE_MOVE_BACK_TIME);
+  leftMotors.move(-12000);
+  pros::delay(400);
   leftMotors.move(0);
-  pros::delay(TOGGLE_STOP_TIME);
-  leftMotors.move(TOGGLE_VOLTAGE);
-  pros::delay(TOGGLE_MOVE_FWD_TIME);
-  leftMotors.move(-TOGGLE_VOLTAGE);
-  pros::delay(TOGGLE_MOVE_BACK_TIME);
+  pros::delay(100);
+  leftMotors.move(12000);
+  pros::delay(175);
+  leftMotors.move(-12000);
+  pros::delay(350);
   leftMotors.move(0);
-  pros::delay(WALL_SETTLE_TIME);
+  pros::delay(100);
 
   logMessage(barc::INFO, "\n[LEFT FAR 2PIN] Roller flipped: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
@@ -38,20 +65,15 @@ void auton::leftFar2pin() {
   pros::delay(100);
   logMessage(barc::INFO, "\n[LEFT FAR 2PIN] Heading reset: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
-  // Move away from the wall so all distance sensors can take useful readings.
-  chassis.moveDistance(WALL_CLEAR_DISTANCE, {.voltMax = 60, .exitRange = 0.25, .timeout = 1500}).waitUntilDone();
+  // Reset position
+  chassis.moveDistance(9, {.voltMax = 60, .exitRange = 0.25, .timeout = 1500}).waitUntilDone();
   chassis.stop();
-  pros::delay(WALL_SETTLE_TIME);
-
-  scoringMech.moveLoadToLow(0, 7500);
-
-  distanceReset.fullReset(chassis, chassis.getOdometry());
   pros::delay(100);
-  distanceReset.fullReset(chassis, chassis.getOdometry());
-  pros::delay(100);
+  distanceReset.fullResetMedian(chassis, chassis.getOdometry(), false, false, true, true, 5, 50);
   logMessage(barc::INFO, "\n[LEFT FAR 2PIN] Odom x,y reset: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // score preload
+  scoringMech.moveLoadToLow(0, 14000);
   chassis
       .moveToPoint(-24 + chassis.getOdometry().getPose().y, chassis.getOdometry().getPose().y,
                    {.voltMax = 80, .exitRange = 0.25, .timeout = 1000})
@@ -70,14 +92,17 @@ void auton::leftFar2pin() {
     logMessage(barc::INFO, "[LEFT FAR 2PIN] LOAD->LOW failed: %s\n", scoringMech.getPhaseName());
     return;
   }
+  scoringMech.moveCascadeToPosition(0);
+  waitForCascade(0, 0);
+  pros::delay(150);
 
   scoringMech.toggleClaw();
-  pros::delay(150);
+  pros::delay(100);
   logMessage(barc::INFO, "\n[LEFT FAR 2PIN] Preload scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // score yellow cup
   chassis.moveToPoint(-32, -12, {.voltMax = 80, .exitRange = 0.25, .timeout = 800});
-  scoringMech.moveClawToPosition(-2750);
+  scoringMech.moveClawToPosition(-2800);
   scoringMech.moveCascadeToPosition(0);
   chassis.waitUntilDone();
   chassis.turnToPoint(-46, 0, {.voltMax = 70, .voltMin = 10, .exitRange = 1, .timeout = 800}).waitUntilDone();

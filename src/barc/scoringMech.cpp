@@ -130,6 +130,17 @@ void ScoringMech::moveLowToLoad() {
   startPhase(ScoringPhase::LOW_TO_LOAD_MOVE);
 }
 
+// Driver A: re-seat the claw at its LOW position so Alex can match load. Only
+// runs while idle in the LOW state so it can't disturb any other operation.
+void ScoringMech::fixClawMatchLoading() {
+  if (currentPhase != ScoringPhase::IDLE || currentState != ScoringState::LOW_POSITION) {
+    return;
+  }
+
+  stopClawAdjustment();
+  startPhase(ScoringPhase::FIX_CLAW_MATCH_LOADING);
+}
+
 void ScoringMech::cancel() {
   loadToLowRequested = false;
   stopAll();
@@ -230,6 +241,8 @@ const char *ScoringMech::getPhaseName() const {
     return "LOW CLAW CLOSE";
   case ScoringPhase::LOW_CLAW_RETURN:
     return "LOW CLAW RETURN";
+  case ScoringPhase::FIX_CLAW_MATCH_LOADING:
+    return "FIX CLAW LOAD";
   case ScoringPhase::FAULT:
     switch (faultReason) {
     case FaultReason::SENSOR:
@@ -384,6 +397,9 @@ void ScoringMech::updateStateMachine() {
     break;
   case ScoringPhase::LOW_CLAW_RETURN:
     updateLowClawReturn();
+    break;
+  case ScoringPhase::FIX_CLAW_MATCH_LOADING:
+    updateFixClawMatchLoading();
     break;
   case ScoringPhase::FAULT:
     stopAll();
@@ -735,6 +751,25 @@ void ScoringMech::updateLowClawClose() {
 }
 
 void ScoringMech::updateLowClawReturn() {
+  if (clawRotation.get_position() == PROS_ERR) {
+    enterFault(FaultReason::SENSOR);
+    return;
+  }
+
+  moveTwoBar(0);
+  const bool clawReady = moveClawTo(LOW_CLAW_POSITION, LOW_CLAW_MAX_SPEED, CLAW_TOLERANCE, CLAW_MIN_SPEED);
+  if (phaseIsStable(true, clawReady)) {
+    startPhase(ScoringPhase::IDLE);
+  } else if (phaseHasTimedOut(LOW_CLAW_TIMEOUT)) {
+    enterFault(FaultReason::CLAW_TIMEOUT);
+  }
+}
+
+// Moves ONLY the claw back to its LOW position (leaves the two-bar, cascade, and
+// piston untouched), then returns to IDLE with the completed state still LOW.
+// Mirrors updateLowClawReturn but never operates the piston, so it is safe to
+// press repeatedly while match loading.
+void ScoringMech::updateFixClawMatchLoading() {
   if (clawRotation.get_position() == PROS_ERR) {
     enterFault(FaultReason::SENSOR);
     return;

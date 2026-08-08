@@ -41,7 +41,7 @@ void auton::rightFar2pin() {
   chassis.stop();
   pros::delay(WALL_SETTLE_TIME);
 
-  scoringMech.moveLoadToLow(0, 7500);
+  scoringMech.moveLoadToLow(0, 12500);
 
   distanceReset.fullReset(chassis, chassis.getOdometry());
   pros::delay(100);

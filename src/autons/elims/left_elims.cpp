@@ -22,8 +22,8 @@ bool waitForCascade(int targetPosition, int timeout) {
     pros::delay(10);
   }
 
-  logMessage(barc::INFO, "[LEFT ELIMS] Cascade wait timed out at %d, target %d\n",
-             scoringMech.getCascadePosition(), targetPosition);
+  logMessage(barc::INFO, "[LEFT ELIMS] Cascade wait timed out at %d, target %d\n", scoringMech.getCascadePosition(),
+             targetPosition);
   return false;
 }
 
@@ -42,7 +42,7 @@ void auton::leftElims() {
   setMatchStartPosition(-60, 12, 65);
 
   // Use only the right drivetrain to switch the roller and square against the wall.
-  
+
   rightMotors.move(-TOGGLE_VOLTAGE);
   pros::delay(TOGGLE_MOVE_BACK_TIME);
   rightMotors.move(0);
@@ -81,12 +81,9 @@ void auton::leftElims() {
       .moveToPoint(-21.5 - chassis.getOdometry().getPose().y, chassis.getOdometry().getPose().y,
                    {.voltMax = 50, .exitRange = 0.25, .timeout = 1250})
       .waitUntilDone();
-  chassis
-      .turnToHeading(225, {.voltMax = 80, .exitRange = 0.1, .timeout = 1250})
-      .waitUntilDone();
+  chassis.turnToHeading(225, {.voltMax = 80, .exitRange = 0.1, .timeout = 1250}).waitUntilDone();
   pros::delay(100);
-  chassis.moveToPoint(-25.4, 17, {.forwards = false, .voltMax = 35, .exitRange = 0.1, .timeout = 1250})
-      .waitUntilDone();
+  chassis.moveToPoint(-25.4, 17, {.forwards = false, .voltMax = 35, .exitRange = 0.1, .timeout = 1250}).waitUntilDone();
   scoringMech.moveCascadeToPosition(24000);
   waitForCascade(24000, 1000);
   scoringMech.toggleClawPiston();
@@ -104,16 +101,15 @@ void auton::leftElims() {
   scoringMech.moveClawToPosition(-2000);
   chassis.waitUntilDone();
   waitForCascade(56000, 1000);
-  chassis.moveToPoint(-41.25, 17.25, {.forwards = false, .voltMax = 80, .exitRange = 0.5, .timeout = 800}).waitUntilDone();
+  chassis.moveToPoint(-41.25, 17.25, {.forwards = false, .voltMax = 80, .exitRange = 0.5, .timeout = 800})
+      .waitUntilDone();
   scoringMech.moveCascadeToPosition(52000);
   waitForCascade(52000, 800);
   scoringMech.toggleClawPiston();
   pros::delay(100);
 
   chassis.moveToPoint(-34, 10, {.voltMax = 80, .exitRange = 0.5, .timeout = 800}).waitUntilDone();
-  chassis
-      .turnToHeading(90, {.voltMax = 80, .exitRange = 0.1, .timeout = 1250})
-      .waitUntilDone();
+  chassis.turnToHeading(90, {.voltMax = 80, .exitRange = 0.1, .timeout = 1250}).waitUntilDone();
   pros::delay(100);
   distanceReset.fullReset(chassis, chassis.getOdometry());
   pros::delay(100);
@@ -123,8 +119,7 @@ void auton::leftElims() {
   scoringMech.moveCascadeToPosition(15700);
   chassis.waitUntilDone();
 
-  chassis.moveToPoint(-26, 5, {.forwards = false, .voltMax = 80, .exitRange = 0.1, .timeout = 1250})
-      .waitUntilDone();
+  chassis.moveToPoint(-26, 5, {.forwards = false, .voltMax = 80, .exitRange = 0.1, .timeout = 1250}).waitUntilDone();
   scoringMech.toggleClaw();
   pros::delay(250);
   waitForClawOperation(1000);
@@ -134,11 +129,9 @@ void auton::leftElims() {
 
   // Keep driving after releasing instead of stopping and starting a second movement.
   scoringMech.moveCascadeToPosition(25000);
-  chassis.moveToPoint(-47.1, -22.4,
-                      {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1750});
+  chassis.moveToPoint(-47.1, -22.4, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1750});
   scoringMech.moveClawToPosition(-1000);
   chassis.waitUntilDistance(31.5);
   scoringMech.toggleClawPiston();
   chassis.waitUntilDone();
-
 }

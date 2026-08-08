@@ -44,16 +44,16 @@ void auton::leftClose2pin() {
   setMatchStartPosition(-60, -12, 115);
 
   // Toggle the roller twice
-  leftMotors.move(-120);
+  leftMotors.move(-12000);
   pros::delay(400);
   leftMotors.move(0);
   pros::delay(100);
-  leftMotors.move(120);
-  pros::delay(150);
-  leftMotors.move(-120);
-  pros::delay(400);
+  leftMotors.move(12000);
+  pros::delay(175);
+  leftMotors.move(-12000);
+  pros::delay(350);
   leftMotors.move(0);
-  pros::delay(150);
+  pros::delay(100);
   logMessage(barc::INFO, "\n[LEFT CLOSE 2PIN] Roller flipped: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // Set heading
@@ -71,10 +71,9 @@ void auton::leftClose2pin() {
   logMessage(barc::INFO, "\n[LEFT CLOSE 2PIN] Odom x,y reset: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // Score preload.
-  scoringMech.moveLoadToLow(0, 12500);
-  chassis.turnToPoint(-45, -24, {.forwards = false, .voltMax = 55, .exitRange = 0.25, .timeout = 1500}).waitUntilDone();
-  pros::delay(250);
-  chassis.moveDistance(-10.5, {.forwards = false, .voltMax = 70, .exitRange = 1, .timeout = 1000}).waitUntilDone();
+  scoringMech.moveLoadToLow(0, 14000);
+  chassis.turnToPoint(-43, -24, {.forwards = false, .voltMax = 60, .exitRange = 0.25, .timeout = 1500}).waitUntilDone();
+  chassis.moveDistance(-10, {.forwards = false, .voltMax = 70, .exitRange = 1, .timeout = 1000}).waitUntilDone();
   while (scoringMech.currentPhase != barc::ScoringPhase::IDLE &&
          scoringMech.currentPhase != barc::ScoringPhase::FAULT) {
     pros::delay(10);
@@ -85,26 +84,24 @@ void auton::leftClose2pin() {
   }
   scoringMech.moveCascadeToPosition(0);
   waitForCascade(0, 0);
-  pros::delay(500);
+  pros::delay(150);
 
   scoringMech.openClaw();
-  pros::delay(100);
+  pros::delay(50);
   logMessage(barc::INFO, "\n[LEFT CLOSE 2PIN] Preload scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // Move to pick up yellow pin and cup
   scoringMech.moveCascadeToPosition(13000);
   chassis.moveDistance(10, {.voltMax = 80, .exitRange = 1.0, .timeout = 1000}).waitUntilDone();
-  chassis.turnToPoint(-55.5, -34.5, {.forwards = false, .voltMax = 60, .exitRange = 1, .timeout = 1000})
-      .waitUntilDone();
-  chassis.moveToPoint(-55.5, -34.5, {.forwards = false, .voltMax = 80, .exitRange = 1, .timeout = 1000})
-      .waitUntilDone();
-  chassis.turnToPoint(-45.5, -44.5, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1250})
+  chassis.turnToPoint(-55, -34.5, {.forwards = false, .voltMax = 60, .exitRange = 1, .timeout = 1000}).waitUntilDone();
+  chassis.moveToPoint(-55, -34.5, {.forwards = false, .voltMax = 80, .exitRange = 1, .timeout = 1000}).waitUntilDone();
+  chassis.turnToPoint(-42, -46.5, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1250})
       .waitUntilDone();
   scoringMech.moveClawToPosition(-2750);
-  chassis.moveDistance(-6, {.forwards = false, .voltMax = 50, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  chassis.moveDistance(-6.75, {.forwards = false, .voltMax = 50, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
   scoringMech.moveCascadeToPosition(0);
   chassis.waitUntilDone();
-  waitForCascade(0, 750);
+  waitForCascade(0, 600);
   pros::delay(150);
 
   scoringMech.toggleClaw();
@@ -116,11 +113,12 @@ void auton::leftClose2pin() {
   }
   pros::delay(100);
   scoringMech.moveCascadeToPosition(50000);
-  chassis.turnToPoint(-46, -24, {.forwards = false, .voltMax = 60, .voltMin = 10, .exitRange = 0.25, .timeout = 1250})
+  chassis.turnToPoint(-46.5, -24, {.forwards = false, .voltMax = 60, .voltMin = 10, .exitRange = 0.25, .timeout = 1250})
       .waitUntilDone();
   scoringMech.moveClawToPosition(-1500);
-  pros::delay(500);
-  chassis.moveToPoint(-47, -24, {.forwards = false, .voltMax = 60, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  pros::delay(150);
+  chassis.moveToPoint(-45.5, -24, {.forwards = false, .voltMax = 60, .exitRange = 0.25, .timeout = 1000})
+      .waitUntilDone();
   pros::delay(300);
 
   scoringMech.moveCascadeToPosition(35000);

@@ -4,12 +4,6 @@
 #include <cstdlib>
 
 namespace {
-constexpr int TOGGLE_VOLTAGE = 120;
-constexpr int TOGGLE_MOVE_BACK_TIME = 300;
-constexpr int TOGGLE_MOVE_FWD_TIME = 150;
-constexpr int TOGGLE_STOP_TIME = 75;
-constexpr int WALL_SETTLE_TIME = 150;
-constexpr float WALL_CLEAR_DISTANCE = 9;
 
 void waitForScoringMech(int timeout) {
   const std::uint32_t startTime = pros::millis();
@@ -18,14 +12,14 @@ void waitForScoringMech(int timeout) {
       return;
     }
     if (scoringMech.currentPhase == barc::ScoringPhase::FAULT) {
-      logMessage(barc::INFO, "[RIGHT CLOSE 2PIN] Scoring fault: %s\n", scoringMech.getPhaseName());
+      logMessage(barc::INFO, "[LEFT CLOSE 2PIN] Scoring fault: %s\n", scoringMech.getPhaseName());
       scoringMech.cancel();
       return;
     }
     pros::delay(10);
   }
 
-  logMessage(barc::INFO, "[RIGHT CLOSE 2PIN] Scoring operation timed out: %s\n", scoringMech.getPhaseName());
+  logMessage(barc::INFO, "[LEFT CLOSE 2PIN] Scoring operation timed out: %s\n", scoringMech.getPhaseName());
   scoringMech.cancel();
 }
 
@@ -39,88 +33,78 @@ bool waitForCascade(int targetPosition, int timeout, int tolerance = 300) {
     pros::delay(10);
   }
 
-  logMessage(barc::INFO, "[RIGHT CLOSE 2PIN] Cascade wait timed out at %d, target %d\n", scoringMech.getCascadePosition(),
-             targetPosition);
+  logMessage(barc::INFO, "[LEFT CLOSE 2PIN] Cascade wait timed out at %d, target %d\n",
+             scoringMech.getCascadePosition(), targetPosition);
   return false;
 }
 } // namespace
 
 void auton::rightClose2pin() {
-  // X and Y keep the same field directions. This is the physical mirror of Left Close 2pin.
+  // Set starting position
   setMatchStartPosition(-12, -60, 335);
 
-  // Move only the right drivetrain to set the Toggle and square against the wall.
-  rightMotors.move(-TOGGLE_VOLTAGE);
-  pros::delay(TOGGLE_MOVE_BACK_TIME);
+  // Toggle the roller twice
+  rightMotors.move(-120);
+  pros::delay(400);
   rightMotors.move(0);
-  pros::delay(TOGGLE_STOP_TIME);
-  rightMotors.move(TOGGLE_VOLTAGE);
-  pros::delay(TOGGLE_MOVE_FWD_TIME);
-  rightMotors.move(-TOGGLE_VOLTAGE);
-  pros::delay(TOGGLE_MOVE_BACK_TIME);
-  scoringMech.moveLoadToLow(-500, 1000); // <-- tune this for initial goal scoring
+  pros::delay(100);
+  rightMotors.move(120);
+  pros::delay(150);
+  rightMotors.move(-120);
+  pros::delay(400);
   rightMotors.move(0);
-  pros::delay(WALL_SETTLE_TIME);
+  pros::delay(150);
+  logMessage(barc::INFO, "\n[LEFT CLOSE 2PIN] Roller flipped: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
-  logMessage(barc::INFO, "\n[RIGHT CLOSE 2PIN] Roller flipped: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
-
-  // Wall contact gives us a known heading after the Toggle movement.
+  // Set heading
   const barc::Pose pose = chassis.getOdometry().getPose();
-  const float alignedHeading = color == barc::BLUE ? 180.0f : 0.0f;
+  const float alignedHeading = color == barc::BLUE ? 270.0f : 90.0f;
   chassis.getOdometry().setPose({pose.x, pose.y, alignedHeading}, false);
   pros::delay(100);
-  logMessage(barc::INFO, "\n[RIGHT CLOSE 2PIN] Heading reset: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
+  logMessage(barc::INFO, "\n[LEFT CLOSE 2PIN] Heading reset: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
-  // Move away from the wall so all distance sensors can take useful readings.
-  chassis.moveDistance(WALL_CLEAR_DISTANCE, {.voltMax = 60, .exitRange = 0.25, .timeout = 1500}).waitUntilDone();
+  // Reset position
+  chassis.moveDistance(9, {.voltMax = 60, .exitRange = 0.25, .timeout = 1500}).waitUntilDone();
   chassis.stop();
-  pros::delay(WALL_SETTLE_TIME);
-
-  distanceReset.fullReset(chassis, chassis.getOdometry());
   pros::delay(100);
-  distanceReset.fullReset(chassis, chassis.getOdometry());
-  pros::delay(100);
-  logMessage(barc::INFO, "\n[RIGHT CLOSE 2PIN] Odom x,y reset: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
+  distanceReset.fullResetMedian(chassis, chassis.getOdometry(), false, false, true, true, 5, 50);
+  logMessage(barc::INFO, "\n[LEFT CLOSE 2PIN] Odom x,y reset: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // Score preload.
-  chassis.turnToPoint(-24, -43, {.forwards = false, .voltMax = 80, .voltMin = 10, .exitRange = 0.25, .timeout = 1250})
-      .waitUntilDone();
-
-  chassis.moveDistance(-8, {.forwards = false, .voltMax = 60, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
-
+  scoringMech.moveLoadToLow(0, 12500);
+  chassis.turnToPoint(-24, -45, {.forwards = false, .voltMax = 55, .exitRange = 0.25, .timeout = 1500}).waitUntilDone();
+  pros::delay(250);
+  chassis.moveDistance(-10.5, {.forwards = false, .voltMax = 70, .exitRange = 1, .timeout = 1000}).waitUntilDone();
   while (scoringMech.currentPhase != barc::ScoringPhase::IDLE &&
          scoringMech.currentPhase != barc::ScoringPhase::FAULT) {
     pros::delay(10);
   }
   if (scoringMech.currentPhase == barc::ScoringPhase::FAULT) {
-    logMessage(barc::INFO, "[RIGHT CLOSE 2PIN] LOAD->LOW failed: %s\n", scoringMech.getPhaseName());
+    logMessage(barc::INFO, "[LEFT CLOSE 2PIN] LOAD->LOW failed: %s\n", scoringMech.getPhaseName());
     scoringMech.cancel();
   }
   scoringMech.moveCascadeToPosition(0);
   waitForCascade(0, 0);
-  pros::delay(150);
+  pros::delay(500);
 
   scoringMech.openClaw();
-  pros::delay(150);
-  logMessage(barc::INFO, "\n[RIGHT CLOSE 2PIN] Preload scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
+  pros::delay(100);
+  logMessage(barc::INFO, "\n[LEFT CLOSE 2PIN] Preload scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
-  chassis.moveDistance(5, {.voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  // Move to pick up yellow pin and cup
   scoringMech.moveCascadeToPosition(13000);
-
-  chassis.turnToPoint(-36, -66, {.forwards = false, .voltMax = 80, .voltMin = 10, .exitRange = 0.25, .timeout = 1250})
+  chassis.moveDistance(10, {.voltMax = 80, .exitRange = 1.0, .timeout = 1000}).waitUntilDone();
+  chassis.turnToPoint(-34.5, -55.5, {.forwards = false, .voltMax = 60, .exitRange = 1, .timeout = 1000})
       .waitUntilDone();
-
-  chassis.moveDistance(-9.5, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
-
-  chassis.turnToPoint(-48, -48, {.forwards = false, .voltMax = 80, .voltMin = 10, .exitRange = 0.25, .timeout = 1250})
+  chassis.moveToPoint(-34.5, -55.5, {.forwards = false, .voltMax = 80, .exitRange = 1, .timeout = 1000})
+      .waitUntilDone();
+  chassis.turnToPoint(-44.5, -45.5, {.forwards = false, .voltMax = 80, .exitRange = 0.25, .timeout = 1250})
       .waitUntilDone();
   scoringMech.moveClawToPosition(-2750);
-
-  chassis.moveToPoint(-37.5, -48.2, {.forwards = false, .voltMax = 60, .exitRange = 0.25, .timeout = 1000})
-      .waitUntilDone();
+  chassis.moveDistance(-6, {.forwards = false, .voltMax = 50, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
   scoringMech.moveCascadeToPosition(0);
   chassis.waitUntilDone();
-  waitForCascade(0, 0);
+  waitForCascade(0, 750);
   pros::delay(150);
 
   scoringMech.toggleClaw();
@@ -132,18 +116,19 @@ void auton::rightClose2pin() {
   }
   pros::delay(100);
   scoringMech.moveCascadeToPosition(50000);
-  chassis.turnToPoint(-24, -43, {.forwards = false, .voltMax = 60, .voltMin = 10, .exitRange = 0.25, .timeout = 1250})
+  chassis.turnToPoint(-24, -46, {.forwards = false, .voltMax = 60, .voltMin = 10, .exitRange = 0.25, .timeout = 1250})
       .waitUntilDone();
   scoringMech.moveClawToPosition(-1500);
-  pros::delay(700);
-  chassis.moveToPoint(-24, -46, {.forwards = false, .voltMax = 60, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  pros::delay(500);
+  chassis.moveToPoint(-24, -47, {.forwards = false, .voltMax = 60, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  pros::delay(300);
 
   scoringMech.moveCascadeToPosition(35000);
-  pros::delay(500);
+  pros::delay(700);
   scoringMech.toggleClawPiston();
   pros::delay(150);
 
   chassis.moveDistance(4, {.voltMax = 80, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
 
-  logMessage(barc::INFO, "\n[RIGHT CLOSE 2PIN] Pin/cup scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
+  logMessage(barc::INFO, "\n[LEFT CLOSE 2PIN] Pin/cup scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 }

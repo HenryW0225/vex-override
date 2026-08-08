@@ -26,6 +26,7 @@ enum class ScoringPhase {
   HIGH_TO_LOAD_MOVE,
   LOW_CLAW_CLOSE,
   LOW_CLAW_RETURN,
+  FIX_CLAW_MATCH_LOADING,
   FAULT
 };
 
@@ -45,6 +46,10 @@ public:
 
   void toggleClaw();
   void toggleClawPiston();
+
+  // Driver A: re-seat the claw at its LOW position for match loading. Only acts
+  // while the mechanism is idle in the LOW state.
+  void fixClawMatchLoading();
 
   void manualTwoBarUp();
   void manualTwoBarDown();
@@ -150,6 +155,7 @@ private:
   void updateHighToLoadMove();
   void updateLowClawClose();
   void updateLowClawReturn();
+  void updateFixClawMatchLoading();
   void updateCascadeControl();
 
   bool moveTwoBarTo(int targetPosition, int maximumSpeed, int tolerance, int minimumSpeed = 0);
