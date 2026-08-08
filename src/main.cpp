@@ -1,6 +1,7 @@
 #include "main.h"
 #include "barc/chassis.hpp"
 #include "barc/log.hpp"
+#include "barc/scoringSettings.hpp"
 #include "barc/test.hpp"
 #include "config.hpp"
 #include "pros/misc.h"
@@ -182,6 +183,11 @@ void opcontrol() {
 
     if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
       scoringMech.fixClawMatchLoading();
+    }
+
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
+      // Test the cup-safe LOAD -> LOW path using the left-auton scoring height.
+      scoringMech.moveLoadToLowSafe(barc::ScoringSettings::LOW_CLAW_POSITION, 14000);
     }
 
     if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN)) {
