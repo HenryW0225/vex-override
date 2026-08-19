@@ -8,13 +8,14 @@
 #include "barc/visionSensor.hpp"
 #include "main.h"
 #include "pros/distance.hpp"
+#include "pros/motors.hpp"
 #include <cmath>
 
 // default alliance color (can be changed on brain)
 AllianceColor color = barc::RED;
 
 // auton program to run by default (can be changed on brain)
-AutonType autonType = barc::RIGHT_ELIMS;
+AutonType autonType = barc::SKILLS;
 
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
@@ -22,19 +23,18 @@ pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
 #define LEFT_MOTOR_PORT_F -19
 #define LEFT_MOTOR_PORT_B -18
-#define LEFT_MOTOR_PORT_5W -20
+// #define LEFT_MOTOR_PORT_5W -20
 
-pros::MotorGroup leftMotors{
-    {LEFT_MOTOR_PORT_F, LEFT_MOTOR_PORT_B, LEFT_MOTOR_PORT_5W}, pros::MotorGears::blue, pros::MotorUnits::degrees};
+pros::MotorGroup leftMotors{{LEFT_MOTOR_PORT_F, LEFT_MOTOR_PORT_B}, pros::MotorGears::blue, pros::MotorUnits::degrees};
 
 // right side of drivetrain motors
 
 #define RIGHT_MOTOR_PORT_F 9
 #define RIGHT_MOTOR_PORT_B 8
-#define RIGHT_MOTOR_PORT_5W 10
+// #define RIGHT_MOTOR_PORT_5W 10
 
 pros::MotorGroup rightMotors{
-    {RIGHT_MOTOR_PORT_F, RIGHT_MOTOR_PORT_B, RIGHT_MOTOR_PORT_5W}, pros::MotorGears::blue, pros::MotorUnits::degrees};
+    {RIGHT_MOTOR_PORT_F, RIGHT_MOTOR_PORT_B}, pros::MotorGears::blue, pros::MotorUnits::degrees};
 
 // vertical odometry wheel port, diameter, and distance
 
