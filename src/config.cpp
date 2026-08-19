@@ -113,7 +113,7 @@ Chassis chassis{
     trackWidth,
     wheelDiameter,
     rpm,
-    verticalOnlyOdometry,
+    drivetrainOdometry,
     {lateralPID_2ft, lateralPID_4ft},
     {angularPID_15, angularPID_30, angularPID_45, angularPID_60, angularPID_90, angularPID_120, angularPID_180},
     curvePID,
@@ -154,9 +154,6 @@ pros::Rotation clawRotation{CLAW_ROTATION};
 
 #define CLAW_PISTON 'A'
 barc::Piston clawPiston{{CLAW_PISTON}};
-
-ScoringMech scoringMech{cascadeMotor,   twoBarMotor,  clawMotor,  cascadeRotation,
-                        twoBarRotation, clawRotation, clawPiston, intake};
 
 // distance resets
 

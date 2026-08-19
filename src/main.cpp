@@ -1,7 +1,6 @@
 #include "main.h"
 #include "barc/chassis.hpp"
 #include "barc/log.hpp"
-#include "barc/scoringSettings.hpp"
 #include "barc/test.hpp"
 #include "config.hpp"
 #include "pros/misc.h"
@@ -38,8 +37,6 @@ void initialize() {
 
   chassis.getOdometry().run();
   chassis.run();
-
-  scoringMech.initialize();
 }
 
 /**
@@ -102,8 +99,6 @@ void autonomous() {
   chassis.setMovementsEnabled(true);
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
 
-  scoringMech.startAutonControlTask();
-
   if (autonType == LEFT_FAR_2PIN) {
     auton::leftFar2pin();
   } else if (autonType == LEFT_CLOSE_2PIN) {
@@ -150,11 +145,6 @@ void opcontrol() {
     distanceReset.resetTask = nullptr;
   }
 
-  if (scoringMech.autonControlTask != nullptr) {
-    scoringMech.autonControlTask->remove();
-    scoringMech.autonControlTask = nullptr;
-  }
-
   logMessage(barc::INFO, "Driver control\n");
 
   chassis.setMovementsEnabled(false);
@@ -164,65 +154,13 @@ void opcontrol() {
 
   // test::distanceResetTest(chassis, chassis.getOdometry(), distanceReset, controller);
   // scoringMech.callibrate(controller);
+  test::trackDistanceDriverControl(chassis, chassis.getOdometry(), controller);
 
   while (true) {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
     int leftX = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_X);
 
     chassis.arcade(leftY, leftX);
-
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
-      scoringMech.nextState();
-    } else if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
-      scoringMech.previousState();
-    }
-
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
-      scoringMech.toggleClaw();
-    }
-
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
-      scoringMech.fixClawMatchLoading();
-    }
-
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
-      // Test the cup-safe LOAD -> LOW path using the left-auton scoring height.
-      scoringMech.moveLoadToLowSafe(barc::ScoringSettings::LOW_CLAW_POSITION, 14000);
-    }
-
-    // if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN)) {
-    //   scoringMech.manualTwoBarDown();
-    // } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_UP)) {
-    //   scoringMech.manualTwoBarUp();
-    // } else {
-    //   scoringMech.stopManualTwoBar();
-    // }
-
-    scoringMech.update();
-
-    if (!scoringMech.isUsingIntake()) {
-      if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
-        intake.forward(100);
-      } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
-        intake.reverse();
-      } else {
-        intake.stop();
-      }
-    }
-
-    if (!scoringMech.isUsingCascade()) {
-      if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
-        scoringMech.manualCascadeUp();
-      } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
-        scoringMech.manualCascadeDown();
-      } else {
-        scoringMech.stopManualCascade();
-      }
-    }
-
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
-      logMessage(DEBUG, "Cascade: %d\n", scoringMech.getCascadePosition());
-    }
 
     pros::c::task_delay_until(&last, 10);
   }

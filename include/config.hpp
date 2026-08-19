@@ -4,7 +4,6 @@
 #include "barc/distanceReset.hpp"
 #include "barc/intake.hpp"
 #include "barc/scoringMech.hpp"
-#include "barc/scoringSettings.hpp"
 #include "barc/stopwatch.h"
 #include "barc/trackingWheel.hpp"
 #include "barc/visionSensor.hpp"

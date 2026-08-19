@@ -80,7 +80,6 @@ static void event_handler(lv_event_t *e) {
       autonType = DRIVE_TEST;
       break;
     case 8:
-      scoringMech.toggleClawPiston();
       break;
     case 9:
       autonType = LEFT_CLOSE_2PIN;

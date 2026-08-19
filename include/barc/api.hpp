@@ -12,7 +12,6 @@
 #include "piston.hpp"
 #include "pose.hpp"
 #include "scoringMech.hpp"
-#include "scoringSettings.hpp"
 #include "stopwatch.h"
 #include "test.hpp"
 #include "timer.hpp"
