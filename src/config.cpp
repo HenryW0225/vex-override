@@ -21,9 +21,9 @@ pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
 // left side of drivetrain motors (negative means reversed)
 
-#define LEFT_MOTOR_PORT_F -19
-#define LEFT_MOTOR_PORT_B -18
-// #define LEFT_MOTOR_PORT_5W -20
+#define LEFT_MOTOR_PORT_F -18
+#define LEFT_MOTOR_PORT_B -17
+// #define LEFT_MOTOR_PORT_5W -19
 
 pros::MotorGroup leftMotors{{LEFT_MOTOR_PORT_F, LEFT_MOTOR_PORT_B}, pros::MotorGears::blue, pros::MotorUnits::degrees};
 
@@ -45,11 +45,9 @@ pros::MotorGroup rightMotors{
 pros::Rotation vertical{VERTICAL_PORT};
 TrackingWheel verticalWheel{&vertical, VERTICAL_WHEEL_DIAMETER, VERTICAL_DISTANCE};
 
-// horizontal odometry wheel port, diameter, and distance
-
-#define HORIZONTAL_PORT 17
+#define HORIZONTAL_PORT 20
 #define HORIZONTAL_WHEEL_DIAMETER 2
-#define HORIZONTAL_DISTANCE -2
+#define HORIZONTAL_DISTANCE -0.75
 
 pros::Rotation horizontal{HORIZONTAL_PORT};
 TrackingWheel horizontalWheel{&horizontal, HORIZONTAL_WHEEL_DIAMETER, HORIZONTAL_DISTANCE};
@@ -118,13 +116,15 @@ Odometry drivetrainOdometry{&leftMotorsTracking, &rightMotorsTracking, imu, barc
 
 Odometry verticalOnlyOdometry{&verticalWheel, nullptr, imu, barc::OdometryType::VERTICAL_ONLY};
 
+Odometry horizontalDrivetrainOdometry{&leftMotorsTracking, &rightMotorsTracking, &horizontalWheel, imu};
+
 Chassis chassis{
     leftMotors,
     rightMotors,
     trackWidth,
     wheelDiameter,
     rpm,
-    drivetrainOdometry,
+    horizontalDrivetrainOdometry,
     {lateralPID_2ft, lateralPID_4ft},
     {angularPID_15, angularPID_30, angularPID_45, angularPID_60, angularPID_90, angularPID_120, angularPID_180},
     curvePID,
@@ -169,7 +169,7 @@ barc::Piston clawPiston{{CLAW_PISTON}};
 // distance resets
 
 pros::Distance front_sensor{3};
-pros::Distance left_sensor{20};
+pros::Distance left_sensor{19};
 pros::Distance right_sensor{10};
 pros::Distance back_sensor{2};
 

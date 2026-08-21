@@ -45,12 +45,16 @@ extern barc::ExitCondition swingSmallExit;
 
 // Tracking wheels
 extern pros::Rotation vertical;
+extern pros::Rotation horizontal;
 
 extern barc::TrackingWheel verticalWheel;
+extern barc::TrackingWheel horizontalWheel;
 
 // Odometry
 extern barc::Odometry drivetrainOdometry;
 extern barc::Odometry verticalOnlyOdometry;
+extern barc::Odometry twoWheelOdometry;
+extern barc::Odometry horizontalDrivetrainOdometry;
 
 // Scoring mechanism
 

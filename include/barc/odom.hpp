@@ -6,17 +6,21 @@
 
 namespace barc {
 
-enum OdometryType { VERTICAL_ONLY, VERTICAL_HORIZONTAL, DRIVETRAIN };
+enum OdometryType { VERTICAL_ONLY, VERTICAL_HORIZONTAL, DRIVETRAIN, DRIVETRAIN_HORIZONTAL };
 
 class Odometry {
 public:
   Odometry(TrackingWheel *tracker1, TrackingWheel *tracker2, Inertial &imu, OdometryType type);
+  // drivetrain encoders for forward movement + a horizontal pod for sideways
+  // movement (DRIVETRAIN_HORIZONTAL)
+  Odometry(TrackingWheel *leftMotors, TrackingWheel *rightMotors, TrackingWheel *horizontal, Inertial &imu);
   Pose getPose(bool radians = false, bool standardPos = false);
   void printPose(bool radians = false);
   void setPose(Pose pose, bool radians);
   void updateVerticalOnly();
   void updateVerticalHorizontal();
   void updateDrivetrain();
+  void updateDrivetrainHorizontal();
   void run();
 
 private:

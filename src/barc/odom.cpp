@@ -25,6 +25,16 @@ Odometry::Odometry(TrackingWheel *tracker1, TrackingWheel *tracker2, Inertial &i
   }
 }
 
+Odometry::Odometry(TrackingWheel *leftMotors, TrackingWheel *rightMotors, TrackingWheel *horizontal, Inertial &imu)
+    : imu(imu), type(DRIVETRAIN_HORIZONTAL) {
+  imu.set_data_rate(5);
+
+  this->leftMotors = leftMotors;
+  this->rightMotors = rightMotors;
+  this->horizontal = horizontal;
+  logMessage(DEBUG, "Odometry type: DRIVETRAIN_HORIZONTAL\n");
+}
+
 Pose Odometry::getPose(bool radians, bool standardPos) {
   Pose pose = odomPose;
 
@@ -244,6 +254,79 @@ void Odometry::updateDrivetrain() {
   odomPose.theta = heading;
 }
 
+void Odometry::updateDrivetrainHorizontal() {
+  // get the current sensor values
+  float leftRaw = leftMotors->getDistanceTraveled();
+  float rightRaw = rightMotors->getDistanceTraveled();
+  float horizontalRaw = horizontal->getDistanceTraveled();
+
+  // difference the raw accumulated rotation; wrapping it first would corrupt
+  // the delta whenever the accumulated rotation crosses +/-180
+  float imuRaw = degToRad(imu.get_scaled_rotation());
+
+  // the IMU reads infinity while disconnected or calibrating
+  if (!std::isfinite(imuRaw)) {
+    anchored = false;
+    return;
+  }
+
+  // first update, or first reading after an IMU dropout: re-anchor instead of
+  // integrating across the gap (rotation restarts after a reconnect)
+  if (!anchored) {
+    prevLeft = leftRaw;
+    prevRight = rightRaw;
+    prevHorizontal = horizontalRaw;
+    prevImu = imuRaw;
+    anchored = true;
+    return;
+  }
+
+  // calculate the change in sensor values
+  float deltaLeft = leftRaw - prevLeft;
+  float deltaRight = rightRaw - prevRight;
+  float deltaHorizontal = horizontalRaw - prevHorizontal;
+  float deltaImu = imuRaw - prevImu;
+
+  // update the previous sensor values
+  prevLeft = leftRaw;
+  prevRight = rightRaw;
+  prevHorizontal = horizontalRaw;
+  prevImu = imuRaw;
+
+  // calculate the heading of the robot
+  float heading = odomPose.theta + deltaImu;
+  float avgHeading = odomPose.theta + deltaImu / 2;
+
+  // get offsets
+  float leftOffset = leftMotors->getOffset();
+  float rightOffset = rightMotors->getOffset();
+  float horizontalOffset = horizontal->getOffset();
+
+  // calculate local x and y (forward movement from the drivetrain encoders,
+  // sideways movement from the horizontal pod)
+  float localX = 0;
+  float localY = 0;
+
+  if (deltaImu == 0) { // prevent divide by 0
+    localX = deltaHorizontal;
+    localY = (deltaLeft + deltaRight) / 2.0;
+  }
+
+  else {
+    double delta_local_y_left_in = 2 * sin(deltaImu / 2) * (deltaLeft / deltaImu + leftOffset);
+    double delta_local_y_right_in = 2 * sin(deltaImu / 2) * (deltaRight / deltaImu + rightOffset);
+    localY = (delta_local_y_left_in + delta_local_y_right_in) / 2.0;
+    localX = 2 * sin(deltaImu / 2) * (deltaHorizontal / deltaImu + horizontalOffset);
+  }
+
+  // calculate global x and y
+  odomPose.x += localY * sin(avgHeading);
+  odomPose.y += localY * cos(avgHeading);
+  odomPose.x += localX * -cos(avgHeading);
+  odomPose.y += localX * sin(avgHeading);
+  odomPose.theta = heading;
+}
+
 void Odometry::run() {
   if (trackingTask == nullptr) {
     trackingTask = new pros::Task{[&] {
@@ -256,6 +339,8 @@ void Odometry::run() {
           updateVerticalHorizontal();
         } else if (type == DRIVETRAIN) {
           updateDrivetrain();
+        } else if (type == DRIVETRAIN_HORIZONTAL) {
+          updateDrivetrainHorizontal();
         }
 
         pros::c::task_delay_until(&last, 10);
