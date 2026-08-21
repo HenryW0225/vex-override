@@ -2,6 +2,8 @@
 
 #include "pros/motor_group.hpp"
 #include "pros/rotation.hpp"
+#include <optional>
+#include <vector>
 
 namespace barc {
 
@@ -23,6 +25,13 @@ private:
 
   pros::Rotation *rotation = nullptr;
   pros::MotorGroup *motors = nullptr;
+
+  // running total of measured travel, accumulated from deltas of valid
+  // readings only, so a sensor dropout or reconnect (position restarts from
+  // zero) freezes the value instead of corrupting it
+  float totalDistance = 0;
+  std::optional<float> prevRotationDistance = std::nullopt;
+  std::vector<std::optional<float>> prevMotorDistances;
 };
 
 } // namespace barc

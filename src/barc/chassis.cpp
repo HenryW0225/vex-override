@@ -614,7 +614,8 @@ void Chassis::turnToHeadingInternal(Movement movement) {
 
   Timer timer(movement.timeout);
   float startTheta = odometry.getPose().theta;
-  float prevDeltaTheta;
+  std::optional<float> prevRawDeltaTheta = std::nullopt;
+  std::optional<float> prevDeltaTheta = std::nullopt;
   std::optional<bool> clockwise = std::nullopt;
 
   float motorPower;
@@ -642,14 +643,20 @@ void Chassis::turnToHeadingInternal(Movement movement) {
 
     // check if settling
     const float rawDeltaTheta = angleError(targetTheta, pose.theta, false);
+    if (prevRawDeltaTheta == std::nullopt)
+      prevRawDeltaTheta = rawDeltaTheta;
+    if (sgn(rawDeltaTheta) != sgn(prevRawDeltaTheta))
+      settling = true;
+    prevRawDeltaTheta = rawDeltaTheta;
 
     // calculate deltaTheta
     if (settling)
       deltaTheta = angleError(targetTheta, pose.theta, false);
     else
       deltaTheta = angleError(targetTheta, pose.theta, false, movement.direction);
+    if (prevDeltaTheta == std::nullopt)
+      prevDeltaTheta = deltaTheta;
 
-    prevDeltaTheta = deltaTheta;
     if (clockwise == std::nullopt)
       clockwise = deltaTheta > 0;
 

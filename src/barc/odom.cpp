@@ -2,6 +2,7 @@
 #include "barc/util.hpp"
 #include "log.hpp"
 #include "pros/rtos.hpp"
+#include <cmath>
 
 using namespace barc;
 
@@ -51,10 +52,22 @@ void Odometry::setPose(Pose pose, bool radians) {
 void Odometry::updateVerticalOnly() {
   // get the current sensor values
   float verticalRaw = vertical->getDistanceTraveled();
-  float imuRaw = degToRad(reduce_negative_180_to_180(imu.get_scaled_rotation()));
+  // difference the raw accumulated rotation; wrapping it first would corrupt
+  // the delta whenever the accumulated rotation crosses +/-180
+  float imuRaw = degToRad(imu.get_scaled_rotation());
 
-  if (imuRaw == infinity()) {
-    // printf("IMU not calibrated.\n");
+  // the IMU reads infinity while disconnected or calibrating
+  if (!std::isfinite(imuRaw)) {
+    anchored = false;
+    return;
+  }
+
+  // first update, or first reading after an IMU dropout: re-anchor instead of
+  // integrating across the gap (rotation restarts after a reconnect)
+  if (!anchored) {
+    prevVertical = verticalRaw;
+    prevImu = imuRaw;
+    anchored = true;
     return;
   }
 
@@ -103,10 +116,23 @@ void Odometry::updateVerticalHorizontal() {
   // get the current sensor values
   float verticalRaw = vertical->getDistanceTraveled();
   float horizontalRaw = horizontal->getDistanceTraveled();
-  float imuRaw = degToRad(reduce_negative_180_to_180(imu.get_scaled_rotation()));
+  // difference the raw accumulated rotation; wrapping it first would corrupt
+  // the delta whenever the accumulated rotation crosses +/-180
+  float imuRaw = degToRad(imu.get_scaled_rotation());
 
-  if (imuRaw == infinity()) {
-    // printf("IMU not calibrated.\n");
+  // the IMU reads infinity while disconnected or calibrating
+  if (!std::isfinite(imuRaw)) {
+    anchored = false;
+    return;
+  }
+
+  // first update, or first reading after an IMU dropout: re-anchor instead of
+  // integrating across the gap (rotation restarts after a reconnect)
+  if (!anchored) {
+    prevVertical = verticalRaw;
+    prevHorizontal = horizontalRaw;
+    prevImu = imuRaw;
+    anchored = true;
     return;
   }
 
@@ -158,10 +184,23 @@ void Odometry::updateDrivetrain() {
   float leftRaw = leftMotors->getDistanceTraveled();
   float rightRaw = rightMotors->getDistanceTraveled();
 
-  float imuRaw = degToRad(reduce_negative_180_to_180(imu.get_scaled_rotation()));
+  // difference the raw accumulated rotation; wrapping it first would corrupt
+  // the delta whenever the accumulated rotation crosses +/-180
+  float imuRaw = degToRad(imu.get_scaled_rotation());
 
-  if (imuRaw == infinity()) {
-    // printf("IMU not calibrated.\n");
+  // the IMU reads infinity while disconnected or calibrating
+  if (!std::isfinite(imuRaw)) {
+    anchored = false;
+    return;
+  }
+
+  // first update, or first reading after an IMU dropout: re-anchor instead of
+  // integrating across the gap (rotation restarts after a reconnect)
+  if (!anchored) {
+    prevLeft = leftRaw;
+    prevRight = rightRaw;
+    prevImu = imuRaw;
+    anchored = true;
     return;
   }
 
@@ -208,19 +247,7 @@ void Odometry::updateDrivetrain() {
 void Odometry::run() {
   if (trackingTask == nullptr) {
     trackingTask = new pros::Task{[&] {
-      if (type == VERTICAL_ONLY) {
-        prevVertical = vertical->getDistanceTraveled();
-        prevHorizontal = 0;
-      } else if (type == VERTICAL_HORIZONTAL) {
-        prevVertical = vertical->getDistanceTraveled();
-        prevHorizontal = horizontal->getDistanceTraveled();
-      } else if (type == DRIVETRAIN) {
-        prevLeft = leftMotors->getDistanceTraveled();
-        prevRight = rightMotors->getDistanceTraveled();
-      }
-      prevImu = degToRad(reduce_negative_180_to_180(imu.get_scaled_rotation()));
-
-      pros::delay(10);
+      // the first update anchors the previous sensor values
       uint32_t last = pros::c::millis();
       while (true) {
         if (type == VERTICAL_ONLY) {

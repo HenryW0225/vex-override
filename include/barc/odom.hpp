@@ -36,6 +36,10 @@ private:
 
   float prevImu = 0;
 
+  // false until the first valid IMU reading, and after an IMU dropout; the
+  // update functions re-anchor the previous sensor values before integrating
+  bool anchored = false;
+
   Pose odomPose = {0, 0, 0};
 
   pros::Task *trackingTask = nullptr;
