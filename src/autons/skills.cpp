@@ -23,7 +23,6 @@ void auton::skills() {
   const barc::Pose pose = chassis.getOdometry().getPose();
   const float alignedHeading = color == barc::BLUE ? 270.0f : 90.0f;
   chassis.getOdometry().setPose({pose.x, pose.y, alignedHeading}, false);
-  pros::delay(100);
   logMessage(barc::INFO, "\n[LEFT CLOSE 2PIN] Heading reset: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // Reset position
@@ -35,31 +34,31 @@ void auton::skills() {
   logMessage(barc::INFO, "\n[LEFT CLOSE 2PIN] Odom x,y reset: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // Score preload.
-  chassis.turnToPoint(-47, -23.25, {.forwards = false, .voltMax = 100, .exitRange = 0.1, .timeout = 1500})
+  chassis.turnToPoint(-48, -24, {.forwards = false, .voltMax = 100, .voltMin = 10, .exitRange = 0.1, .timeout = 1500})
       .waitUntilDone();
-  chassis.moveDistance(-10, {.forwards = false, .voltMax = 100, .exitRange = 1, .timeout = 1000}).waitUntilDone();
+  chassis.moveDistance(-9, {.forwards = false, .voltMax = 100, .voltMin = 10, .exitRange = 1, .timeout = 1000})
+      .waitUntilDone();
   pros::delay(50);
   logMessage(barc::INFO, "\n[LEFT CLOSE 2PIN] Preload scored: %.3f seconds\n\n", overallStopwatch.get() / 1000.0);
 
   // Move to pick up yellow pin and cup
-  chassis.moveDistance(12, {.voltMax = 100, .exitRange = 1.0, .timeout = 1000}).waitUntilDone();
-  pros::delay(250);
-  chassis.turnToPoint(-56, -38, {.forwards = false, .voltMax = 100, .exitRange = 1, .timeout = 1000}).waitUntilDone();
-  chassis.moveToPoint(-56, -38, {.forwards = false, .voltMax = 100, .exitRange = 1, .timeout = 2000}).waitUntilDone();
-  pros::delay(300);
-  chassis.turnToPoint(-47, -47, {.forwards = false, .voltMax = 100, .exitRange = 0.25, .timeout = 1250})
+  chassis.moveDistance(10, {.voltMax = 100, .voltMin = 10, .exitRange = 1.0, .timeout = 1000}).waitUntilDone();
+  chassis.turnToPoint(-58, -38, {.forwards = false, .voltMax = 100, .voltMin = 10, .exitRange = 1, .timeout = 1000})
       .waitUntilDone();
-  chassis.moveDistance(-6, {.forwards = false, .voltMax = 100, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
+  chassis.moveToPoint(-58, -38, {.forwards = false, .voltMax = 100, .voltMin = 10, .exitRange = 1, .timeout = 2000})
+      .waitUntilDone();
+  chassis.turnToPoint(-48, -48, {.forwards = false, .voltMax = 100, .voltMin = 10, .exitRange = 0.25, .timeout = 1250})
+      .waitUntilDone();
+  chassis.moveDistance(-5.5, {.forwards = false, .voltMax = 100, .voltMin = 10, .exitRange = 0.25, .timeout = 1000})
+      .waitUntilDone();
   chassis.waitUntilDone();
   pros::delay(150);
 
   chassis
       .turnToPoint(-47, -23.25, {.forwards = false, .voltMax = 100, .voltMin = 10, .exitRange = 0.25, .timeout = 1250})
       .waitUntilDone();
+  chassis.moveDistance(-11, {.forwards = false, .voltMax = 100, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
   pros::delay(150);
-  chassis.moveToPoint(-47, -23.25, {.forwards = false, .voltMax = 100, .exitRange = 0.25, .timeout = 1000})
-      .waitUntilDone();
-  pros::delay(300);
 
   chassis.moveDistance(4, {.voltMax = 100, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
 
