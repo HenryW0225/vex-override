@@ -6,18 +6,13 @@ namespace barc {
 
 class Intake {
 public:
-  explicit Intake(pros::Motor &motor);
+  Intake(pros::Motor &motor) : motor(motor) {};
 
-  void initialize();
-  void forward();
-  void forward(int percent = 100);
-  void reverse();
-  void stop();
+  void move(int voltage) { motor.move_voltage(voltage); }
+  void setBrakeMode(pros::motor_brake_mode_e_t mode) { motor.set_brake_mode(mode); }
 
 private:
   pros::Motor &motor;
-
-  static constexpr int SPEED = 600;
 };
 
 } // namespace barc

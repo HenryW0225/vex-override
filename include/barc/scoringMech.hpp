@@ -9,7 +9,7 @@ namespace barc {
 
 class ScoringMech {
 public:
-  ScoringMech(pros::Motor cascadeMotors, pros::Motor cascadeRight, pros::Motor intakeMotor, barc::Piston clawPistonPort,
+  ScoringMech(pros::Motor cascadeLeft, pros::Motor cascadeRight, pros::Motor intakeMotor, barc::Piston clawPistonPort,
               barc::Piston raisePistonPort);
 
   void moveCascade(int voltage);
