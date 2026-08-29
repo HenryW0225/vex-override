@@ -162,6 +162,15 @@ void opcontrol() {
 
     chassis.arcade(leftY, leftX);
 
+    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
+      scoringMech.moveCascadeUp();
+    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
+      scoringMech.moveCascadeDown();
+    } else {
+      scoringMech.stopCascade();
+    }
+    scoringMech.moveCascade();
+
     pros::c::task_delay_until(&last, 10);
   }
 }
