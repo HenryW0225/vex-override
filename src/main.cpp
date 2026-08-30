@@ -37,6 +37,8 @@ void initialize() {
 
   chassis.getOdometry().run();
   chassis.run();
+
+  scoringMech.initialize();
 }
 
 /**
@@ -153,8 +155,7 @@ void opcontrol() {
   uint32_t last = pros::c::millis();
 
   // test::distanceResetTest(chassis, chassis.getOdometry(), distanceReset, controller);
-  // scoringMech.callibrate(controller);
-  test::trackDistanceDriverControl(chassis, chassis.getOdometry(), controller);
+  // test::trackDistanceDriverControl(chassis, chassis.getOdometry(), controller);
 
   while (true) {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);

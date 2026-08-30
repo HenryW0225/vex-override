@@ -153,7 +153,6 @@ pros::Motor cascadeLeft{CASCADE_LEFT_PORT, pros::MotorGears::blue, pros::MotorUn
 pros::Motor cascadeRight{CASCADE_RIGHT_PORT, pros::MotorGears::blue, pros::MotorUnits::degrees};
 
 pros::Motor intakeMotor{INTAKE_MOTOR, pros::MotorGears::blue, pros::MotorUnits::degrees};
-Intake intake{intakeMotor};
 
 barc::Piston clawPiston{{CLAW_PISTON}};
 barc::Piston raisePiston{{RAISE_PISTON}};

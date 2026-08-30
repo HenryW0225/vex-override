@@ -37,7 +37,6 @@ void auton::skills() {
 
   // Collect pin
   chassis.moveToPoint(15, -26, {.voltMax = 100, .voltMin = 10, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
-  intake.forward(65);
   chassis.moveDistance(10, {.voltMax = 100, .voltMin = 10, .exitRange = 0.25, .timeout = 1000}).waitUntilDone();
   pros::delay(100);
 
@@ -45,21 +44,17 @@ void auton::skills() {
   chassis.moveToPoint(2.5, -40, {.forwards = false, .voltMax = 100, .voltMin = 10, .exitRange = 1, .timeout = 1000})
       .waitUntilDone();
   chassis.turnToPoint(2.5, -12, {.voltMax = 100, .voltMin = 10, .exitRange = 1, .timeout = 1000}).waitUntilDone();
-  intake.forward(100);
   chassis.moveToPoint(2.5, -28, {.voltMax = 100, .voltMin = 25, .exitRange = 1, .timeout = 1000}).waitUntilDone();
   pros::delay(300);
   chassis.moveToPoint(2.5, -22, {.voltMax = 60, .voltMin = 10, .exitRange = 1, .timeout = 1000}).waitUntilDone();
   pros::delay(250);
-  intake.reverse();
   pros::delay(100);
-  intake.forward(100);
   pros::delay(500);
 
   // Score pin and cup
   chassis.turnToPoint(20.5, -43, {.forwards = false, .voltMax = 100, .voltMin = 10, .exitRange = 0.5, .timeout = 1000})
       .waitUntilDone();
   pros::delay(50);
-  intake.stop();
   chassis.moveToPoint(20.5, -43, {.forwards = false, .voltMax = 100, .voltMin = 10, .exitRange = 0.1, .timeout = 1250})
       .waitUntilDone();
   pros::delay(75);
