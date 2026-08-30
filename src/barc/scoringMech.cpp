@@ -1,28 +1,39 @@
 #include "scoringMech.hpp"
-#include "algorithm"
 #include "barc/log.hpp"
+#include "pros/misc.hpp"
+#include <algorithm>
+#include <cmath>
 
 using namespace std;
-
 using namespace barc;
 
-const int cascadeTop = 3250;
+const int cascadeTop = 3340;
 const int cascadeUpTaperZone = 100;
-const int cascadeDownTaperZone = 400;
-const int cascadeBottomLimit = 2;
-const int cascadeTopReleaseZone = 100;
 const int cascadeUpMax = 12000;
 const int cascadeUpMin = 8000;
-const int cascadeDownMax = 10500;
-const int cascadeDownMin = 850;
 const int cascadeUpStep = 1000;
+const int cascadeDownTaperZone = 400;
+const int cascadeDownMax = 8000;
+const int cascadeDownMin = 850;
 const int cascadeDownStep = 350;
-const int cascadeOffsetDeadband = 100;
-const int cascadeOffsetGain = 4;
+const int cascadeBottomLimit = 30;
+const int cascadeTopReleaseZone = 100;
 const int cascadeBalanceZone = 400;
+const int cascadeStallRpm = 50;
+const int cascadeStallCycles = 10;
 const int cascadeBalanceDeadband = 10;
 const int cascadeBalanceGain = 12;
 const int cascadeOffsetMax = 1500;
+
+static int downLimitFor(double position) {
+  if (position <= cascadeBottomLimit) {
+    return 0;
+  }
+  if (position >= cascadeDownTaperZone) {
+    return -cascadeDownMax;
+  }
+  return -int(cascadeDownMin + position / cascadeDownTaperZone * (cascadeDownMax - cascadeDownMin));
+}
 
 ScoringMech::ScoringMech(pros::Motor cascadeLeft, pros::Motor cascadeRight, pros::Motor intakeMotor,
                          barc::Piston clawPiston, barc::Piston raisePiston)
@@ -37,78 +48,94 @@ void ScoringMech::initialize() {
   cascadeLeft.tare_position();
   cascadeRight.tare_position();
 
-  logMessage(DEBUG, "[cascade] ms,Lpos,Rpos,error,correction,target,Lrpm,Rrpm,LmA,RmA,LmV,RmV,LW,RW,LNm,RNm,Leff,Reff,"
-                    "LtempC,RtempC\n");
+  logMessage(DEBUG,
+             "CASCADE_CONFIG,port5_side=RIGHT,port6_side=LEFT,control=voltage,top_deg=%d,up_taper_deg=%d,"
+             "up_max_mV=%d,up_min_mV=%d,up_step_mV=%d,down_taper_deg=%d,down_max_mV=%d,down_min_mV=%d,"
+             "down_step_mV=%d,bottom_stop_deg=%d,balance_zone_deg=%d,"
+             "stall_rpm=%d,stall_cycles=%d,balance_deadband_deg=%d,balance_kp=%d,offset_max_mV=%d,"
+             "telemetry_interval_ms=250\n",
+             cascadeTop, cascadeUpTaperZone, cascadeUpMax, cascadeUpMin, cascadeUpStep, cascadeDownTaperZone,
+             cascadeDownMax, cascadeDownMin, cascadeDownStep, cascadeBottomLimit, cascadeBalanceZone,
+             cascadeStallRpm, cascadeStallCycles, cascadeBalanceDeadband, cascadeBalanceGain, cascadeOffsetMax);
 
-  logMessage(DEBUG, "[cascade] initialize\n");
+  logMessage(DEBUG, "CASCADE_HEADER,time_ms,mode,target_mV,right_cmd_mV,left_cmd_mV,right_pos_deg,left_pos_deg,"
+                    "average_pos_deg,spool_offset_deg,correction_mV,right_rpm,left_rpm,right_current_mA,"
+                    "left_current_mA,right_voltage_mV,left_voltage_mV,right_power_W,left_power_W,right_torque_Nm,"
+                    "left_torque_Nm,right_eff_pct,left_eff_pct,right_temp_C,left_temp_C,battery_mV\n");
 }
+
 void ScoringMech::moveIntake(int voltage) { intake.move(voltage); }
 
 void ScoringMech::moveCascadeUp() {
-  const double position = max(cascadeLeft.get_position(), cascadeRight.get_position());
+  const double position = (cascadeLeft.get_position() + cascadeRight.get_position()) / 2;
 
   int limit = cascadeUpMax;
   if (position > cascadeTop - cascadeUpTaperZone) {
     limit = cascadeUpMin + int((cascadeTop - position) / cascadeUpTaperZone * (cascadeUpMax - cascadeUpMin));
   }
+
+  static int stallCycles = 0;
+  const bool slow =
+      fabs((cascadeLeft.get_actual_velocity() + cascadeRight.get_actual_velocity()) / 2) < cascadeStallRpm;
+  stallCycles = (position > cascadeTop - cascadeUpTaperZone && slow) ? stallCycles + 1 : 0;
+
   static bool atTop = false;
-  if (position >= cascadeTop) {
+  if (position >= cascadeTop || stallCycles >= cascadeStallCycles) {
     atTop = true;
   } else if (position < cascadeTop - cascadeTopReleaseZone) {
     atTop = false;
+    stallCycles = 0;
   }
-  if (atTop) {
-    limit = 0;
-  }
-  limit = max(limit, 0);
 
-  targetCascadeVoltage = min(targetCascadeVoltage + cascadeUpStep, limit);
+  targetCascadeVoltage = min(targetCascadeVoltage + cascadeUpStep, atTop ? 0 : max(limit, 0));
 }
 
 void ScoringMech::moveCascadeDown() {
-  const double position = min(cascadeLeft.get_position(), cascadeRight.get_position());
-
-  int limit = -cascadeDownMax;
-  if (position < cascadeDownTaperZone) {
-    limit = -int(cascadeDownMin + position / cascadeDownTaperZone * (cascadeDownMax - cascadeDownMin));
-  }
-  if (position <= cascadeBottomLimit) {
-    limit = 0;
-  }
-
-  targetCascadeVoltage = max(targetCascadeVoltage - cascadeDownStep, limit);
+  const double position = max(cascadeLeft.get_position(), cascadeRight.get_position());
+  targetCascadeVoltage = max(targetCascadeVoltage - cascadeDownStep, downLimitFor(position));
 }
 
-void ScoringMech::stopCascade() {
-  targetCascadeVoltage *= 0.8;
-}
+void ScoringMech::stopCascade() { targetCascadeVoltage *= 0.8; }
 
 void ScoringMech::moveCascade() {
   const double leftPosition = cascadeLeft.get_position();
   const double rightPosition = cascadeRight.get_position();
   const double error = rightPosition - leftPosition;
-
-  const bool balancing = (leftPosition + rightPosition) / 2 < cascadeBalanceZone;
-  const int deadband = balancing ? cascadeBalanceDeadband : cascadeOffsetDeadband;
-  const int gain = balancing ? cascadeBalanceGain : cascadeOffsetGain;
+  const double average = (leftPosition + rightPosition) / 2;
+  const bool balancing = average < cascadeBalanceZone;
 
   int correction = 0;
-  if (error > deadband) {
-    correction = min(int((error - deadband) * gain), cascadeOffsetMax);
-  } else if (error < -deadband) {
-    correction = max(int((error + deadband) * gain), -cascadeOffsetMax);
+  if (balancing && error > cascadeBalanceDeadband) {
+    correction = min(int((error - cascadeBalanceDeadband) * cascadeBalanceGain), cascadeOffsetMax);
+  } else if (balancing && error < -cascadeBalanceDeadband) {
+    correction = max(int((error + cascadeBalanceDeadband) * cascadeBalanceGain), -cascadeOffsetMax);
+  }
+
+  const int low = min(targetCascadeVoltage, 0);
+  const int high = max(targetCascadeVoltage, 0);
+  int left = clamp(targetCascadeVoltage + correction, low, high);
+  int right = clamp(targetCascadeVoltage - correction, low, high);
+  if (targetCascadeVoltage < 0) {
+    left = max(left, downLimitFor(leftPosition));
+    right = max(right, downLimitFor(rightPosition));
   }
 
   static int logCounter = 0;
   if (++logCounter >= 25) {
     logCounter = 0;
-    logMessage(DEBUG, "[cascade] %u,%.0f,%.0f,%.0f,%d,%d,%.0f,%.0f,%d,%d,%d,%d,%.2f,%.2f,%.2f,%.2f,%.0f,%.0f,%.0f,%.0f\n",
-               pros::millis(), leftPosition, rightPosition, error, correction, targetCascadeVoltage,
-               cascadeLeft.get_actual_velocity(), cascadeRight.get_actual_velocity(), cascadeLeft.get_current_draw(),
-               cascadeRight.get_current_draw(), cascadeLeft.get_voltage(), cascadeRight.get_voltage(),
-               cascadeLeft.get_power(), cascadeRight.get_power(), cascadeLeft.get_torque(), cascadeRight.get_torque(),
-               cascadeLeft.get_efficiency(), cascadeRight.get_efficiency(), cascadeLeft.get_temperature(),
-               cascadeRight.get_temperature());
+    const char *mode = targetCascadeVoltage > 0   ? "UP"
+                       : targetCascadeVoltage < 0 ? "DOWN"
+                       : average <= cascadeBalanceZone ? "BOTTOM_BRAKE"
+                                                       : "HOLD";
+    logMessage(DEBUG,
+               "CASCADE_DATA,%u,%s,%d,%d,%d,%.1f,%.1f,%.1f,%.1f,%d,%.1f,%.1f,%d,%d,%d,%d,%.2f,%.2f,%.2f,%.2f,"
+               "%.0f,%.0f,%.1f,%.1f,%d\n",
+               pros::millis(), mode, targetCascadeVoltage, right, left, rightPosition, leftPosition, average, error,
+               correction, cascadeRight.get_actual_velocity(), cascadeLeft.get_actual_velocity(),
+               cascadeRight.get_current_draw(), cascadeLeft.get_current_draw(), cascadeRight.get_voltage(),
+               cascadeLeft.get_voltage(), cascadeRight.get_power(), cascadeLeft.get_power(), cascadeRight.get_torque(),
+               cascadeLeft.get_torque(), cascadeRight.get_efficiency(), cascadeLeft.get_efficiency(),
+               cascadeRight.get_temperature(), cascadeLeft.get_temperature(), pros::battery::get_voltage());
   }
 
   static bool holding = false;
@@ -126,8 +153,14 @@ void ScoringMech::moveCascade() {
     return;
   }
 
-  const int low = min(targetCascadeVoltage, 0);
-  const int high = max(targetCascadeVoltage, 0);
-  cascadeLeft.move_voltage(clamp(targetCascadeVoltage + correction, low, high));
-  cascadeRight.move_voltage(clamp(targetCascadeVoltage - correction, low, high));
+  if (left == 0) {
+    cascadeLeft.brake();
+  } else {
+    cascadeLeft.move_voltage(left);
+  }
+  if (right == 0) {
+    cascadeRight.brake();
+  } else {
+    cascadeRight.move_voltage(right);
+  }
 }
