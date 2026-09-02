@@ -1,7 +1,7 @@
 {
   "py/object": "pros.conductor.project.Project",
   "py/state": {
-    "project_name": "Speedway",
+    "project_name": "Speedway :P",
     "target": "v5",
     "templates": {
       "kernel": {

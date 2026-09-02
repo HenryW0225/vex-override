@@ -27,6 +27,9 @@ void initialize() {
 
   logMessage(INFO, "Program start.\n");
 
+  leftMotors.set_gearing({pros::MotorGears::blue, pros::MotorGears::blue, pros::MotorGears::green});
+  rightMotors.set_gearing({pros::MotorGears::blue, pros::MotorGears::blue, pros::MotorGears::green});
+
   imu.reset();
   while (imu.is_calibrating()) {
     pros::delay(50);
@@ -163,9 +166,9 @@ void opcontrol() {
 
     chassis.arcade(leftY, leftX);
 
-    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
+    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
       scoringMech.moveCascadeUp();
-    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
+    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
       scoringMech.moveCascadeDown();
     } else {
       scoringMech.stopCascade();

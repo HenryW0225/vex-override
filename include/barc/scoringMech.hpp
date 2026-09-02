@@ -20,7 +20,8 @@ public:
   void stopCascade();
   void moveCascade();
 
-  int targetCascadeVoltage;
+  int targetCascadeVelocity = 0;
+  int targetCascadeVoltage = 0;
 
 private:
   pros::Motor cascadeLeft;

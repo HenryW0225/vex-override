@@ -21,20 +21,21 @@ pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
 // left side of drivetrain motors (negative means reversed)
 
-#define LEFT_MOTOR_PORT_F -18
-#define LEFT_MOTOR_PORT_B -17
-// #define LEFT_MOTOR_PORT_5W -19
+#define LEFT_MOTOR_PORT_F -19
+#define LEFT_MOTOR_PORT_B -18
+#define LEFT_MOTOR_PORT_5W -20
 
-pros::MotorGroup leftMotors{{LEFT_MOTOR_PORT_F, LEFT_MOTOR_PORT_B}, pros::MotorGears::blue, pros::MotorUnits::degrees};
+pros::MotorGroup leftMotors{
+    {LEFT_MOTOR_PORT_F, LEFT_MOTOR_PORT_B, LEFT_MOTOR_PORT_5W}, pros::MotorGears::blue, pros::MotorUnits::degrees};
 
 // right side of drivetrain motors
 
 #define RIGHT_MOTOR_PORT_F 9
 #define RIGHT_MOTOR_PORT_B 8
-// #define RIGHT_MOTOR_PORT_5W 10
+#define RIGHT_MOTOR_PORT_5W 10
 
 pros::MotorGroup rightMotors{
-    {RIGHT_MOTOR_PORT_F, RIGHT_MOTOR_PORT_B}, pros::MotorGears::blue, pros::MotorUnits::degrees};
+    {RIGHT_MOTOR_PORT_F, RIGHT_MOTOR_PORT_B, RIGHT_MOTOR_PORT_5W}, pros::MotorGears::blue, pros::MotorUnits::degrees};
 
 // vertical odometry wheel port, diameter, and distance
 
@@ -45,7 +46,7 @@ pros::MotorGroup rightMotors{
 pros::Rotation vertical{VERTICAL_PORT};
 TrackingWheel verticalWheel{&vertical, VERTICAL_WHEEL_DIAMETER, VERTICAL_DISTANCE};
 
-#define HORIZONTAL_PORT 20
+#define HORIZONTAL_PORT 100
 #define HORIZONTAL_WHEEL_DIAMETER 2
 #define HORIZONTAL_DISTANCE -0.75
 
@@ -54,7 +55,7 @@ TrackingWheel horizontalWheel{&horizontal, HORIZONTAL_WHEEL_DIAMETER, HORIZONTAL
 
 // inertial sensor (IMU_SCALE is how much the imu reports when the robot spins 360 deg)
 
-#define IMU_PORT 16
+#define IMU_PORT 0
 #define IMU_SCALE 359.4
 // #define IMU_SCALE 360.0   // testing
 
@@ -140,8 +141,8 @@ Chassis chassis{
 
 // scoring mechanism configuration
 
-#define CASCADE_LEFT_PORT -6
-#define CASCADE_RIGHT_PORT 5
+#define CASCADE_LEFT_PORT -16
+#define CASCADE_RIGHT_PORT 17
 
 #define INTAKE_MOTOR 7
 
@@ -162,8 +163,8 @@ barc::ScoringMech scoringMech{cascadeLeft, cascadeRight, intakeMotor, clawPiston
 // distance resets
 
 pros::Distance front_sensor{3};
-pros::Distance left_sensor{19};
-pros::Distance right_sensor{10};
+pros::Distance left_sensor{100};
+pros::Distance right_sensor{100};
 pros::Distance back_sensor{2};
 
 double distanceFrontOffsetX = -6.02;
