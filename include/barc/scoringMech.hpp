@@ -20,6 +20,9 @@ public:
   void stopCascade();
   void moveCascade();
 
+  void toggleClaw();
+  void toggleRaise();
+
   int targetCascadeVelocity = 0;
   int targetCascadeVoltage = 0;
 

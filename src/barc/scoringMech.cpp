@@ -70,6 +70,10 @@ void ScoringMech::initialize() {
 
 void ScoringMech::moveIntake(int voltage) { intake.move(voltage); }
 
+void ScoringMech::toggleClaw() { clawPiston.toggle(); }
+
+void ScoringMech::toggleRaise() { raisePiston.toggle(); }
+
 void ScoringMech::moveCascadeUp() {
   const double position = (cascadeLeft.get_position() + cascadeRight.get_position()) / 2;
 
