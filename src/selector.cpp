@@ -17,24 +17,10 @@ void refresh_all_buttons() {
   }
 
   int selectedAutonButton = 2;
-  if (autonType == LEFT_CLOSE_2PIN) {
-    selectedAutonButton = 9;
-  } else if (autonType == LEFT_3PIN) {
-    selectedAutonButton = 10;
-  } else if (autonType == RIGHT_CLOSE_2PIN) {
-    selectedAutonButton = 11;
-  } else if (autonType == RIGHT_3PIN) {
-    selectedAutonButton = 12;
-  } else if (autonType == RIGHT_FAR_2PIN) {
+  if (autonType == SKILLS) {
     selectedAutonButton = 3;
-  } else if (autonType == LEFT_ELIMS) {
-    selectedAutonButton = 4;
-  } else if (autonType == RIGHT_ELIMS) {
-    selectedAutonButton = 5;
-  } else if (autonType == SKILLS) {
-    selectedAutonButton = 6;
   } else if (autonType == DRIVE_TEST) {
-    selectedAutonButton = 7;
+    selectedAutonButton = 4;
   }
   lv_style_set_border_color(button_map.at(selectedAutonButton).style, lv_color_hex(0x39FF14));
   lv_style_set_text_color(button_map.at(selectedAutonButton).style, lv_color_hex(0x39FF14));
@@ -62,36 +48,13 @@ static void event_handler(lv_event_t *e) {
       color = BLUE;
       break;
     case 2:
-      autonType = LEFT_FAR_2PIN;
+      autonType = LEFT_SWP;
       break;
     case 3:
-      autonType = RIGHT_FAR_2PIN;
-      break;
-    case 4:
-      autonType = LEFT_ELIMS;
-      break;
-    case 5:
-      autonType = RIGHT_ELIMS;
-      break;
-    case 6:
       autonType = SKILLS;
       break;
-    case 7:
+    case 4:
       autonType = DRIVE_TEST;
-      break;
-    case 8:
-      break;
-    case 9:
-      autonType = LEFT_CLOSE_2PIN;
-      break;
-    case 10:
-      autonType = LEFT_3PIN;
-      break;
-    case 11:
-      autonType = RIGHT_CLOSE_2PIN;
-      break;
-    case 12:
-      autonType = RIGHT_3PIN;
       break;
     }
 
@@ -125,20 +88,10 @@ void lvgl_screen_init() {
   create_button("Red", 120, 30, 5, 5);
   create_button("Blue", 120, 30, 135, 5);
 
-  create_button("Left Far 2pin", 120, 40, 5, 50);
-  create_button("Right Far 2pin", 120, 40, 135, 50);
+  create_button("Left SWP", 120, 40, 5, 50);
+  create_button("Skills", 120, 40, 135, 50);
 
-  create_button("Left Elims", 120, 40, 5, 95);
-  create_button("Right Elims", 120, 40, 135, 95);
-
-  create_button("Skills", 120, 40, 5, 140);
-  create_button("Drive Test", 120, 40, 135, 140);
-
-  create_button("Claw Pneumatic", 250, 40, 5, 185);
-  create_button("Left Close 2pin", 120, 40, 265, 50);
-  create_button("Left 3pin", 120, 40, 265, 95);
-  create_button("Right Close 2pin", 120, 40, 265, 140);
-  create_button("Right 3pin", 120, 40, 265, 185);
+  create_button("Drive Test", 120, 40, 5, 95);
 
   refresh_all_buttons();
 }

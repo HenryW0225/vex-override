@@ -79,22 +79,8 @@ void autonomous() {
   overallStopwatch.reset();
 
   logMessage(INFO, "Battery Level: %.0lf%%\n", pros::battery::get_capacity());
-  if (autonType == LEFT_FAR_2PIN) {
-    logMessage(INFO, "Autonomous Type: %s Left Far 2pin\n", color == RED ? "Red" : "Blue");
-  } else if (autonType == LEFT_CLOSE_2PIN) {
-    logMessage(INFO, "Autonomous Type: %s Left Close 2pin\n", color == RED ? "Red" : "Blue");
-  } else if (autonType == LEFT_3PIN) {
-    logMessage(INFO, "Autonomous Type: %s Left 3pin\n", color == RED ? "Red" : "Blue");
-  } else if (autonType == RIGHT_FAR_2PIN) {
-    logMessage(INFO, "Autonomous Type: %s Right Far 2pin\n", color == RED ? "Red" : "Blue");
-  } else if (autonType == RIGHT_CLOSE_2PIN) {
-    logMessage(INFO, "Autonomous Type: %s Right Close 2pin\n", color == RED ? "Red" : "Blue");
-  } else if (autonType == RIGHT_3PIN) {
-    logMessage(INFO, "Autonomous Type: %s Right 3pin\n", color == RED ? "Red" : "Blue");
-  } else if (autonType == LEFT_ELIMS) {
-    logMessage(INFO, "Autonomous Type: %s Left Elims\n", color == RED ? "Red" : "Blue");
-  } else if (autonType == RIGHT_ELIMS) {
-    logMessage(INFO, "Autonomous Type: %s Right Elims\n", color == RED ? "Red" : "Blue");
+  if (autonType == LEFT_SWP) {
+    logMessage(INFO, "Autonomous Type: %s Left SWP\n", color == RED ? "Red" : "Blue");
   } else if (autonType == SKILLS) {
     logMessage(INFO, "Autonomous Type: Skills\n");
   } else {
@@ -104,22 +90,8 @@ void autonomous() {
   chassis.setMovementsEnabled(true);
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
 
-  if (autonType == LEFT_FAR_2PIN) {
-    auton::leftFar2pin();
-  } else if (autonType == LEFT_CLOSE_2PIN) {
-    auton::leftClose2pin();
-  } else if (autonType == LEFT_3PIN) {
-    auton::left3pin();
-  } else if (autonType == RIGHT_FAR_2PIN) {
-    auton::rightFar2pin();
-  } else if (autonType == RIGHT_CLOSE_2PIN) {
-    auton::rightClose2pin();
-  } else if (autonType == RIGHT_3PIN) {
-    auton::right3pin();
-  } else if (autonType == LEFT_ELIMS) {
-    auton::leftElimAlt();
-  } else if (autonType == RIGHT_ELIMS) {
-    auton::rightElims();
+  if (autonType == LEFT_SWP) {
+    auton::leftSwp();
   } else if (autonType == SKILLS) {
     auton::skills();
   } else if (autonType == DRIVE_TEST) {
@@ -175,11 +147,22 @@ void opcontrol() {
     }
     scoringMech.moveCascade();
 
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
+      scoringMech.moveToLoad();
+    }
     if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
       scoringMech.toggleClaw();
     }
     if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
       scoringMech.toggleRaise();
+    }
+
+    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
+      scoringMech.moveIntake(12000);
+    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
+      scoringMech.moveIntake(-12000);
+    } else {
+      scoringMech.moveIntake(0);
     }
 
     pros::c::task_delay_until(&last, 10);

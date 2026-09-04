@@ -23,7 +23,7 @@ pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
 #define LEFT_MOTOR_PORT_F -19
 #define LEFT_MOTOR_PORT_B -18
-#define LEFT_MOTOR_PORT_5W -20
+#define LEFT_MOTOR_PORT_5W 20
 
 pros::MotorGroup leftMotors{
     {LEFT_MOTOR_PORT_F, LEFT_MOTOR_PORT_B, LEFT_MOTOR_PORT_5W}, pros::MotorGears::blue, pros::MotorUnits::degrees};
@@ -32,7 +32,7 @@ pros::MotorGroup leftMotors{
 
 #define RIGHT_MOTOR_PORT_F 9
 #define RIGHT_MOTOR_PORT_B 8
-#define RIGHT_MOTOR_PORT_5W 10
+#define RIGHT_MOTOR_PORT_5W -10
 
 pros::MotorGroup rightMotors{
     {RIGHT_MOTOR_PORT_F, RIGHT_MOTOR_PORT_B, RIGHT_MOTOR_PORT_5W}, pros::MotorGears::blue, pros::MotorUnits::degrees};
@@ -144,11 +144,11 @@ Chassis chassis{
 #define CASCADE_LEFT_PORT -16
 #define CASCADE_RIGHT_PORT 17
 
-#define INTAKE_MOTOR 7
+#define INTAKE_MOTOR 15
 
-#define CLAW_PISTON 'A'
+#define CLAW_PISTON 'G'
 
-#define RAISE_PISTON 'B'
+#define RAISE_PISTON 'H'
 
 pros::Motor cascadeLeft{CASCADE_LEFT_PORT, pros::MotorGears::blue, pros::MotorUnits::degrees};
 pros::Motor cascadeRight{CASCADE_RIGHT_PORT, pros::MotorGears::blue, pros::MotorUnits::degrees};

@@ -23,8 +23,20 @@ public:
   void toggleClaw();
   void toggleRaise();
 
+  void moveCascadeTo(int position);
+  void moveCascadeTo(int position, int maxRpm, int minRpm, double gain);
+  void moveToLoad();
+
   int targetCascadeVelocity = 0;
   int targetCascadeVoltage = 0;
+  int cascadeTargetPosition = 0;
+  bool cascadeAuto = false;
+  int cascadeAutoCycles = 0;
+  int cascadeLoadStage = 0;
+  int cascadeLoadStallCycles = 0;
+  int cascadeMoveMax = 0;
+  int cascadeMoveMin = 0;
+  double cascadeMoveK = 0;
 
 private:
   pros::Motor cascadeLeft;
