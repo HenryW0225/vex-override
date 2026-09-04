@@ -18,4 +18,8 @@ void auton::leftSwp() {
   scoringMech.moveCascadeTo(0);
   pros::delay(250);
   scoringMech.toggleClaw();
+  pros::delay(100);
+
+  // grab the pin + cup near the wall
+  chassis.moveToPoint(55, 15, {.voltMax = 120, .voltMin = 10, .exitRange = 1, .timeout = 600});
 }
