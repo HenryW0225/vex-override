@@ -39,23 +39,23 @@ pros::MotorGroup rightMotors{
 
 // vertical odometry wheel port, diameter, and distance
 
-#define VERTICAL_PORT -100
+#define VERTICAL_PORT -12
 #define VERTICAL_WHEEL_DIAMETER 2
-#define VERTICAL_DISTANCE -0.375
+#define VERTICAL_DISTANCE -0.094
 
 pros::Rotation vertical{VERTICAL_PORT};
 TrackingWheel verticalWheel{&vertical, VERTICAL_WHEEL_DIAMETER, VERTICAL_DISTANCE};
 
-#define HORIZONTAL_PORT 100
+#define HORIZONTAL_PORT 11
 #define HORIZONTAL_WHEEL_DIAMETER 2
-#define HORIZONTAL_DISTANCE -0.75
+#define HORIZONTAL_DISTANCE -2.625
 
 pros::Rotation horizontal{HORIZONTAL_PORT};
 TrackingWheel horizontalWheel{&horizontal, HORIZONTAL_WHEEL_DIAMETER, HORIZONTAL_DISTANCE};
 
 // inertial sensor (IMU_SCALE is how much the imu reports when the robot spins 360 deg)
 
-#define IMU_PORT 0
+#define IMU_PORT 13
 #define IMU_SCALE 359.4
 // #define IMU_SCALE 360.0   // testing
 
@@ -106,7 +106,7 @@ ExitCondition swingLargeExit{5, 300};
 
 // physical configuration of drivetrain
 
-const float trackWidth = 10.3125;
+const float trackWidth = 11.3125;
 const float wheelDiameter = 2.75;
 const float rpm = 450;
 const float slew = 10;
@@ -162,10 +162,10 @@ barc::ScoringMech scoringMech{cascadeLeft, cascadeRight, intakeMotor, clawPiston
 
 // distance resets
 
-pros::Distance front_sensor{3};
+pros::Distance front_sensor{100};
 pros::Distance left_sensor{100};
 pros::Distance right_sensor{100};
-pros::Distance back_sensor{2};
+pros::Distance back_sensor{100};
 
 double distanceFrontOffsetX = -6.02;
 double distanceFrontOffsetY = 0.850;
