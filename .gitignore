@@ -11,7 +11,7 @@ bin/
 .vscode/
 .cache/
 compile_commands.json
-temp.log
+*.log
 temp.errors
 *.ini
 .d/

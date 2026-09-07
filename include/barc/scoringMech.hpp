@@ -39,6 +39,16 @@ public:
   double cascadeMoveK = 0;
 
 private:
+  enum class CascadeBottomStage {
+    NORMAL,
+    BRAKING,
+    TENSIONING,
+  };
+
+  CascadeBottomStage cascadeBottomStage = CascadeBottomStage::NORMAL;
+  int cascadeBottomCycles = 0;
+  bool cascadeDownPressed = false;
+
   pros::Motor cascadeLeft;
   pros::Motor cascadeRight;
   Intake intake;
