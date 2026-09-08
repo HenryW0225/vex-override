@@ -33,7 +33,6 @@ public:
   bool cascadeAuto = false;
   int cascadeAutoCycles = 0;
   int cascadeLoadStage = 0;
-  int cascadeLoadStallCycles = 0;
   int cascadeMoveMax = 0;
   int cascadeMoveMin = 0;
   double cascadeMoveK = 0;
@@ -42,6 +41,7 @@ private:
   enum class CascadeBottomStage {
     NORMAL,
     BRAKING,
+    BALANCING,
     TENSIONING,
   };
 
