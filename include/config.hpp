@@ -2,7 +2,6 @@
 
 #include "barc/chassis.hpp"
 #include "barc/distanceReset.hpp"
-#include "barc/intake.hpp"
 #include "barc/scoringMech.hpp"
 #include "barc/stopwatch.h"
 #include "barc/trackingWheel.hpp"
@@ -35,18 +34,6 @@ extern barc::DynamicPID angularPID_120;
 extern barc::PID curvePID;
 extern barc::PID swingPID;
 
-extern barc::DynamicPID raisedlateralPID_2ft;
-extern barc::DynamicPID raisedlateralPID_4ft;
-extern barc::DynamicPID raisedAngularPID_15;
-extern barc::DynamicPID raisedAngularPID_30;
-extern barc::DynamicPID raisedAngularPID_45;
-extern barc::DynamicPID raisedAngularPID_60;
-extern barc::DynamicPID raisedAngularPID_90;
-extern barc::DynamicPID raisedAngularPID_120;
-extern barc::DynamicPID raisedAngularPID_180;
-extern barc::PID raisedSwingPID;
-extern barc::PID raisedCurvePID;
-
 
 // Exit conditions
 extern barc::ExitCondition angularSmallExit;
@@ -71,7 +58,6 @@ extern barc::Odometry horizontalDrivetrainOdometry;
 
 // Scoring mechanism
 
-extern barc::Intake intake;
 extern barc::ScoringMech scoringMech;
 
 // Distance resets

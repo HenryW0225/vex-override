@@ -110,9 +110,6 @@ void Odometry::updateVerticalOnly() {
     localY = 2 * sin(deltaImu / 2) * (deltaVertical / deltaImu + verticalOffset);
   }
 
-  // save previous pose
-  Pose prevPose = odomPose;
-
   // calculate global x and y
   odomPose.x += localY * sin(avgHeading);
   odomPose.y += localY * cos(avgHeading);
@@ -178,9 +175,6 @@ void Odometry::updateVerticalHorizontal() {
     localY = 2 * sin(deltaImu / 2) * (deltaVertical / deltaImu + verticalOffset);
   }
 
-  // save previous pose
-  Pose prevPose = odomPose;
-
   // calculate global x and y
   odomPose.x += localY * sin(avgHeading);
   odomPose.y += localY * cos(avgHeading);
@@ -244,9 +238,6 @@ void Odometry::updateDrivetrain() {
     double delta_local_y_right_in = 2 * sin(deltaImu / 2) * (deltaRight / deltaImu + rightOffset);
     localY = (delta_local_y_left_in + delta_local_y_right_in) / 2.0;
   }
-
-  // save previous pose
-  Pose prevPose = odomPose;
 
   // calculate global x and y
   odomPose.x += localY * sin(avgHeading);

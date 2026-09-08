@@ -252,7 +252,6 @@ void Chassis::moveToPoseInternal(Movement movement) {
   bool lateralSettled = false;
   bool prevSameSide = false;
   float prevLateralOut = 0; // previous lateral power
-  float prevAngularOut = 0; // previous angular power
 
   logMessage(DEBUG, "Starting movement to %f, %f, %f\n", movement.x, movement.y, movement.theta);
 
@@ -349,8 +348,6 @@ void Chassis::moveToPoseInternal(Movement movement) {
     if (!movement.forwards && -lateralOut < fabs(movement.voltMin) && lateralOut < 0)
       lateralOut = -fabs(movement.voltMin);
 
-    // update previous output
-    prevAngularOut = curveOut;
     prevLateralOut = lateralOut;
 
     // ratio the speeds to respect the max speed

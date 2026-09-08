@@ -11,7 +11,7 @@ float barc::sanitizeAngle(float angle, bool radians) {
 float barc::angleError(float target, float position, bool radians) {
   // bound angles from 0 to 2pi or 0 to 360
   target = sanitizeAngle(target, radians);
-  target = sanitizeAngle(target, radians);
+  position = sanitizeAngle(position, radians);
 
   const float max = radians ? 2 * M_PI : 360;
   const float rawError = target - position;

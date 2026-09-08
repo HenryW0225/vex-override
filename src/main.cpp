@@ -6,7 +6,6 @@
 #include "pros/misc.h"
 #include "pros/motors.h"
 #include "pros/rtos.hpp"
-#include <cmath>
 
 Stopwatch overallStopwatch{"general"};
 
@@ -124,6 +123,9 @@ void opcontrol() {
 
   logMessage(barc::INFO, "Driver control\n");
 
+  // an autonomous that ended mid-move would otherwise resume it under the driver
+  scoringMech.resetCascade();
+
   chassis.setMovementsEnabled(false);
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
 
@@ -142,6 +144,10 @@ void opcontrol() {
       scoringMech.moveCascadeUp();
     } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
       scoringMech.moveCascadeDown();
+    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_LEFT)) {
+      scoringMech.calibrateLeft();
+    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
+      scoringMech.calibrateRight();
     } else {
       scoringMech.stopCascade();
     }

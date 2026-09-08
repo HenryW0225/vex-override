@@ -11,10 +11,9 @@ public:
   void setName(std::string name);
   uint32_t get();
   void reset();
-  std::ostream &operator<<(std::ostream &out);
 
 private:
-  uint32_t startTime;
+  uint32_t startTime = 0;
   std::string name;
 };
 } // namespace barc

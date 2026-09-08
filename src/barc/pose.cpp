@@ -9,12 +9,6 @@ Pose::Pose(float x, float y, float theta) {
   this->theta = theta;
 }
 
-Pose::Pose(const Pose &other) {
-  this->x = other.x;
-  this->y = other.y;
-  this->theta = other.theta;
-}
-
 Pose Pose::operator+(const Pose &other) const { return Pose(this->x + other.x, this->y + other.y, this->theta); }
 
 Pose Pose::operator-(const Pose &other) const { return Pose(this->x - other.x, this->y - other.y, this->theta); }

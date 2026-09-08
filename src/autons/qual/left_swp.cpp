@@ -9,14 +9,15 @@ void auton::leftSwp() {
   // toggle the roller twice
   scoringMech.toggleRaise();
   scoringMech.moveCascadeTo(360);
-  scoringMech.moveIntake(200);
+  scoringMech.waitForCascade(1500);
+  scoringMech.moveIntake(12000);
   pros::delay(500);
   scoringMech.moveIntake(0);
 
   // score preload
   chassis.moveToPoint(52, 18, {.forwards = false, .voltMax = 120, .voltMin = 10, .exitRange = 1, .timeout = 600});
   scoringMech.moveCascadeTo(0);
-  pros::delay(250);
+  scoringMech.waitForCascade(1500);
   scoringMech.toggleClaw();
   pros::delay(100);
 
