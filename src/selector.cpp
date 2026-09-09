@@ -16,12 +16,7 @@ void refresh_all_buttons() {
     lv_style_set_text_color(button_map.at(1).style, lv_color_hex(0x00D2FF));
   }
 
-  int selectedAutonButton = 2;
-  if (autonType == SKILLS) {
-    selectedAutonButton = 3;
-  } else if (autonType == DRIVE_TEST) {
-    selectedAutonButton = 4;
-  }
+  const int selectedAutonButton = 2 + static_cast<int>(autonType);
   lv_style_set_border_color(button_map.at(selectedAutonButton).style, lv_color_hex(0x39FF14));
   lv_style_set_text_color(button_map.at(selectedAutonButton).style, lv_color_hex(0x39FF14));
 
@@ -37,29 +32,20 @@ static void event_handler(lv_event_t *e) {
   lv_event_code_t code = lv_event_get_code(e);
   lv_obj_t *obj = lv_event_get_target_obj(e);
 
-  if (code == LV_EVENT_CLICKED) {
-    int index = lv_obj_get_index(obj);
-
-    switch (index) {
-    case 0:
-      color = RED;
-      break;
-    case 1:
-      color = BLUE;
-      break;
-    case 2:
-      autonType = LEFT_SWP;
-      break;
-    case 3:
-      autonType = SKILLS;
-      break;
-    case 4:
-      autonType = DRIVE_TEST;
-      break;
-    }
-
-    refresh_all_buttons();
+  if (code != LV_EVENT_CLICKED) {
+    return;
   }
+
+  const int index = lv_obj_get_index(obj);
+  if (index == 0) {
+    color = RED;
+  } else if (index == 1) {
+    color = BLUE;
+  } else if (index >= 2 && index < static_cast<int>(button_map.size())) {
+    autonType = static_cast<AutonType>(index - 2);
+  }
+
+  refresh_all_buttons();
 }
 
 void create_button(std::string button_text, int width, int height, int x, int y) {
@@ -85,13 +71,18 @@ void create_button(std::string button_text, int width, int height, int x, int y)
 
 void lvgl_screen_init() {
   // leaking memory rn
-  create_button("Red", 120, 30, 5, 5);
-  create_button("Blue", 120, 30, 135, 5);
+  create_button("Red", 110, 32, 5, 5);
+  create_button("Blue", 110, 32, 120, 5);
 
-  create_button("Left SWP", 120, 40, 5, 50);
-  create_button("Skills", 120, 40, 135, 50);
+  create_button("Left SWP", 110, 40, 5, 45);
+  create_button("Right SWP", 110, 40, 120, 45);
+  create_button("Left 3Pin", 110, 40, 235, 45);
+  create_button("Right 3Pin", 110, 40, 350, 45);
 
-  create_button("Drive Test", 120, 40, 5, 95);
+  create_button("Left 4Pin", 110, 40, 5, 92);
+  create_button("Right 4Pin", 110, 40, 120, 92);
+  create_button("Skills", 110, 40, 235, 92);
+  create_button("Drive Test", 110, 40, 350, 92);
 
   refresh_all_buttons();
 }

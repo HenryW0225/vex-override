@@ -61,6 +61,57 @@ void disabled() { logMessage(barc::INFO, "Disabled\n"); }
  */
 void competition_initialize() { logMessage(barc::INFO, "Competition initialize\n"); }
 
+static const char *autonName(barc::AutonType type) {
+  switch (type) {
+  case LEFT_SWP:
+    return "Left SWP";
+  case RIGHT_SWP:
+    return "Right SWP";
+  case LEFT_3PIN:
+    return "Left 3 Pin";
+  case RIGHT_3PIN:
+    return "Right 3 Pin";
+  case LEFT_4PIN:
+    return "Left 4 Pin";
+  case RIGHT_4PIN:
+    return "Right 4 Pin";
+  case SKILLS:
+    return "Skills";
+  case DRIVE_TEST:
+    return "Drive Test";
+  }
+  return "Unknown";
+}
+
+static void runAuton(barc::AutonType type) {
+  switch (type) {
+  case LEFT_SWP:
+    auton::leftSwp();
+    break;
+  case RIGHT_SWP:
+    auton::rightSwp();
+    break;
+  case LEFT_3PIN:
+    auton::left3Pin();
+    break;
+  case RIGHT_3PIN:
+    auton::right3Pin();
+    break;
+  case LEFT_4PIN:
+    auton::left4Pin();
+    break;
+  case RIGHT_4PIN:
+    auton::right4Pin();
+    break;
+  case SKILLS:
+    auton::skills();
+    break;
+  case DRIVE_TEST:
+    auton::driveTest();
+    break;
+  }
+}
+
 /**
  * Runs the user autonomous code. This function will be started in its own task
  * with the default priority and stack size whenever the robot is enabled via
@@ -78,24 +129,13 @@ void autonomous() {
   overallStopwatch.reset();
 
   logMessage(INFO, "Battery Level: %.0lf%%\n", pros::battery::get_capacity());
-  if (autonType == LEFT_SWP) {
-    logMessage(INFO, "Autonomous Type: %s Left SWP\n", color == RED ? "Red" : "Blue");
-  } else if (autonType == SKILLS) {
-    logMessage(INFO, "Autonomous Type: Skills\n");
-  } else {
-    logMessage(INFO, "Autonomous Type: Drive Test\n");
-  }
+  logMessage(INFO, "Autonomous Type: %s%s\n", isMatchAuton(autonType) ? (color == RED ? "Red " : "Blue ") : "",
+             autonName(autonType));
 
   chassis.setMovementsEnabled(true);
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
 
-  if (autonType == LEFT_SWP) {
-    auton::leftSwp();
-  } else if (autonType == SKILLS) {
-    auton::skills();
-  } else if (autonType == DRIVE_TEST) {
-    auton::driveTest();
-  }
+  runAuton(autonType);
 
   chassis.move(0);
 
