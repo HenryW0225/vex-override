@@ -24,10 +24,9 @@ const int cascadeDownStep = 600;
 const int cascadeBottomCoastZone = 150;
 const int cascadeBottomLimit = 10;
 const int cascadeBottomFinishZone = 50;
-const int cascadeBottomTensionVoltage = 600;
+const int cascadeBottomWindVoltage = 600;
 const int cascadeBottomBrakeCycles = 3;
 const int cascadeBottomBalanceCycles = 50;
-const int cascadeBottomTensionCycles = 25;
 
 const int cascadeBalanceZone = 400;
 const int cascadeBalanceDeadband = 10;
@@ -45,9 +44,6 @@ const int cascadeLoadSettleCycles = 10;
 
 const int cascadeCalibrateRpm = 30;
 const int cascadeCalibrateRange = 720;
-const int cascadeCalibrateTensionCycles = 100;
-const int cascadeCalibrateTensionVoltage = -600;
-const int cascadeCalibrateTensionHold = 25;
 
 const int cascadeMoveTolerance = 15;
 const double cascadeMoveGain = 1.44;
@@ -86,24 +82,20 @@ void ScoringMech::initialize() {
              "hard_top_deg=%d,up_rpm=%d,up_final_rpm=%d,up_taper_deg=%d,up_step_rpm=%d,top_release_deg=%d,"
              "stall_rpm=%d,stall_cycles=%d,"
              "down_max_mV=%d,down_min_mV=%d,down_taper_deg=%d,down_step_mV=%d,bottom_coast_deg=%d,bottom_stop_deg=%d,"
-             "bottom_finish_zone_deg=%d,bottom_tension_mV=%d,bottom_brake_ms=%d,bottom_balance_max_ms=%d,"
-             "bottom_tension_ms=%d,"
+             "bottom_finish_zone_deg=%d,bottom_wind_mV=%d,bottom_brake_ms=%d,bottom_balance_max_ms=%d,"
              "balance_zone_deg=%d,balance_deadband_deg=%d,balance_kp=%d,balance_max_mV=%d,"
              "load_lead_deg=%d,load_lead_rpm=%d,load_balance_rpm=%d,load_tolerance_deg=%d,load_descend_max_ms=%d,"
              "load_stage_max_ms=%d,load_settle_ms=%d,load_jam_ms=%d,"
-             "calibrate_rpm=%d,calibrate_range_deg=%d,calibrate_tension_delay_ms=%d,"
-             "calibrate_tension_mV=%d,calibrate_tension_ms=%d,"
+             "calibrate_rpm=%d,calibrate_range_deg=%d,"
              "moving_telemetry_interval_ms=%d,idle_telemetry_interval_ms=%d\n",
              cascadeTop, cascadeHardTop, cascadeUpRpm, cascadeUpFinalRpm, cascadeUpTaperZone, cascadeUpStepRpm,
              cascadeTopReleaseZone, cascadeStallRpm, cascadeStallCycles, cascadeDownMax, cascadeDownMin,
              cascadeDownTaperZone, cascadeDownStep, cascadeBottomCoastZone, cascadeBottomLimit,
-             cascadeBottomFinishZone, cascadeBottomTensionVoltage, cascadeBottomBrakeCycles * 10,
-             cascadeBottomBalanceCycles * 10, cascadeBottomTensionCycles * 10, cascadeBalanceZone,
+             cascadeBottomFinishZone, cascadeBottomWindVoltage, cascadeBottomBrakeCycles * 10,
+             cascadeBottomBalanceCycles * 10, cascadeBalanceZone,
              cascadeBalanceDeadband, cascadeBalanceGain, cascadeBalanceMax, cascadeLoadLeadTarget, cascadeLoadLeadRpm,
              cascadeLoadBalanceRpm, cascadeLoadTolerance, cascadeLoadDescendCycles * 10, cascadeLoadStageCycles * 10,
-             cascadeLoadSettleCycles * 10, cascadeLoadJamCycles * 10, cascadeCalibrateRpm, cascadeCalibrateRange,
-             cascadeCalibrateTensionCycles * 10, cascadeCalibrateTensionVoltage, cascadeCalibrateTensionHold * 10,
-             cascadeLogCycles * 10, cascadeIdleLogCycles * 10);
+             cascadeLoadSettleCycles * 10, cascadeLoadJamCycles * 10, cascadeCalibrateRpm, cascadeCalibrateRange, cascadeLogCycles * 10, cascadeIdleLogCycles * 10);
 
   logMessage(DEBUG, "CASCADE_HEADER,time_ms,mode,target_rpm,target_mV,right_cmd_mV,left_cmd_mV,right_pos_deg,"
                     "left_pos_deg,average_pos_deg,spool_offset_deg,correction_mV,right_rpm,left_rpm,right_current_mA,"
@@ -124,7 +116,6 @@ void ScoringMech::moveCascadeTo(int position, int maxRpm, int minRpm, double gai
   cascadeBottomStage = CascadeBottomStage::NORMAL;
   cascadeLoadStage = CascadeLoadStage::NONE;
   cascadeCalibrate = 0;
-  cascadeCalibratePending = false;
   cascadeDownPressed = false;
   cascadeTargetPosition = clamp(position, cascadeBottomLimit, cascadeTop);
   logMessage(DEBUG,
@@ -148,7 +139,6 @@ void ScoringMech::moveToLoad() {
 
   cascadeAuto = false;
   cascadeCalibrate = 0;
-  cascadeCalibratePending = false;
   targetCascadeVelocity = 0;
   targetCascadeVoltage = 0;
   cascadeBottomStage = CascadeBottomStage::NORMAL;
@@ -164,12 +154,24 @@ void ScoringMech::resetCascade() {
   cascadeLoadStage = CascadeLoadStage::NONE;
   cascadeBottomStage = CascadeBottomStage::NORMAL;
   cascadeCalibrate = 0;
-  cascadeCalibratePending = false;
   cascadeDownPressed = false;
   targetCascadeVelocity = 0;
   targetCascadeVoltage = 0;
   cascadeLeft.brake();
   cascadeRight.brake();
+}
+
+// re-zero both encoders against the physical bottom, since they only tare at brain boot
+void ScoringMech::zeroCascade() {
+  logMessage(DEBUG, "CASCADE_EVENT,%u,event=ZERO,right_pos=%.1f,left_pos=%.1f,offset=%.1f\n", pros::millis(),
+             cascadeRight.get_position(), cascadeLeft.get_position(),
+             cascadeRight.get_position() - cascadeLeft.get_position());
+
+  resetCascade();
+  cascadeAtTop = false;
+  cascadeUpStallCycles = 0;
+  cascadeLeft.tare_position();
+  cascadeRight.tare_position();
 }
 
 // autonomous is single threaded and never reaches the opcontrol loop, so it has to tick moveCascade itself
@@ -221,7 +223,7 @@ void ScoringMech::updateLoadStage(double leftPosition, double rightPosition, dou
   }
 
   if (cascadeLoadStage == CascadeLoadStage::DESCEND) {
-    // the bottom finish squares and tensions the spools before anything winds up
+    // the bottom finish squares the spools before anything winds up
     if (cascadeBottomStage != CascadeBottomStage::NORMAL) {
       cascadeLoadBottomDone = true;
       return;
@@ -331,7 +333,6 @@ void ScoringMech::moveCascadeUp() {
   }
 
   cascadeCalibrate = 0;
-  cascadeCalibratePending = false;
   cascadeDownPressed = false;
 
   const double position = (cascadeLeft.get_position() + cascadeRight.get_position()) / 2;
@@ -376,7 +377,6 @@ void ScoringMech::moveCascadeDown() {
   }
 
   cascadeCalibrate = 0;
-  cascadeCalibratePending = false;
   cascadeDownPressed = true;
   if (cascadeBottomStage != CascadeBottomStage::NORMAL) {
     return;
@@ -411,18 +411,7 @@ void ScoringMech::moveCascade() {
 
   updateLoadStage(leftPosition, rightPosition, error);
 
-  if (cascadeCalibrate != 0) {
-    cascadeCalibratePending = true;
-    cascadeCalibrateIdleCycles = 0;
-  } else if (cascadeCalibratePending && !cascadeBusy() && cascadeBottomStage == CascadeBottomStage::NORMAL &&
-             ++cascadeCalibrateIdleCycles >= cascadeCalibrateTensionCycles) {
-    cascadeCalibratePending = false;
-    cascadeCalibrateIdleCycles = 0;
-    cascadeBottomStage = CascadeBottomStage::CALIBRATE_TENSION;
-    cascadeBottomCycles = 0;
-    logMessage(DEBUG, "CASCADE_EVENT,%u,event=CALIBRATE_TENSION,right_pos=%.1f,left_pos=%.1f,offset=%.1f\n",
-               pros::millis(), rightPosition, leftPosition, error);
-  }
+
 
   const bool loadDriving = cascadeLoadStage == CascadeLoadStage::LEAD ||
                            cascadeLoadStage == CascadeLoadStage::SETTLE ||
@@ -475,14 +464,8 @@ void ScoringMech::moveCascade() {
   }
 
   if (cascadeBottomStage == CascadeBottomStage::BALANCING) {
-    left = error > cascadeBalanceDeadband ? cascadeBottomTensionVoltage : 0;
-    right = error < -cascadeBalanceDeadband ? cascadeBottomTensionVoltage : 0;
-  } else if (cascadeBottomStage == CascadeBottomStage::TENSIONING) {
-    left = cascadeBottomTensionVoltage;
-    right = cascadeBottomTensionVoltage;
-  } else if (cascadeBottomStage == CascadeBottomStage::CALIBRATE_TENSION) {
-    left = cascadeCalibrateTensionVoltage;
-    right = cascadeCalibrateTensionVoltage;
+    left = error > cascadeBalanceDeadband ? cascadeBottomWindVoltage : 0;
+    right = error < -cascadeBalanceDeadband ? cascadeBottomWindVoltage : 0;
   }
 
   int calibrateLeftRpm = 0;
@@ -527,8 +510,6 @@ void ScoringMech::moveCascade() {
     cascadeLogCounter = 0;
     const char *mode = cascadeBottomStage == CascadeBottomStage::BRAKING        ? "BOTTOM_BRAKE"
                        : cascadeBottomStage == CascadeBottomStage::BALANCING    ? "BOTTOM_BALANCE"
-                       : cascadeBottomStage == CascadeBottomStage::TENSIONING   ? "BOTTOM_TENSION"
-                       : cascadeBottomStage == CascadeBottomStage::CALIBRATE_TENSION ? "CALIBRATE_TENSION"
                        : cascadeLoadStage == CascadeLoadStage::DESCEND          ? "LOAD_DESCEND"
                        : cascadeLoadStage == CascadeLoadStage::LEAD             ? "LOAD_LEAD"
                        : cascadeLoadStage == CascadeLoadStage::SETTLE           ? "LOAD_SETTLE"
@@ -573,17 +554,16 @@ void ScoringMech::moveCascade() {
 
   if (cascadeBottomStage != CascadeBottomStage::NORMAL) {
     if (cascadeBottomStage == CascadeBottomStage::BALANCING) {
-      // wind only the lower spool until both strings have matching tension
+      // wind only the lower spool until the two spools are square
       const bool balanced = fabs(error) <= cascadeBalanceDeadband;
       const bool timedOut = ++cascadeBottomCycles >= cascadeBottomBalanceCycles;
       if (balanced || timedOut) {
-        logMessage(DEBUG,
-                   "CASCADE_EVENT,%u,event=BOTTOM_BALANCE_DONE,reason=%s,right_pos=%.1f,left_pos=%.1f,offset=%.1f\n",
-                   pros::millis(), balanced ? "ALIGNED" : "TIMEOUT", rightPosition, leftPosition, error);
-        cascadeBottomStage = CascadeBottomStage::TENSIONING;
-        cascadeBottomCycles = 0;
+        cascadeBottomStage = CascadeBottomStage::NORMAL;
         cascadeLeft.brake();
         cascadeRight.brake();
+        logMessage(DEBUG,
+                   "CASCADE_EVENT,%u,event=BOTTOM_FINISH_DONE,reason=%s,right_pos=%.1f,left_pos=%.1f,offset=%.1f\n",
+                   pros::millis(), balanced ? "ALIGNED" : "TIMEOUT", rightPosition, leftPosition, error);
       } else {
         if (left == 0) {
           cascadeLeft.brake();
@@ -595,22 +575,6 @@ void ScoringMech::moveCascade() {
         } else {
           cascadeRight.move_voltage(right);
         }
-      }
-    } else if (cascadeBottomStage == CascadeBottomStage::TENSIONING) {
-      cascadeLeft.move_voltage(left);
-      cascadeRight.move_voltage(right);
-      if (++cascadeBottomCycles >= cascadeBottomTensionCycles) {
-        cascadeBottomStage = CascadeBottomStage::NORMAL;
-        logMessage(DEBUG, "CASCADE_EVENT,%u,event=BOTTOM_FINISH_DONE,right_pos=%.1f,left_pos=%.1f,offset=%.1f\n",
-                   pros::millis(), rightPosition, leftPosition, error);
-      }
-    } else if (cascadeBottomStage == CascadeBottomStage::CALIBRATE_TENSION) {
-      cascadeLeft.move_voltage(left);
-      cascadeRight.move_voltage(right);
-      if (++cascadeBottomCycles >= cascadeCalibrateTensionHold) {
-        cascadeBottomStage = CascadeBottomStage::NORMAL;
-        logMessage(DEBUG, "CASCADE_EVENT,%u,event=CALIBRATE_TENSION_DONE,right_pos=%.1f,left_pos=%.1f,offset=%.1f\n",
-                   pros::millis(), rightPosition, leftPosition, error);
       }
     } else {
       cascadeLeft.brake();

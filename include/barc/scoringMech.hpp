@@ -29,6 +29,7 @@ public:
   void moveCascadeTo(int position, int maxRpm, int minRpm, double gain);
   void moveToLoad();
   void resetCascade();
+  void zeroCascade();
   void waitForCascade(int timeoutMs);
 
   int targetCascadeVelocity = 0;
@@ -45,8 +46,6 @@ private:
     NORMAL,
     BRAKING,
     BALANCING,
-    TENSIONING,
-    CALIBRATE_TENSION,
   };
 
   enum class CascadeLoadStage {
@@ -76,8 +75,6 @@ private:
   double cascadeLoadBalanceTarget = 0;
 
   int cascadeCalibrate = 0;
-  bool cascadeCalibratePending = false;
-  int cascadeCalibrateIdleCycles = 0;
   bool cascadeCalibrateBlocked = false;
 
   bool cascadeAtTop = false;

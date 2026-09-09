@@ -132,7 +132,7 @@ void opcontrol() {
   uint32_t last = pros::c::millis();
 
   // test::distanceResetTest(chassis, chassis.getOdometry(), distanceReset, controller);
-  // test::trackDistanceDriverControl(chassis, chassis.getOdometry(), controller);
+  test::trackDistanceDriverControl(chassis, chassis.getOdometry(), controller);
 
   while (true) {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
@@ -153,13 +153,16 @@ void opcontrol() {
     }
     scoringMech.moveCascade();
 
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)) {
+      scoringMech.zeroCascade();
+    }
     if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
       scoringMech.moveToLoad();
     }
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
       scoringMech.toggleClaw();
     }
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
       scoringMech.toggleRaise();
     }
 
