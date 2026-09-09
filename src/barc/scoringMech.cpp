@@ -51,6 +51,7 @@ const int cascadeMoveMaxRpm = 380;
 const int cascadeMoveMinRpm = 40;
 const int cascadeMoveTimeout = 300;
 
+const bool cascadeTelemetry = false;
 const int cascadeLogCycles = 5;
 const int cascadeIdleLogCycles = 25;
 
@@ -76,6 +77,10 @@ void ScoringMech::initialize() {
 
   cascadeLeft.tare_position();
   cascadeRight.tare_position();
+
+  if (!cascadeTelemetry) {
+    return;
+  }
 
   logMessage(DEBUG,
              "CASCADE_CONFIG,port5_side=RIGHT,port6_side=LEFT,up_control=velocity,down_control=voltage,top_deg=%d,"
@@ -506,7 +511,7 @@ void ScoringMech::moveCascade() {
   const bool moving = cascadeAuto || loadDriving || calibrating || ascending || descending || bottomCoasting ||
                       cascadeBottomStage != CascadeBottomStage::NORMAL;
   const int logInterval = moving ? cascadeLogCycles : cascadeIdleLogCycles;
-  if (++cascadeLogCounter >= logInterval || brakeModeChanged) {
+  if (cascadeTelemetry && (++cascadeLogCounter >= logInterval || brakeModeChanged)) {
     cascadeLogCounter = 0;
     const char *mode = cascadeBottomStage == CascadeBottomStage::BRAKING        ? "BOTTOM_BRAKE"
                        : cascadeBottomStage == CascadeBottomStage::BALANCING    ? "BOTTOM_BALANCE"

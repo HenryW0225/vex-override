@@ -1,11 +1,15 @@
 #include "barc/pid.hpp"
+#include <cmath>
 
 using namespace barc;
 
 PID::PID(float kP, float kI, float kD) : kP(kP), kI(kI), kD(kD) {}
 
 float PID::update(const float error) {
-  // calculate integral
+  // drop the accumulator when the error crosses zero, so windup from the approach
+  // cannot cancel the correction on the way back
+  if (error * prevError < 0)
+    integral = 0;
   integral += error;
 
   // calculate derivative

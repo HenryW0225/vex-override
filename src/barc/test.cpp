@@ -1,8 +1,10 @@
 #include "barc/test.hpp"
 #include "barc/log.hpp"
+#include "barc/util.hpp"
 #include "pros/misc.hpp"
 #include "pros/motors.h"
 #include <cmath>
+#include <vector>
 
 using namespace barc;
 
@@ -95,20 +97,32 @@ void barc::test::driveForward(Chassis &chassis, Odometry &odometry, double lengt
 }
 
 void barc::test::turnToHeading(Chassis &chassis, Odometry &odometry) {
-  float heading = 45.0f; // CHANGE ANGLE HERE
+  // one entry per angular PID band; trim to a single value to focus on one band
+  const std::vector<int> bands = {15, 30, 45, 60, 90, 120, 180};
+  const int repeats = 2;
+  const int settleMs = 1000;
 
-  chassis.turnToHeading(heading).waitUntilDone();
+  printf("TURN_HEADER,index,size_deg,target_deg,final_deg,error_deg,elapsed_ms\n");
 
-  pros::delay(1000);
+  int index = 0;
+  for (int size : bands) {
+    for (int i = 0; i < repeats; i++) {
+      // every turn starts from zero so its size, not its heading, selects the band,
+      // and alternating the sign covers both directions
+      const int target = (i % 2 == 0) ? size : -size;
+      odometry.setPose({0, 0, 0}, false);
 
-  Pose finalPose = odometry.getPose();
+      const uint32_t start = pros::c::millis();
+      chassis.turnToHeading(target).waitUntilDone();
+      const uint32_t elapsed = pros::c::millis() - start;
 
-  printf(
-      "Target: %.2f, Final: %.2f, Error: %.2f\n",
-      heading,
-      finalPose.theta,
-      heading - finalPose.theta
-  );
+      pros::delay(settleMs);
+
+      const Pose pose = odometry.getPose();
+      printf("TURN,%d,%d,%d,%.2f,%.2f,%u\n", index++, size, target, pose.theta,
+             angleError(target, pose.theta, false), elapsed);
+    }
+  }
 }
 
 void barc::test::pistonTest(Piston &piston, pros::Controller &controller, int numberOfActuations, int breakInterval,
