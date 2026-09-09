@@ -19,11 +19,9 @@ public:
   void stopCascade();
   void moveCascade();
 
-  void calibrateLeft();
-  void calibrateRight();
-
   void toggleClaw();
   void toggleRaise();
+  void setRaise(bool open);
 
   void moveCascadeTo(int position);
   void moveCascadeTo(int position, int maxRpm, int minRpm, double gain);
@@ -46,6 +44,7 @@ private:
     NORMAL,
     BRAKING,
     BALANCING,
+    TENSIONING,
   };
 
   enum class CascadeLoadStage {
@@ -57,7 +56,6 @@ private:
   };
 
   bool cascadeBusy() const;
-  void calibrateCascade(int direction);
   void startBottomFinish(double rightPosition, double leftPosition);
   void stepDescent(double position);
   void startRebalance(double rightPosition, double leftPosition);
@@ -74,9 +72,6 @@ private:
   bool cascadeLoadBottomDone = false;
   double cascadeLoadBalanceTarget = 0;
 
-  int cascadeCalibrate = 0;
-  bool cascadeCalibrateBlocked = false;
-
   bool cascadeAtTop = false;
   int cascadeUpStallCycles = 0;
   int cascadeLogCounter = 0;
@@ -86,6 +81,7 @@ private:
   Intake intake;
   Piston clawPiston;
   Piston raisePiston;
+
 };
 
 } // namespace barc

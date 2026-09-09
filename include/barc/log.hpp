@@ -2,7 +2,7 @@
 
 namespace barc {
 
-enum LogLevel { NOTHING = 0, INFO, DEBUG, TRACE };
+enum LogLevel { NOTHING = 0, INFO, DEBUG, TELEMETRY, TRACE };
 
 void logMessage(LogLevel level, const char *format, ...);
 

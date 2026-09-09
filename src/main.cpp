@@ -17,14 +17,22 @@ Stopwatch overallStopwatch{"general"};
  */
 
 void initialize() {
-  currentLevel = barc::DEBUG;
+  currentLevel = barc::TELEMETRY;
 
+#if !CALIBRATION_BUILD
   // Draw the autonomous selector before any sensor initialization can block.
   lvgl_screen_init();
+#endif
 
   logMessage(INFO, "Initialize\n");
 
   logMessage(INFO, "Program start.\n");
+
+#if CALIBRATION_BUILD
+  logMessage(INFO, "PROGRAM_MODE,CALIBRATION\n");
+#else
+  logMessage(INFO, "PROGRAM_MODE,COMPETITION\n");
+#endif
 
   leftMotors.set_gearing({pros::MotorGears::blue, pros::MotorGears::blue, pros::MotorGears::green});
   rightMotors.set_gearing({pros::MotorGears::blue, pros::MotorGears::blue, pros::MotorGears::green});
@@ -37,8 +45,10 @@ void initialize() {
 
   pros::delay(50);
 
+#if !CALIBRATION_BUILD
   chassis.getOdometry().run();
   chassis.run();
+#endif
 
   scoringMech.initialize();
 }
@@ -124,6 +134,10 @@ static void runAuton(barc::AutonType type) {
  * from where it left off.
  */
 void autonomous() {
+#if CALIBRATION_BUILD
+  logMessage(barc::INFO, "Calibration build: autonomous disabled.\n");
+  return;
+#else
   logMessage(barc::INFO, "Autonomous\n");
 
   overallStopwatch.reset();
@@ -140,6 +154,7 @@ void autonomous() {
   chassis.move(0);
 
   logMessage(INFO, "Autonomous Duration: %.3lf seconds.\n", (overallStopwatch.get() / 1000.0));
+#endif
 }
 
 /**
@@ -155,7 +170,8 @@ void autonomous() {
  * operator control task will be stopped. Re-enabling the robot will restart the
  * task, not resume it from where it left off.
  */
-void opcontrol() {
+#if !CALIBRATION_BUILD
+static void driverControl() {
   if (distanceReset.resetTask != nullptr) {
     distanceReset.resetTask->remove();
     distanceReset.resetTask = nullptr;
@@ -184,18 +200,11 @@ void opcontrol() {
       scoringMech.moveCascadeUp();
     } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
       scoringMech.moveCascadeDown();
-    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_LEFT)) {
-      scoringMech.calibrateLeft();
-    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
-      scoringMech.calibrateRight();
     } else {
       scoringMech.stopCascade();
     }
     scoringMech.moveCascade();
 
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)) {
-      scoringMech.zeroCascade();
-    }
     if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
       scoringMech.moveToLoad();
     }
@@ -216,4 +225,13 @@ void opcontrol() {
 
     pros::c::task_delay_until(&last, 10);
   }
+}
+#endif
+
+void opcontrol() {
+#if CALIBRATION_BUILD
+  calibrationMode.run();
+#else
+  driverControl();
+#endif
 }

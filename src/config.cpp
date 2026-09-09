@@ -159,6 +159,11 @@ barc::Piston raisePiston{{RAISE_PISTON}};
 
 barc::ScoringMech scoringMech{cascadeLeft, cascadeRight, intakeMotor, clawPiston, raisePiston};
 
+#if CALIBRATION_BUILD
+barc::CalibrationMode calibrationMode{controller, chassis, scoringMech, leftMotors, rightMotors, cascadeLeft,
+                                      cascadeRight};
+#endif
+
 // distance resets
 
 pros::Distance front_sensor{100};
