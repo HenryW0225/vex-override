@@ -24,28 +24,18 @@ public:
   void setRaise(bool open);
 
   void moveCascadeTo(int position);
-  void moveCascadeTo(int position, int maxRpm, int minRpm, double gain);
   void moveToLoad();
   void resetCascade();
   void zeroCascade();
   void waitForCascade(int timeoutMs);
+  bool cascadeSkewed();
 
+private:
   int targetCascadeVelocity = 0;
   int targetCascadeVoltage = 0;
   int cascadeTargetPosition = 0;
   bool cascadeAuto = false;
   int cascadeAutoCycles = 0;
-  int cascadeMoveMax = 0;
-  int cascadeMoveMin = 0;
-  double cascadeMoveK = 0;
-
-private:
-  enum class CascadeBottomStage {
-    NORMAL,
-    BRAKING,
-    BALANCING,
-    TENSIONING,
-  };
 
   enum class CascadeLoadStage {
     NONE,
@@ -56,20 +46,31 @@ private:
   };
 
   bool cascadeBusy() const;
-  void startBottomFinish(double rightPosition, double leftPosition);
+  bool finishUpRampDown();
+  bool updateBottomFinish(double leftPosition, double rightPosition);
+  bool balanceBottomSpools(double error);
+  void tensionBottomSpools(double leftPosition, double rightPosition);
+  void finishBottom(bool timedOut, double leftPosition, double rightPosition);
   void stepDescent(double position);
-  void startRebalance(double rightPosition, double leftPosition);
-  void endLoad(const char *reason, double rightPosition, double leftPosition);
+  void updateRebalance();
+  void endLoad(const char *reason);
   void updateLoadStage(double leftPosition, double rightPosition, double error);
+  void updateAutomaticMove(double leftPosition, double rightPosition, double average, double error);
+  void updateCascadeTelemetry(double leftPosition, double rightPosition, int rightCommand, int leftCommand,
+                              int correction, bool bottomCoasting, bool brakeModeChanged);
+  void driveCascadeVoltage(int leftVoltage, int rightVoltage);
 
-  CascadeBottomStage cascadeBottomStage = CascadeBottomStage::NORMAL;
+  bool cascadeBottomTensioning = false;
+  bool cascadeBottomBalanced = false;
   int cascadeBottomCycles = 0;
+  int cascadeBottomLeftResistanceCycles = 0;
+  int cascadeBottomRightResistanceCycles = 0;
   bool cascadeDownPressed = false;
+  bool cascadeBottomLatched = false;
 
   CascadeLoadStage cascadeLoadStage = CascadeLoadStage::NONE;
   int cascadeLoadCycles = 0;
   int cascadeLoadStallCycles = 0;
-  bool cascadeLoadBottomDone = false;
   double cascadeLoadBalanceTarget = 0;
 
   bool cascadeAtTop = false;
@@ -81,7 +82,6 @@ private:
   Intake intake;
   Piston clawPiston;
   Piston raisePiston;
-
 };
 
 } // namespace barc

@@ -186,6 +186,7 @@ static void driverControl() {
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
 
   uint32_t last = pros::c::millis();
+  bool cascadeSkewWarningSent = false;
 
   // test::distanceResetTest(chassis, chassis.getOdometry(), distanceReset, controller);
   // test::trackDistanceDriverControl(chassis, chassis.getOdometry(), controller);
@@ -196,14 +197,22 @@ static void driverControl() {
 
     chassis.arcade(leftY, leftX);
 
-    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
+    const bool cascadeUpPressed = controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1);
+    if (cascadeUpPressed) {
       scoringMech.moveCascadeUp();
+      if (!cascadeSkewWarningSent && scoringMech.cascadeSkewed()) {
+        controller.rumble("---");
+        cascadeSkewWarningSent = true;
+      }
     } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
       scoringMech.moveCascadeDown();
     } else {
       scoringMech.stopCascade();
     }
     scoringMech.moveCascade();
+    if (!cascadeUpPressed) {
+      cascadeSkewWarningSent = false;
+    }
 
     if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
       scoringMech.moveToLoad();
