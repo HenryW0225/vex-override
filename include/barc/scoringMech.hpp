@@ -45,6 +45,14 @@ private:
     REBALANCE,
   };
 
+  enum class CascadeBottomStage {
+    IDLE,
+    WAITING_FOR_STOP,
+    BALANCING,
+    TENSIONING,
+    COMPLETE,
+  };
+
   bool cascadeBusy() const;
   bool finishUpRampDown();
   bool updateBottomFinish(double leftPosition, double rightPosition);
@@ -60,13 +68,11 @@ private:
                               int correction, bool bottomCoasting, bool brakeModeChanged);
   void driveCascadeVoltage(int leftVoltage, int rightVoltage);
 
-  bool cascadeBottomTensioning = false;
-  bool cascadeBottomBalanced = false;
+  CascadeBottomStage cascadeBottomStage = CascadeBottomStage::IDLE;
   int cascadeBottomCycles = 0;
   int cascadeBottomLeftResistanceCycles = 0;
   int cascadeBottomRightResistanceCycles = 0;
   bool cascadeDownPressed = false;
-  bool cascadeBottomLatched = false;
 
   CascadeLoadStage cascadeLoadStage = CascadeLoadStage::NONE;
   int cascadeLoadCycles = 0;
