@@ -2,6 +2,7 @@
 
 #if CALIBRATION_BUILD
 
+#include "barc/calibrationDriveTest.hpp"
 #include "barc/chassis.hpp"
 #include "barc/log.hpp"
 #include "barc/scoringMech.hpp"
@@ -43,12 +44,6 @@ constexpr std::uint32_t liftCycleTopSettleMs = 250;
 constexpr std::uint32_t liftCycleTimeoutMs = 12000;
 constexpr std::uint32_t liftCycleTelemetryIntervalMs = 50;
 
-constexpr std::uint32_t drivePhaseTimeMs = 3000;
-constexpr std::uint32_t driveAverageStartMs = 1000;
-constexpr std::uint32_t driveCoastTimeMs = 1000;
-constexpr std::uint32_t driveSampleIntervalMs = 100;
-constexpr std::uint32_t driveTelemetryIntervalMs = 200;
-constexpr double driveMaximumTemperature = 55;
 constexpr int individualDrivePercent = 50;
 constexpr std::uint32_t individualDriveTimeMs = 2000;
 constexpr std::uint32_t individualDriveAverageStartMs = 500;
@@ -125,12 +120,17 @@ void CalibrationMode::run() {
              "up=LIFT_CYCLE_200RPM,down=ZERO_LIFT,x=ABORT,A=DRIVE_SYNC_TEST,Y=INDIVIDUAL_MOTOR_TEST,"
              "B=CLEAR_RESULT,"
              "spool_mV=%d,tension_delay_ms=%u,tension_mV=%d,tension_max_rpm=%.0f,tension_min_current_mA=%d,"
-             "tension_confirm_ms=%d,tension_timeout_ms=%u,drive_phase_ms=%u,drive_coast_ms=%u\n",
+             "tension_confirm_ms=%d,tension_timeout_ms=%u,drive_5W_phase_ms=%u,drive_5W_coast_ms=%u,"
+             "drive_11W_phase_ms=%u,drive_11W_coast_ms=%u,drive_command_mV=%d\n",
              spoolMoveVoltage, spoolTensionDelayMs, spoolTensionVoltage, spoolTensionMaximumRpm,
              spoolTensionMinimumCurrentMa, spoolTensionConfirmCycles * 10, spoolTensionTimeoutMs,
-             drivePhaseTimeMs, driveCoastTimeMs);
+             calibration_drive_test::smallMotorPhaseTimeMs,
+             calibration_drive_test::smallMotorCoastTimeMs,
+             calibration_drive_test::largeMotorPhaseTimeMs,
+             calibration_drive_test::largeMotorCoastTimeMs,
+             calibration_drive_test::commandVoltageMv);
   logMessage(TELEMETRY,
-             "DRIVE_TEST_HEADER,time_ms,phase,direction,target_pct,target_11W_rpm,target_5W_rpm,phase_ms,motor,port,rpm,"
+             "DRIVE_TEST_HEADER,time_ms,phase,group,direction,command_mV,expected_11W_rpm,expected_5W_rpm,phase_ms,motor,port,rpm,"
              "normalized_speed_pct,wheel_rpm,current_mA,voltage_mV,electrical_input_W,power_W,"
              "torque_Nm,wheel_torque_Nm,efficiency_pct,temperature_C,faults\n");
   logMessage(TELEMETRY,
@@ -582,380 +582,9 @@ void CalibrationMode::runLiftCycle() {
 }
 
 void CalibrationMode::runDriveTest() {
-  struct Reading {
-    int port = 0;
-    double rpm = 0;
-    double normalizedSpeed = 0;
-    double wheelRpm = 0;
-    int current = 0;
-    int voltage = 0;
-    double electricalInput = 0;
-    double power = 0;
-    double torque = 0;
-    double wheelTorque = 0;
-    double efficiency = 0;
-    double temperature = 0;
-    std::uint32_t faults = 0;
-    bool overCurrent = false;
-  };
-  struct Stats {
-    int samples = 0;
-    double rpm = 0;
-    double normalizedSpeed = 0;
-    double wheelRpm = 0;
-    double current = 0;
-    double voltage = 0;
-    double electricalInput = 0;
-    double power = 0;
-    double torque = 0;
-    double wheelTorque = 0;
-    double efficiency = 0;
-    double startTemperature = 0;
-    double endTemperature = 0;
-    double maximumTemperature = 0;
-    int maximumCurrent = 0;
-    std::uint32_t faults = 0;
-  };
-  struct MotorReport {
-    int port = 0;
-    int detectedRpm = 0;
-    int poweredPhases = 0;
-    double current = 0;
-    double electricalInput = 0;
-    double power = 0;
-    double maximumSpeedError = 0;
-    int maximumCurrent = 0;
-    double startTemperature = 0;
-    double endTemperature = 0;
-    double maximumTemperature = 0;
-    std::uint32_t faults = 0;
-  };
-
-  // The external gearing makes 600 RPM from an 11W motor equivalent to
-  // 200 RPM from a 5.5W motor at the wheels.
-  const int targetPercents[] = {25, 50, 75, 100};
-  const char *directionNames[2] = {"FORWARD", "REVERSE"};
-  constexpr int phaseCount = 8;
-
-  std::array<pros::Motor, 6> driveMotors{
-      pros::Motor(leftDrive.get_port(0)), pros::Motor(leftDrive.get_port(1)), pros::Motor(leftDrive.get_port(2)),
-      pros::Motor(rightDrive.get_port(0)), pros::Motor(rightDrive.get_port(1)), pros::Motor(rightDrive.get_port(2))};
-
-  const auto readMotor = [&](int index) {
-    pros::MotorGroup &motors = index < 3 ? leftDrive : rightDrive;
-    const int motorIndex = index < 3 ? index : index - 3;
-    const bool smallMotor = index == 2 || index == 5;
-    const int current = motors.get_current_draw(motorIndex);
-    const int voltage = motors.get_voltage(motorIndex);
-    const double rpm = std::fabs(motors.get_actual_velocity(motorIndex));
-    const double torque = std::fabs(motors.get_torque(motorIndex));
-    return Reading{std::abs(int(motors.get_port(motorIndex))),
-                   rpm,
-                   rpm / (smallMotor ? 200.0 : 600.0) * 100.0,
-                   rpm * (smallMotor ? 2.25 : 0.75),
-                   current,
-                   voltage,
-                   std::fabs(double(voltage) * current) / 1000000.0,
-                   std::fabs(motors.get_power(motorIndex)),
-                   torque,
-                   torque * (smallMotor ? 4.0 / 9.0 : 4.0 / 3.0),
-                   motors.get_efficiency(motorIndex),
-                   motors.get_temperature(motorIndex),
-                   motors.get_faults(motorIndex),
-                   motors.is_over_current(motorIndex) == 1};
-  };
-  const auto stopDrive = [&]() {
-    for (pros::Motor &motor : driveMotors) {
-      motor.brake();
-    }
-  };
-  const auto commandDrive = [&](int direction, int targetPercent) {
-    const int target11W = direction * 600 * targetPercent / 100;
-    const int target5W = direction * 200 * targetPercent / 100;
-    for (int i = 0; i < 6; ++i) {
-      const bool smallMotor = i == 2 || i == 5;
-      driveMotors[i].move_velocity(smallMotor ? target5W : target11W);
-    }
-  };
-
   cancelSpoolMovement();
   resultsVisible = false;
-  const std::uint32_t start = pros::millis();
-  const char *result = "COMPLETE";
-  bool stopped = false;
-  int phaseNumber = 0;
-  std::array<MotorReport, 6> motorReports{};
-
-  const auto gearsetRpm = [](pros::MotorGears gearset) {
-    if (gearset == pros::MotorGears::red)
-      return 100;
-    if (gearset == pros::MotorGears::green)
-      return 200;
-    if (gearset == pros::MotorGears::blue)
-      return 600;
-    return 0;
-  };
-
-  for (int i = 0; i < 6; ++i) {
-    const Reading reading = readMotor(i);
-    motorReports[i].port = reading.port;
-    motorReports[i].detectedRpm = gearsetRpm(driveMotors[i].get_gearing());
-    motorReports[i].startTemperature = reading.temperature;
-    motorReports[i].endTemperature = reading.temperature;
-    motorReports[i].maximumTemperature = reading.temperature;
-  }
-
-  pros::screen::erase();
-  logMessage(DEBUG,
-             "DRIVE_TEST_START,time_ms=%u,phases=%d,phase_ms=%u,average_after_ms=%u,coast_ms=%u,"
-             "battery_mV=%d\n",
-             start, phaseCount, drivePhaseTimeMs, driveAverageStartMs, driveCoastTimeMs,
-             pros::battery::get_voltage());
-
-  for (int targetPercent : targetPercents) {
-    for (int directionIndex = 0; directionIndex < 2 && !stopped; ++directionIndex) {
-        ++phaseNumber;
-        const int direction = directionIndex == 0 ? 1 : -1;
-        const int target11W = 600 * targetPercent / 100;
-        const int target5W = 200 * targetPercent / 100;
-        std::array<Stats, 6> stats{};
-        std::array<Reading, 6> readings{};
-
-        for (int i = 0; i < 6; ++i) {
-          readings[i] = readMotor(i);
-          stats[i].startTemperature = readings[i].temperature;
-          stats[i].endTemperature = readings[i].temperature;
-          stats[i].maximumTemperature = readings[i].temperature;
-        }
-
-        const std::uint32_t phaseStart = pros::millis();
-        std::uint32_t lastSample = 0;
-        std::uint32_t lastLog = 0;
-        std::uint32_t lastScreen = 0;
-        logMessage(DEBUG,
-                   "DRIVE_PHASE_START,phase=%d,direction=%s,target_pct=%d,target_11W_rpm=%d,"
-                   "target_5W_rpm=%d,battery_mV=%d\n",
-                   phaseNumber, directionNames[directionIndex], targetPercent, target11W, target5W,
-                   pros::battery::get_voltage());
-        commandDrive(direction, targetPercent);
-
-        while (pros::millis() - phaseStart < drivePhaseTimeMs) {
-          const std::uint32_t now = pros::millis();
-          const std::uint32_t phaseElapsed = now - phaseStart;
-          if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_X)) {
-            result = "ABORTED";
-            stopped = true;
-            break;
-          }
-
-          if (now - lastSample >= driveSampleIntervalMs) {
-            const bool writeTelemetry = now - lastLog >= driveTelemetryIntervalMs;
-            for (int i = 0; i < 6; ++i) {
-              readings[i] = readMotor(i);
-              Stats &s = stats[i];
-              const Reading &r = readings[i];
-              s.maximumCurrent = std::max(s.maximumCurrent, r.current);
-              s.maximumTemperature = std::max(s.maximumTemperature, r.temperature);
-              s.faults |= r.faults;
-
-              if (phaseElapsed >= driveAverageStartMs) {
-                ++s.samples;
-                s.rpm += r.rpm;
-                s.normalizedSpeed += r.normalizedSpeed;
-                s.wheelRpm += r.wheelRpm;
-                s.current += r.current;
-                s.voltage += std::fabs(r.voltage);
-                s.electricalInput += r.electricalInput;
-                s.power += r.power;
-                s.torque += r.torque;
-                s.wheelTorque += r.wheelTorque;
-                s.efficiency += r.efficiency;
-                s.endTemperature = r.temperature;
-              }
-
-              if (writeTelemetry) {
-                logMessage(
-                    TELEMETRY,
-                    "DRIVE_TEST_DATA,%u,%d,%s,%d,%d,%d,%u,%s,%d,%.1f,%.1f,%.1f,%d,%d,%.2f,%.2f,"
-                    "%.3f,%.3f,%.1f,%.1f,%u\n",
-                    now, phaseNumber, directionNames[directionIndex], targetPercent, target11W,
-                    target5W, phaseElapsed, motorName(i), r.port, r.rpm, r.normalizedSpeed,
-                    r.wheelRpm, r.current, r.voltage, r.electricalInput, r.power, r.torque,
-                    r.wheelTorque, r.efficiency, r.temperature, r.faults);
-              }
-
-              if (r.overCurrent || r.temperature >= driveMaximumTemperature) {
-                result = r.overCurrent ? "OVER_CURRENT" : "OVER_TEMPERATURE";
-                stopped = true;
-              }
-            }
-            lastSample = now;
-            if (writeTelemetry) {
-              lastLog = now;
-            }
-          }
-
-          if (now - lastScreen >= screenIntervalMs) {
-            pros::screen::print(pros::E_TEXT_SMALL, 0, "DRIVE %d/%d %3d%% %-3s 11:%d 5:%d X=STOP ",
-                                phaseNumber, phaseCount, targetPercent,
-                                directionIndex == 0 ? "FWD" : "REV", target11W, target5W);
-            pros::screen::print(pros::E_TEXT_SMALL, 1, "Motor  WheelRPM    mA   ElecW Temp              ");
-            for (int i = 0; i < 6; ++i) {
-              const Reading &r = readings[i];
-              pros::screen::print(pros::E_TEXT_SMALL, i + 2, "%s     %6.1f  %5d  %5.2f %4.1fC          ",
-                                  motorName(i), r.wheelRpm, r.current, r.electricalInput, r.temperature);
-            }
-            lastScreen = now;
-          }
-          if (stopped) {
-            break;
-          }
-          pros::delay(10);
-        }
-
-        stopDrive();
-        double current11W = 0;
-        double current5W = 0;
-        double electrical11W = 0;
-        double electrical5W = 0;
-        double power11W = 0;
-        double power5W = 0;
-        double maximumTemperature = 0;
-        double phaseWheelRpm = 0;
-        for (const Stats &s : stats) {
-          const double samples = s.samples == 0 ? 1 : s.samples;
-          phaseWheelRpm += s.wheelRpm / samples;
-        }
-        phaseWheelRpm /= stats.size();
-
-        for (int i = 0; i < 6; ++i) {
-          const Stats &s = stats[i];
-          const double samples = s.samples == 0 ? 1 : s.samples;
-          const bool smallMotor = i == 2 || i == 5;
-          const double averageWheelRpm = s.wheelRpm / samples;
-          const double averageCurrent = s.current / samples;
-          const double averageElectrical = s.electricalInput / samples;
-          const double averagePower = s.power / samples;
-          if (smallMotor) {
-            current5W += averageCurrent;
-            electrical5W += averageElectrical;
-            power5W += averagePower;
-          } else {
-            current11W += averageCurrent;
-            electrical11W += averageElectrical;
-            power11W += averagePower;
-          }
-          maximumTemperature = std::max(maximumTemperature, s.maximumTemperature);
-
-          MotorReport &report = motorReports[i];
-          ++report.poweredPhases;
-          report.current += averageCurrent;
-          report.electricalInput += averageElectrical;
-          report.power += averagePower;
-          if (phaseWheelRpm > 1) {
-            report.maximumSpeedError =
-                std::max(report.maximumSpeedError,
-                         std::fabs(averageWheelRpm - phaseWheelRpm) / phaseWheelRpm * 100.0);
-          }
-          report.maximumCurrent = std::max(report.maximumCurrent, s.maximumCurrent);
-          report.endTemperature = s.endTemperature;
-          report.maximumTemperature = std::max(report.maximumTemperature, s.maximumTemperature);
-          report.faults |= s.faults;
-
-          logMessage(
-              TELEMETRY,
-              "DRIVE_PHASE_RESULT,phase=%d,direction=%s,target_pct=%d,target_11W_rpm=%d,"
-              "target_5W_rpm=%d,motor=%s,port=%d,"
-              "samples=%d,avg_rpm=%.1f,avg_normalized_speed_pct=%.1f,avg_wheel_rpm=%.1f,"
-              "avg_current_mA=%.0f,max_current_mA=%d,avg_voltage_mV=%.0f,avg_electrical_input_W=%.2f,"
-              "avg_power_W=%.2f,avg_torque_Nm=%.3f,avg_wheel_torque_Nm=%.3f,avg_efficiency_pct=%.1f,"
-              "start_temp_C=%.1f,end_temp_C=%.1f,max_temp_C=%.1f,faults=%u\n",
-              phaseNumber, directionNames[directionIndex], targetPercent, target11W, target5W,
-              motorName(i), readings[i].port, s.samples, s.rpm / samples, s.normalizedSpeed / samples,
-              s.wheelRpm / samples, averageCurrent, s.maximumCurrent, s.voltage / samples,
-              averageElectrical, averagePower, s.torque / samples, s.wheelTorque / samples,
-              s.efficiency / samples, s.startTemperature, s.endTemperature, s.maximumTemperature,
-              s.faults);
-        }
-
-        const double totalPower = power11W + power5W;
-        logMessage(
-            TELEMETRY,
-            "DRIVE_PHASE_SUMMARY,phase=%d,direction=%s,target_pct=%d,target_11W_rpm=%d,"
-            "target_5W_rpm=%d,current_11W_mA=%.0f,"
-            "current_5W_mA=%.0f,electrical_11W_W=%.2f,electrical_5W_W=%.2f,power_11W_W=%.2f,"
-            "power_5W_W=%.2f,power_5W_share_pct=%.1f,max_temp_C=%.1f,battery_mV=%d\n",
-            phaseNumber, directionNames[directionIndex], targetPercent, target11W, target5W,
-            current11W, current5W, electrical11W, electrical5W, power11W, power5W,
-            totalPower > 0.01 ? power5W / totalPower * 100.0 : 0.0, maximumTemperature,
-            pros::battery::get_voltage());
-        logMessage(DEBUG,
-                   "DRIVE_PHASE_STOP,phase=%d,direction=%s,target_pct=%d,reason=%s\n",
-                   phaseNumber, directionNames[directionIndex], targetPercent,
-                   stopped ? result : "COMPLETE");
-
-        if (!stopped) {
-          const std::uint32_t coastStart = pros::millis();
-          while (pros::millis() - coastStart < driveCoastTimeMs) {
-            if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_X)) {
-              result = "ABORTED";
-              stopped = true;
-              break;
-            }
-            pros::screen::print(pros::E_TEXT_SMALL, 0, "DRIVE %2d/%d COAST                     ",
-                                phaseNumber, phaseCount);
-            pros::delay(10);
-          }
-        }
-    }
-  }
-
-  stopDrive();
-  logMessage(INFO, "\nDRIVE MOTOR STATUS - %s\n", result);
-  logMessage(INFO,
-             "Motor Port Type Gear Status SpeedErr AvgCurrent PeakCurrent InputW OutputW TempRise MaxTemp Fault\n");
-  for (int i = 0; i < 6; ++i) {
-    const MotorReport &report = motorReports[i];
-    const double phases = report.poweredPhases == 0 ? 1 : report.poweredPhases;
-    const int expectedRpm = (i == 2 || i == 5) ? 200 : 600;
-    const bool gearingCorrect = report.detectedRpm == expectedRpm;
-    const bool healthy = report.faults == pros::E_MOTOR_FAULT_NO_FAULTS &&
-                         gearingCorrect &&
-                         report.maximumSpeedError <= 5.0 &&
-                         report.maximumTemperature < driveMaximumTemperature;
-    logMessage(INFO, "%-5s %4d %-4s %4d %-6s %7.1f%% %8.2fA %9.2fA %6.2f %7.2f %+7.1fC %6.1fC %s\n",
-               motorName(i), report.port, (i == 2 || i == 5) ? "5.5W" : "11W",
-               report.detectedRpm, healthy ? "OK" : gearingCorrect ? "CHECK" : "CONFIG",
-               report.maximumSpeedError,
-               report.current / phases / 1000.0, report.maximumCurrent / 1000.0,
-               report.electricalInput / phases, report.power / phases,
-               report.endTemperature - report.startTemperature, report.maximumTemperature,
-               motorFaultName(report.faults));
-  }
-  logMessage(INFO, "SpeedErr is the largest wheel-speed difference from the six-motor phase average.\n");
-  logMessage(INFO, "AvgCurrent/InputW/OutputW use all normalized velocity phases.\n\n");
-
-  logMessage(DEBUG, "DRIVE_TEST_STOP,time_ms=%u,reason=%s,elapsed_ms=%u,battery_mV=%d\n", pros::millis(), result,
-             pros::millis() - start, pros::battery::get_voltage());
-  pros::screen::erase();
-  pros::screen::print(pros::E_TEXT_SMALL, 0, "DRIVE TEST %s - %d/%d PHASES             ", result,
-                      phaseNumber, phaseCount);
-  pros::screen::print(pros::E_TEXT_SMALL, 1, "Motor Gear Status Err  AvgA PeakA Temp Fault ");
-  for (int i = 0; i < 6; ++i) {
-    const MotorReport &report = motorReports[i];
-    const double phases = report.poweredPhases == 0 ? 1 : report.poweredPhases;
-    const int expectedRpm = (i == 2 || i == 5) ? 200 : 600;
-    const bool gearingCorrect = report.detectedRpm == expectedRpm;
-    const bool healthy = report.faults == pros::E_MOTOR_FAULT_NO_FAULTS &&
-                         gearingCorrect &&
-                         report.maximumSpeedError <= 5.0 &&
-                         report.maximumTemperature < driveMaximumTemperature;
-    pros::screen::print(pros::E_TEXT_SMALL, i + 2, "%s %3d %-6s %3.1f %4.2f %4.2f %2.0fC %-6s",
-                        motorName(i), report.detectedRpm,
-                        healthy ? "OK" : gearingCorrect ? "CHECK" : "CONFIG", report.maximumSpeedError,
-                        report.current / phases / 1000.0, report.maximumCurrent / 1000.0,
-                        report.maximumTemperature, motorFaultName(report.faults));
-  }
+  calibration_drive_test::run(controller, leftDrive, rightDrive);
   resultsVisible = true;
 }
 
