@@ -38,7 +38,6 @@ private:
   void runLiftCycle();
 
   void runDriveTest();
-  void runIndividualDriveTest();
 
   void showIdleScreen();
 

@@ -3,6 +3,7 @@
 #if CALIBRATION_BUILD
 
 #include "barc/calibrationDriveTest.hpp"
+#include "barc/calibrationIndividualDriveTest.hpp"
 #include "barc/chassis.hpp"
 #include "barc/log.hpp"
 #include "barc/scoringMech.hpp"
@@ -44,33 +45,7 @@ constexpr std::uint32_t liftCycleTopSettleMs = 250;
 constexpr std::uint32_t liftCycleTimeoutMs = 12000;
 constexpr std::uint32_t liftCycleTelemetryIntervalMs = 50;
 
-constexpr int individualDrivePercent = 50;
-constexpr std::uint32_t individualDriveTimeMs = 2000;
-constexpr std::uint32_t individualDriveAverageStartMs = 500;
-constexpr std::uint32_t individualDriveCoastMs = 300;
 constexpr std::uint32_t screenIntervalMs = 250;
-
-const char *motorName(int index) {
-  static const char *names[] = {"L1", "L2", "L3", "R1", "R2", "R3"};
-  return names[index];
-}
-
-const char *motorFaultName(std::uint32_t faults) {
-  if (faults == pros::E_MOTOR_FAULT_NO_FAULTS)
-    return "NONE";
-  if (faults & pros::E_MOTOR_FAULT_MOTOR_OVER_TEMP)
-    return "HOT";
-  if ((faults & pros::E_MOTOR_FAULT_OVER_CURRENT) &&
-      (faults & pros::E_MOTOR_FAULT_DRIVER_FAULT))
-    return "CURRENT+DRIVER";
-  if (faults & pros::E_MOTOR_FAULT_OVER_CURRENT)
-    return "CURRENT";
-  if (faults & pros::E_MOTOR_FAULT_DRV_OVER_CURRENT)
-    return "DRV_CURRENT";
-  if (faults & pros::E_MOTOR_FAULT_DRIVER_FAULT)
-    return "DRIVER";
-  return "UNKNOWN";
-}
 
 bool tensionMotor(pros::Motor &motor, int &resistanceCycles, bool checkResistance) {
   if (resistanceCycles >= spoolTensionConfirmCycles) {
@@ -121,14 +96,18 @@ void CalibrationMode::run() {
              "B=CLEAR_RESULT,"
              "spool_mV=%d,tension_delay_ms=%u,tension_mV=%d,tension_max_rpm=%.0f,tension_min_current_mA=%d,"
              "tension_confirm_ms=%d,tension_timeout_ms=%u,drive_5W_phase_ms=%u,drive_5W_coast_ms=%u,"
-             "drive_11W_phase_ms=%u,drive_11W_coast_ms=%u,drive_command_mV=%d\n",
+             "drive_11W_phase_ms=%u,drive_11W_coast_ms=%u,drive_command_mV=%d,"
+             "individual_phase_ms=%u,individual_coast_ms=%u,individual_command_mV=%d\n",
              spoolMoveVoltage, spoolTensionDelayMs, spoolTensionVoltage, spoolTensionMaximumRpm,
              spoolTensionMinimumCurrentMa, spoolTensionConfirmCycles * 10, spoolTensionTimeoutMs,
              calibration_drive_test::smallMotorPhaseTimeMs,
              calibration_drive_test::smallMotorCoastTimeMs,
              calibration_drive_test::largeMotorPhaseTimeMs,
              calibration_drive_test::largeMotorCoastTimeMs,
-             calibration_drive_test::commandVoltageMv);
+             calibration_drive_test::commandVoltageMv,
+             calibration_individual_drive_test::phaseTimeMs,
+             calibration_individual_drive_test::coastTimeMs,
+             calibration_individual_drive_test::commandVoltageMv);
   logMessage(TELEMETRY,
              "DRIVE_TEST_HEADER,time_ms,phase,group,direction,command_mV,expected_11W_rpm,expected_5W_rpm,phase_ms,motor,port,rpm,"
              "normalized_speed_pct,wheel_rpm,current_mA,voltage_mV,electrical_input_W,power_W,"
@@ -149,7 +128,10 @@ void CalibrationMode::run() {
     } else if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
       runDriveTest();
     } else if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
-      runIndividualDriveTest();
+      cancelSpoolMovement();
+      resultsVisible = false;
+      calibration_individual_drive_test::run(controller, leftDrive, rightDrive);
+      resultsVisible = true;
     } else if (tensionChordActive) {
       if (!leftPressed && !rightPressed) {
         tensionChordActive = false;
@@ -585,197 +567,6 @@ void CalibrationMode::runDriveTest() {
   cancelSpoolMovement();
   resultsVisible = false;
   calibration_drive_test::run(controller, leftDrive, rightDrive);
-  resultsVisible = true;
-}
-
-void CalibrationMode::runIndividualDriveTest() {
-  struct DirectionResult {
-    double rpm = 0;
-    double current = 0;
-    double torque = 0;
-    double efficiency = 0;
-    int timeToTarget = -1;
-  };
-  struct Result {
-    DirectionResult direction[2];
-    int peakCurrent = 0;
-    double maximumTemperature = 0;
-    std::uint32_t faults = 0;
-    bool steadyOverCurrent = false;
-    bool steadyOverTemperature = false;
-  };
-
-  std::array<pros::Motor, 6> motors{
-      pros::Motor(leftDrive.get_port(0)), pros::Motor(leftDrive.get_port(1)), pros::Motor(leftDrive.get_port(2)),
-      pros::Motor(rightDrive.get_port(0)), pros::Motor(rightDrive.get_port(1)), pros::Motor(rightDrive.get_port(2))};
-  std::array<Result, 6> results{};
-  const char *directionNames[2] = {"FORWARD", "REVERSE"};
-  const std::uint32_t start = pros::millis();
-  const char *testResult = "COMPLETE";
-  bool stopped = false;
-  int phase = 0;
-
-  const auto stopAll = [&]() {
-    for (pros::Motor &motor : motors) {
-      motor.brake();
-    }
-  };
-
-  cancelSpoolMovement();
-  resultsVisible = false;
-  stopAll();
-  pros::screen::erase();
-  logMessage(INFO,
-             "DRIVE_INDIVIDUAL_START,time_ms=%u,pairs=3,phases=6,target_pct=%d,phase_ms=%u,"
-             "coast_ms=%u,battery_mV=%d\n",
-             start, individualDrivePercent, individualDriveTimeMs, individualDriveCoastMs,
-             pros::battery::get_voltage());
-
-  for (int pairIndex = 0; pairIndex < 3 && !stopped; ++pairIndex) {
-    const int indexes[2] = {pairIndex, pairIndex + 3};
-    const bool smallMotor = pairIndex == 2;
-    const int targetRpm = (smallMotor ? 200 : 600) * individualDrivePercent / 100;
-
-    for (int directionIndex = 0; directionIndex < 2 && !stopped; ++directionIndex) {
-      ++phase;
-      const int direction = directionIndex == 0 ? 1 : -1;
-      int samples = 0;
-      double rpmTotal[2] = {0, 0};
-      double currentTotal[2] = {0, 0};
-      double torqueTotal[2] = {0, 0};
-      double efficiencyTotal[2] = {0, 0};
-      const std::uint32_t phaseStart = pros::millis();
-
-      stopAll();
-      for (int motorIndex : indexes)
-        motors[motorIndex].move_velocity(direction * targetRpm);
-      logMessage(DEBUG,
-                 "DRIVE_INDIVIDUAL_PHASE_START,phase=%d,left=%s,right=%s,direction=%s,target_rpm=%d\n",
-                 phase, motorName(indexes[0]), motorName(indexes[1]),
-                 directionNames[directionIndex], targetRpm);
-
-      while (pros::millis() - phaseStart < individualDriveTimeMs) {
-        if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_X)) {
-          testResult = "ABORTED";
-          stopped = true;
-          break;
-        }
-
-        const std::uint32_t elapsed = pros::millis() - phaseStart;
-        for (int side = 0; side < 2; ++side) {
-          const int motorIndex = indexes[side];
-          const double signedRpm = motors[motorIndex].get_actual_velocity();
-          const double rpm = std::fabs(signedRpm);
-          const int current = motors[motorIndex].get_current_draw();
-          const double torque = std::fabs(motors[motorIndex].get_torque());
-          const double efficiency = motors[motorIndex].get_efficiency();
-          Result &result = results[motorIndex];
-          result.peakCurrent = std::max(result.peakCurrent, current);
-          result.maximumTemperature = std::max(result.maximumTemperature,
-                                               motors[motorIndex].get_temperature());
-          result.faults |= motors[motorIndex].get_faults();
-
-          DirectionResult &directionResult = result.direction[directionIndex];
-          if (directionResult.timeToTarget < 0 && signedRpm * direction >= targetRpm * 0.8) {
-            directionResult.timeToTarget = elapsed;
-          }
-          if (elapsed >= individualDriveAverageStartMs) {
-            rpmTotal[side] += rpm;
-            currentTotal[side] += current;
-            torqueTotal[side] += torque;
-            efficiencyTotal[side] += efficiency;
-            result.steadyOverCurrent |= motors[motorIndex].is_over_current() == 1;
-            result.steadyOverTemperature |= motors[motorIndex].is_over_temp() == 1;
-          }
-        }
-        if (elapsed >= individualDriveAverageStartMs)
-          ++samples;
-
-        pros::screen::print(pros::E_TEXT_SMALL, 0, "MOTOR TEST %d/6  X=STOP                    ", phase);
-        pros::screen::print(pros::E_TEXT_SMALL, 1, "%s + %s  %s target:%d RPM              ",
-                            motorName(indexes[0]), motorName(indexes[1]),
-                            directionNames[directionIndex], targetRpm);
-        pros::screen::print(pros::E_TEXT_SMALL, 2, "Left:%6.1f RPM %4d mA                    ",
-                            std::fabs(motors[indexes[0]].get_actual_velocity()),
-                            motors[indexes[0]].get_current_draw());
-        pros::screen::print(pros::E_TEXT_SMALL, 3, "Right:%5.1f RPM %4d mA                    ",
-                            std::fabs(motors[indexes[1]].get_actual_velocity()),
-                            motors[indexes[1]].get_current_draw());
-        pros::delay(10);
-      }
-
-      stopAll();
-      const double divisor = samples == 0 ? 1 : samples;
-      for (int side = 0; side < 2; ++side) {
-        const int motorIndex = indexes[side];
-        Result &result = results[motorIndex];
-        DirectionResult &directionResult = result.direction[directionIndex];
-        directionResult.rpm = rpmTotal[side] / divisor;
-        directionResult.current = currentTotal[side] / divisor;
-        directionResult.torque = torqueTotal[side] / divisor;
-        directionResult.efficiency = efficiencyTotal[side] / divisor;
-        logMessage(TELEMETRY,
-                   "DRIVE_INDIVIDUAL_RESULT,phase=%d,motor=%s,port=%d,type=%s,direction=%s,target_rpm=%d,"
-                   "avg_rpm=%.1f,target_pct=%.1f,time_to_80_ms=%d,avg_current_mA=%.0f,peak_current_mA=%d,"
-                   "avg_torque_Nm=%.3f,avg_efficiency_pct=%.1f,max_temp_C=%.1f,"
-                   "steady_over_current=%d,steady_over_temp=%d,observed_faults=%u\n",
-                   phase, motorName(motorIndex), std::abs(int(motors[motorIndex].get_port())),
-                   smallMotor ? "5.5W" : "11W", directionNames[directionIndex], targetRpm,
-                   directionResult.rpm, directionResult.rpm / targetRpm * 100.0,
-                   directionResult.timeToTarget, directionResult.current, result.peakCurrent,
-                   directionResult.torque, directionResult.efficiency, result.maximumTemperature,
-                   result.steadyOverCurrent, result.steadyOverTemperature, result.faults);
-      }
-
-      const std::uint32_t coastStart = pros::millis();
-      while (!stopped && pros::millis() - coastStart < individualDriveCoastMs) {
-        if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_X)) {
-          testResult = "ABORTED";
-          stopped = true;
-        }
-        pros::delay(10);
-      }
-    }
-  }
-
-  stopAll();
-  logMessage(INFO, "\nINDIVIDUAL DRIVE MOTOR STATUS - %s\n", testResult);
-  logMessage(INFO,
-             "Motor Type Target  RPM F/R    Time80 F/R  Torque F/R   Efficiency F/R  AvgA PeakA Status Limit RawFault\n");
-  pros::screen::erase();
-  pros::screen::print(pros::E_TEXT_SMALL, 0, "INDIVIDUAL TEST %s                     ", testResult);
-  pros::screen::print(pros::E_TEXT_SMALL, 1, "Motor RPM%% F/R  Torque F/R  Eff%% F/R Status  ");
-
-  for (int i = 0; i < 6; ++i) {
-    const bool smallMotor = i == 2 || i == 5;
-    const int targetRpm = (smallMotor ? 200 : 600) * individualDrivePercent / 100;
-    const Result &result = results[i];
-    const DirectionResult &forward = result.direction[0];
-    const DirectionResult &reverse = result.direction[1];
-    const double forwardPercent = forward.rpm / targetRpm * 100.0;
-    const double reversePercent = reverse.rpm / targetRpm * 100.0;
-    const bool weak = forwardPercent < 80 || reversePercent < 80 ||
-                      forward.timeToTarget < 0 || reverse.timeToTarget < 0;
-    const bool limited = result.steadyOverCurrent || result.steadyOverTemperature;
-    const char *status = weak ? "FAIL" : limited ? "CHECK" : "OK";
-    const char *limit = result.steadyOverTemperature ? "HOT" : result.steadyOverCurrent ? "CURRENT" : "NONE";
-
-    logMessage(INFO,
-               "%-5s %-4s %6d %5.1f/%-5.1f %5d/%-5d %5.3f/%-5.3f %6.1f/%-6.1f %4.2f %5.2f %-6s %-7s %s\n",
-               motorName(i), smallMotor ? "5.5W" : "11W", targetRpm, forward.rpm, reverse.rpm,
-               forward.timeToTarget, reverse.timeToTarget, forward.torque, reverse.torque,
-               forward.efficiency, reverse.efficiency,
-               (forward.current + reverse.current) / 2000.0, result.peakCurrent / 1000.0,
-               status, limit, motorFaultName(result.faults));
-    pros::screen::print(pros::E_TEXT_SMALL, i + 2, "%s %3.0f/%-3.0f %4.2f/%-4.2f %3.0f/%-3.0f %-5s",
-                        motorName(i), forwardPercent, reversePercent, forward.torque, reverse.torque,
-                        forward.efficiency, reverse.efficiency, status);
-  }
-
-  logMessage(INFO, "F/R values are forward/reverse averages after the first %u ms.\n",
-             individualDriveAverageStartMs);
-  logMessage(DEBUG, "DRIVE_INDIVIDUAL_STOP,time_ms=%u,reason=%s,elapsed_ms=%u,battery_mV=%d\n",
-             pros::millis(), testResult, pros::millis() - start, pros::battery::get_voltage());
   resultsVisible = true;
 }
 
