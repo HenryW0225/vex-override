@@ -20,6 +20,7 @@ public:
   void moveCascade();
 
   void toggleClaw();
+  void releaseClawButton();
   void toggleRaise();
   void setRaise(bool open);
 
@@ -36,6 +37,8 @@ private:
   int cascadeTargetPosition = 0;
   bool cascadeAuto = false;
   int cascadeAutoCycles = 0;
+  bool cascadeClawLiftArmed = false;
+  bool cascadeClawLiftPending = false;
 
   enum class CascadeLoadStage {
     NONE,

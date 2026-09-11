@@ -52,6 +52,8 @@ const double cascadeMoveGain = 1.44;
 const int cascadeMoveMaxRpm = 380;
 const int cascadeMoveMinRpm = 40;
 const int cascadeMoveTimeout = 300;
+const int cascadeClawCloseLift = 100;
+const int cascadeClawCloseLiftZone = 100;
 
 const int cascadeLogCycles = 5;
 
@@ -153,6 +155,8 @@ void ScoringMech::moveToLoad() {
 void ScoringMech::resetCascade() {
   cascadeAuto = false;
   cascadeAutoCycles = 0;
+  cascadeClawLiftArmed = false;
+  cascadeClawLiftPending = false;
   cascadeLoadStage = CascadeLoadStage::NONE;
   cascadeLoadCycles = 0;
   cascadeLoadStallCycles = 0;
@@ -402,7 +406,19 @@ void ScoringMech::updateLoadStage(double leftPosition, double rightPosition, dou
 
 void ScoringMech::toggleClaw() {
   clawPiston.toggle();
-  logMessage(DEBUG, "CASCADE_EVENT,%u,event=CLAW,open=%d\n", pros::millis(), clawPiston.getValue() ? 1 : 0);
+  const bool open = clawPiston.getValue();
+  const bool cascadeAtBottom = max(cascadeLeft.get_position(), cascadeRight.get_position()) <=
+                               cascadeClawCloseLiftZone;
+  cascadeClawLiftArmed = !open && cascadeAtBottom;
+  logMessage(DEBUG, "CASCADE_EVENT,%u,event=CLAW,open=%d\n", pros::millis(), open ? 1 : 0);
+}
+
+void ScoringMech::releaseClawButton() {
+  if (!cascadeClawLiftArmed) {
+    return;
+  }
+  cascadeClawLiftArmed = false;
+  cascadeClawLiftPending = true;
 }
 
 void ScoringMech::toggleRaise() {
@@ -604,6 +620,12 @@ void ScoringMech::moveCascade() {
   const double rightPosition = cascadeRight.get_position();
   const double error = rightPosition - leftPosition;
   const double average = (leftPosition + rightPosition) / 2;
+
+  if (cascadeClawLiftPending && !cascadeBusy() && !cascadeDownPressed && targetCascadeVelocity == 0 &&
+      targetCascadeVoltage == 0) {
+    cascadeClawLiftPending = false;
+    moveCascadeTo(int(round(average)) + cascadeClawCloseLift);
+  }
 
   updateLoadStage(leftPosition, rightPosition, error);
   const bool loadHandled = cascadeLoadStage != CascadeLoadStage::NONE &&

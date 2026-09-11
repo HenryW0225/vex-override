@@ -187,6 +187,7 @@ static void driverControl() {
 
   uint32_t last = pros::c::millis();
   bool cascadeSkewWarningSent = false;
+  bool clawButtonWasPressed = false;
 
   // test::distanceResetTest(chassis, chassis.getOdometry(), distanceReset, controller);
   // test::trackDistanceDriverControl(chassis, chassis.getOdometry(), controller);
@@ -217,9 +218,13 @@ static void driverControl() {
     if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
       scoringMech.moveToLoad();
     }
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
+    const bool clawButtonPressed = controller.get_digital(pros::E_CONTROLLER_DIGITAL_Y);
+    if (clawButtonPressed && !clawButtonWasPressed) {
       scoringMech.toggleClaw();
+    } else if (!clawButtonPressed && clawButtonWasPressed) {
+      scoringMech.releaseClawButton();
     }
+    clawButtonWasPressed = clawButtonPressed;
     if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
       scoringMech.toggleRaise();
     }
