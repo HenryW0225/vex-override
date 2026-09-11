@@ -67,13 +67,13 @@ Odometry twoWheelOdometry{&verticalWheel, &horizontalWheel, imu, barc::OdometryT
 DynamicPID lateralPID_2ft{.pid = PID{10, 0, 55}, .minThreshold = 0, .maxThreshold = 30};
 DynamicPID lateralPID_4ft{.pid = PID{9.5, 0, 65}, .minThreshold = 30, .maxThreshold = 200};
 
-DynamicPID angularPID_15{.pid = PID{6.75, 0, 30}, .minThreshold = 0, .maxThreshold = 23};
-DynamicPID angularPID_30{.pid = PID{6.5, 0, 30}, .minThreshold = 23, .maxThreshold = 37};
-DynamicPID angularPID_45{.pid = PID{6.0, 0, 34}, .minThreshold = 37, .maxThreshold = 55};
-DynamicPID angularPID_60{.pid = PID{6.0, 0, 40}, .minThreshold = 55, .maxThreshold = 75};
-DynamicPID angularPID_90{.pid = PID{6.0, 0, 48}, .minThreshold = 75, .maxThreshold = 110};
-DynamicPID angularPID_120{.pid = PID{6.0, 0, 52}, .minThreshold = 110, .maxThreshold = 140};
-DynamicPID angularPID_180{.pid = PID{6.0, 0, 55}, .minThreshold = 140, .maxThreshold = 360};
+DynamicPID angularPID_15{.pid = PID{7.25, -0.0089, 70}, .minThreshold = 0, .maxThreshold = 23};
+DynamicPID angularPID_30{.pid = PID{6.5, -0.0089, 65}, .minThreshold = 23, .maxThreshold = 37};
+DynamicPID angularPID_45{.pid = PID{6, -0.0089, 55}, .minThreshold = 37, .maxThreshold = 55};
+DynamicPID angularPID_60{.pid = PID{6.0, -0.008, 52}, .minThreshold = 55, .maxThreshold = 75};
+DynamicPID angularPID_90{.pid = PID{5.0, 0.003, 46}, .minThreshold = 75, .maxThreshold = 110};
+DynamicPID angularPID_120{.pid = PID{5.25, .001, 40}, .minThreshold = 110, .maxThreshold = 140};
+DynamicPID angularPID_180{.pid = PID{5.25, .001, 40}, .minThreshold = 140, .maxThreshold = 360};
 
 PID curvePID{5.0, 0, 10};
 PID swingPID{3.0, 0, 10};
@@ -81,15 +81,15 @@ PID swingPID{3.0, 0, 10};
 // Exit conditions - when to exit in turning movements
 
 ExitCondition angularSmallExit{
-    0.3, // small error range, in degrees
+    0.3, // small error range, in degrees was 0.3
     10,  // small error range timeout, in milliseconds
 };
 ExitCondition angularLargeExit{
-    1, // large error range, in degrees
+    1, // large error range, in degrees was 1
     50 // large error range timeout, in milliseconds
 };
 ExitCondition angularVeryLargeExit{
-    5,  // large error range, in degrees
+    5,  // large error range, in degrees was 5
     500 // large error range timeout, in milliseconds
 };
 

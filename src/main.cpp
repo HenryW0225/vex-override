@@ -134,6 +134,21 @@ static void runAuton(barc::AutonType type) {
  * from where it left off.
  */
 void autonomous() {
+/*
+  constexpr float turnDegrees = 15;
+  PID *turnPID = &angularPID_15.pid;
+
+chassis.getOdometry().setPose({0, 0, 0}, false);
+
+chassis
+    .turnToHeading(turnDegrees, {.angularPID = turnPID})
+    .waitUntilDone();
+
+const Pose finalPose = chassis.getOdometry().getPose();
+const float actualTurn = angleError(finalPose.theta, 0, false);
+
+controller.print(0, 0, "Turned:%6.1f  ", actualTurn);
+*/
 #if CALIBRATION_BUILD
   logMessage(barc::INFO, "Calibration build: autonomous disabled.\n");
   return;
@@ -155,6 +170,7 @@ void autonomous() {
 
   logMessage(INFO, "Autonomous Duration: %.3lf seconds.\n", (overallStopwatch.get() / 1000.0));
 #endif
+
 }
 
 /**
