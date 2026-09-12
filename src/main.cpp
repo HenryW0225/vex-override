@@ -170,7 +170,6 @@ controller.print(0, 0, "Turned:%6.1f  ", actualTurn);
 
   logMessage(INFO, "Autonomous Duration: %.3lf seconds.\n", (overallStopwatch.get() / 1000.0));
 #endif
-
 }
 
 /**

@@ -119,8 +119,8 @@ void barc::test::turnToHeading(Chassis &chassis, Odometry &odometry) {
       pros::delay(settleMs);
 
       const Pose pose = odometry.getPose();
-      printf("TURN,%d,%d,%d,%.2f,%.2f,%u\n", index++, size, target, pose.theta,
-             angleError(target, pose.theta, false), elapsed);
+      printf("TURN,%d,%d,%d,%.2f,%.2f,%u\n", index++, size, target, pose.theta, angleError(target, pose.theta, false),
+             elapsed);
     }
   }
 }
