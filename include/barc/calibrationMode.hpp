@@ -31,7 +31,7 @@ private:
   };
 
   void moveSpools(int direction);
-  void stopSpools();
+  void updateSpools();
   void startSpoolTension();
   void cancelSpoolMovement();
   void zeroCascade();
@@ -54,7 +54,6 @@ private:
   std::uint32_t spoolStageStart = 0;
   std::uint32_t lastSpoolLog = 0;
   bool tensionChordActive = false;
-  bool lastTensionSuccessful = false;
   int leftResistanceCycles = 0;
   int rightResistanceCycles = 0;
   int liftCycleNumber = 0;

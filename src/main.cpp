@@ -37,11 +37,15 @@ void initialize() {
   leftMotors.set_gearing({pros::MotorGears::blue, pros::MotorGears::blue, pros::MotorGears::green});
   rightMotors.set_gearing({pros::MotorGears::blue, pros::MotorGears::blue, pros::MotorGears::green});
 
+#if CALIBRATION_BUILD
+  logMessage(INFO, "Inertial calibration skipped in calibration mode.\n");
+#else
   imu.reset();
   while (imu.is_calibrating()) {
     pros::delay(50);
   }
   logMessage(INFO, "Inertial calibrated.\n");
+#endif
 
   pros::delay(50);
 

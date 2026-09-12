@@ -2,6 +2,7 @@
 
 #if CALIBRATION_BUILD
 
+#include "barc/calibrationDriveCommon.hpp"
 #include "barc/log.hpp"
 #include "pros/rtos.hpp"
 #include "pros/screen.hpp"
@@ -13,6 +14,19 @@
 
 namespace barc::calibration_individual_drive_test {
 namespace {
+
+using calibration_drive_common::MotorArray;
+using calibration_drive_common::MotorSample;
+using calibration_drive_common::differencePercent;
+using calibration_drive_common::expectedRpm;
+using calibration_drive_common::faultName;
+using calibration_drive_common::gearsetRpm;
+using calibration_drive_common::isSmallMotor;
+using calibration_drive_common::motorName;
+using calibration_drive_common::motorTypeName;
+using calibration_drive_common::peerIndex;
+using calibration_drive_common::readMotor;
+using calibration_drive_common::stopMotors;
 
 constexpr std::uint32_t averageStartMs = 1000;
 constexpr std::uint32_t sampleIntervalMs = 20;
@@ -26,6 +40,8 @@ constexpr double peerCurrentDifferenceLimitMa = 150;
 constexpr double directionDifferenceLimitPct = 20;
 constexpr int faultConfirmSamples = 10;
 constexpr int dropoutCurrentMa = 50;
+constexpr int stallCurrentMa = 1000;
+constexpr int stallConfirmSamples = 25;
 
 constexpr std::array<std::uint32_t, 4> faultBits{
     pros::E_MOTOR_FAULT_MOTOR_OVER_TEMP,
@@ -48,20 +64,6 @@ enum class MotorStatus {
   INCOMPLETE,
 };
 
-struct Reading {
-  int port = 0;
-  bool installed = false;
-  double signedRpm = 0;
-  double rpm = 0;
-  int current = 0;
-  int voltage = 0;
-  double power = 0;
-  double torque = 0;
-  double efficiency = 0;
-  double temperature = 0;
-  std::uint32_t faults = 0;
-};
-
 struct DirectionResult {
   bool valid = false;
   int samples = 0;
@@ -74,7 +76,6 @@ struct DirectionResult {
   int timeTo80Ms = -1;
   int dropoutSamples = 0;
   int disconnectedSamples = 0;
-  double maximumTemperature = 0;
   std::uint32_t persistentFaults = 0;
   std::uint32_t observedFaults = 0;
 };
@@ -83,34 +84,10 @@ struct MotorResult {
   int port = 0;
   int detectedRpm = 0;
   int peakCurrent = 0;
-  double startTemperature = 0;
   double maximumTemperature = 0;
   DirectionResult direction[2];
   MotorStatus status = MotorStatus::INCOMPLETE;
 };
-
-const char *motorName(int index) {
-  static const char *names[] = {"L1", "L2", "L3", "R1", "R2", "R3"};
-  return names[index];
-}
-
-bool isSmallMotor(int index) {
-  return index == 2 || index == 5;
-}
-
-int expectedRpm(int index) {
-  return isSmallMotor(index) ? 200 : 600;
-}
-
-int peerIndex(int index) {
-  static constexpr int peers[] = {1, 0, 5, 4, 3, 2};
-  return peers[index];
-}
-
-double differencePercent(double first, double second) {
-  const double average = (std::fabs(first) + std::fabs(second)) / 2.0;
-  return average > 0.001 ? std::fabs(first - second) / average * 100.0 : 0.0;
-}
 
 const char *statusName(MotorStatus status) {
   switch (status) {
@@ -168,33 +145,6 @@ const char *shortStatusName(MotorStatus status) {
   return "CHECK";
 }
 
-const char *faultName(std::uint32_t faults) {
-  if (faults == pros::E_MOTOR_FAULT_NO_FAULTS)
-    return "NONE";
-  if (faults & pros::E_MOTOR_FAULT_MOTOR_OVER_TEMP)
-    return "HOT";
-  if ((faults & pros::E_MOTOR_FAULT_OVER_CURRENT) &&
-      (faults & pros::E_MOTOR_FAULT_DRIVER_FAULT))
-    return "CURRENT+DRIVER";
-  if (faults & pros::E_MOTOR_FAULT_OVER_CURRENT)
-    return "CURRENT";
-  if (faults & pros::E_MOTOR_FAULT_DRV_OVER_CURRENT)
-    return "DRV_CURRENT";
-  if (faults & pros::E_MOTOR_FAULT_DRIVER_FAULT)
-    return "DRIVER";
-  return "UNKNOWN";
-}
-
-int gearsetRpm(pros::MotorGears gearset) {
-  if (gearset == pros::MotorGears::red)
-    return 100;
-  if (gearset == pros::MotorGears::green)
-    return 200;
-  if (gearset == pros::MotorGears::blue)
-    return 600;
-  return 0;
-}
-
 std::uint32_t statusColor(MotorStatus status) {
   if (status == MotorStatus::OK)
     return 0x0000FF00;
@@ -215,8 +165,8 @@ void drawFrame(const char *state, std::uint32_t color) {
 }
 
 void drawRunningScreen(int phase, int leftIndex, int rightIndex, int directionIndex,
-                       std::uint32_t elapsed, const Reading &left,
-                       const Reading &right) {
+                       std::uint32_t elapsed, const MotorSample &left,
+                       const MotorSample &right) {
   drawFrame("RUN", 0x0000FF00);
   pros::screen::print(pros::E_TEXT_SMALL, 190, 3, "%d/%d  12V %s", phase, phaseCount,
                       directionIndex == 0 ? "FWD" : "REV");
@@ -224,10 +174,10 @@ void drawRunningScreen(int phase, int leftIndex, int rightIndex, int directionIn
 
   pros::screen::print(pros::E_TEXT_SMALL, 4, 27, "%s  PORT %d  %s", motorName(leftIndex),
                       left.port,
-                      isSmallMotor(leftIndex) ? "5.5W" : "11W");
+                      motorTypeName(leftIndex));
   pros::screen::print(pros::E_TEXT_SMALL, 246, 27, "%s  PORT %d  %s",
                       motorName(rightIndex), right.port,
-                      isSmallMotor(rightIndex) ? "5.5W" : "11W");
+                      motorTypeName(rightIndex));
   pros::screen::print(pros::E_TEXT_SMALL, 4, 47, "RPM        %4.0f", left.rpm);
   pros::screen::print(pros::E_TEXT_SMALL, 246, 47, "RPM        %4.0f", right.rpm);
   pros::screen::print(pros::E_TEXT_SMALL, 4, 65, "Current   %4.2fA", left.current / 1000.0);
@@ -259,49 +209,23 @@ void drawRunningScreen(int phase, int leftIndex, int rightIndex, int directionIn
 
 void run(pros::Controller &controller, pros::MotorGroup &leftDrive,
          pros::MotorGroup &rightDrive) {
-  std::array<pros::Motor, 6> motors{
-      pros::Motor(leftDrive.get_port(0)), pros::Motor(leftDrive.get_port(1)),
-      pros::Motor(leftDrive.get_port(2)), pros::Motor(rightDrive.get_port(0)),
-      pros::Motor(rightDrive.get_port(1)), pros::Motor(rightDrive.get_port(2))};
+  MotorArray motors = calibration_drive_common::makeMotors(leftDrive, rightDrive);
   std::array<MotorResult, 6> results{};
   const char *directionNames[] = {"FORWARD", "REVERSE"};
   const std::uint32_t start = pros::millis();
   const char *testResult = "COMPLETE";
   bool stopped = false;
+  int failureMotor = -1;
   int phase = 0;
 
-  const auto readMotor = [&](int index) {
-    pros::Motor &motor = motors[index];
-    const int port = std::abs(int(motor.get_port()));
-    if (!motor.is_installed())
-      return Reading{port, false};
-    const double signedRpm = motor.get_actual_velocity();
-    return Reading{port,
-                   true,
-                   signedRpm,
-                   std::fabs(signedRpm),
-                   motor.get_current_draw(),
-                   motor.get_voltage(),
-                   std::fabs(motor.get_power()),
-                   std::fabs(motor.get_torque()),
-                   motor.get_efficiency(),
-                   motor.get_temperature(),
-                   motor.get_faults()};
-  };
-  const auto stopAll = [&]() {
-    for (pros::Motor &motor : motors)
-      motor.brake();
-  };
-
   for (int i = 0; i < 6; ++i) {
-    const Reading reading = readMotor(i);
+    const MotorSample reading = readMotor(motors, i);
     results[i].port = reading.port;
     results[i].detectedRpm = gearsetRpm(motors[i].get_gearing());
-    results[i].startTemperature = reading.temperature;
     results[i].maximumTemperature = reading.temperature;
   }
 
-  stopAll();
+  stopMotors(motors);
   logMessage(INFO,
              "DRIVE_INDIVIDUAL_START,time_ms=%u,pairs=3,phases=%d,command_mV=%d,"
              "phase_ms=%u,average_after_ms=%u,coast_ms=%u,battery_mV=%d\n",
@@ -318,7 +242,7 @@ void run(pros::Controller &controller, pros::MotorGroup &leftDrive,
       ++phase;
       const int direction = directionIndex == 0 ? 1 : -1;
       const std::uint32_t phaseStart = pros::millis();
-      std::array<Reading, 2> readings{};
+      std::array<MotorSample, 2> readings{};
       std::array<double, 2> rpmTotal{};
       std::array<double, 2> currentTotal{};
       std::array<double, 2> voltageTotal{};
@@ -327,14 +251,15 @@ void run(pros::Controller &controller, pros::MotorGroup &leftDrive,
       std::array<double, 2> efficiencyTotal{};
       std::array<int, 2> samples{};
       std::array<int, 2> dropoutSamples{};
+      std::array<int, 2> stalledSamples{};
       std::array<std::uint32_t, 2> observedFaults{};
       std::array<std::uint32_t, 2> persistentFaults{};
       std::array<std::array<int, faultBits.size()>, 2> consecutiveFaultSamples{};
       std::uint32_t lastSample = 0;
-      std::uint32_t lastTelemetry = 0;
+      std::uint32_t lastTelemetry = phaseStart;
       std::uint32_t lastScreen = 0;
 
-      stopAll();
+      stopMotors(motors);
       for (int index : indexes)
         motors[index].move_voltage(direction * commandVoltageMv);
 
@@ -357,8 +282,8 @@ void run(pros::Controller &controller, pros::MotorGroup &leftDrive,
         if (now - lastSample >= sampleIntervalMs) {
           for (int side = 0; side < 2; ++side) {
             const int index = indexes[side];
-            readings[side] = readMotor(index);
-            const Reading &reading = readings[side];
+            readings[side] = readMotor(motors, index);
+            const MotorSample &reading = readings[side];
             MotorResult &motorResult = results[index];
             DirectionResult &directionResult = motorResult.direction[directionIndex];
 
@@ -366,6 +291,12 @@ void run(pros::Controller &controller, pros::MotorGroup &leftDrive,
             motorResult.maximumTemperature =
                 std::max(motorResult.maximumTemperature, reading.temperature);
             observedFaults[side] |= reading.faults;
+
+            if (reading.installed && reading.temperature >= maximumTemperature) {
+              testResult = "OVER_TEMPERATURE";
+              failureMotor = index;
+              stopped = true;
+            }
 
             if (directionResult.timeTo80Ms < 0 &&
                 reading.signedRpm * direction >= expectedRpm(index) * 0.8)
@@ -385,6 +316,16 @@ void run(pros::Controller &controller, pros::MotorGroup &leftDrive,
                   reading.rpm < expectedRpm(index) * 0.2)
                 ++dropoutSamples[side];
 
+              const bool stalled = reading.installed &&
+                                   reading.rpm < expectedRpm(index) * 0.2 &&
+                                   reading.current >= stallCurrentMa;
+              stalledSamples[side] = stalled ? stalledSamples[side] + 1 : 0;
+              if (stalledSamples[side] >= stallConfirmSamples) {
+                testResult = "STALLED";
+                failureMotor = index;
+                stopped = true;
+              }
+
               for (std::size_t fault = 0; fault < faultBits.size(); ++fault) {
                 if (reading.faults & faultBits[fault]) {
                   ++consecutiveFaultSamples[side][fault];
@@ -402,12 +343,12 @@ void run(pros::Controller &controller, pros::MotorGroup &leftDrive,
         if (now - lastTelemetry >= telemetryIntervalMs) {
           for (int side = 0; side < 2; ++side) {
             const int index = indexes[side];
-            const Reading &reading = readings[side];
+            const MotorSample &reading = readings[side];
             logMessage(TELEMETRY,
                        "DRIVE_INDIVIDUAL_DATA,%u,%d,%s,%s,%d,%s,%d,%d,%.1f,%d,%d,"
                        "%.2f,%.3f,%.1f,%.1f,%u\n",
                        now, phase, directionNames[directionIndex], motorName(index),
-                       results[index].port, isSmallMotor(index) ? "5.5W" : "11W",
+                       results[index].port, motorTypeName(index),
                        direction * commandVoltageMv, reading.installed, reading.rpm, reading.current,
                        reading.voltage, reading.power, reading.torque,
                        reading.efficiency, reading.temperature, reading.faults);
@@ -420,10 +361,12 @@ void run(pros::Controller &controller, pros::MotorGroup &leftDrive,
                             readings[0], readings[1]);
           lastScreen = now;
         }
+        if (stopped)
+          break;
         pros::delay(10);
       }
 
-      stopAll();
+      stopMotors(motors);
       for (int side = 0; side < 2; ++side) {
         const int index = indexes[side];
         MotorResult &motorResult = results[index];
@@ -438,7 +381,6 @@ void run(pros::Controller &controller, pros::MotorGroup &leftDrive,
         directionResult.torque = torqueTotal[side] / divisor;
         directionResult.efficiency = efficiencyTotal[side] / divisor;
         directionResult.dropoutSamples = dropoutSamples[side];
-        directionResult.maximumTemperature = motorResult.maximumTemperature;
         directionResult.persistentFaults = persistentFaults[side];
         directionResult.observedFaults = observedFaults[side];
 
@@ -450,11 +392,11 @@ void run(pros::Controller &controller, pros::MotorGroup &leftDrive,
             "avg_efficiency_pct=%.1f,max_temp_C=%.1f,dropout_samples=%d,disconnected_samples=%d,"
             "persistent_raw_faults=%u,observed_raw_faults=%u\n",
             phase, motorName(index), motorResult.port,
-            isSmallMotor(index) ? "5.5W" : "11W", directionNames[directionIndex],
+            motorTypeName(index), directionNames[directionIndex],
             direction * commandVoltageMv, directionResult.samples, directionResult.rpm,
             directionResult.timeTo80Ms, directionResult.current, motorResult.peakCurrent,
             directionResult.voltage, directionResult.power, directionResult.torque,
-            directionResult.efficiency, directionResult.maximumTemperature,
+            directionResult.efficiency, motorResult.maximumTemperature,
             directionResult.dropoutSamples, directionResult.disconnectedSamples,
             directionResult.persistentFaults,
             directionResult.observedFaults);
@@ -476,7 +418,7 @@ void run(pros::Controller &controller, pros::MotorGroup &leftDrive,
     }
   }
 
-  stopAll();
+  stopMotors(motors);
 
   for (int index = 0; index < 6; ++index) {
     MotorResult &motor = results[index];
@@ -547,16 +489,24 @@ void run(pros::Controller &controller, pros::MotorGroup &leftDrive,
       motor.status = MotorStatus::OK;
   }
 
+  if (failureMotor >= 0) {
+    results[failureMotor].status =
+        std::strcmp(testResult, "OVER_TEMPERATURE") == 0
+            ? MotorStatus::HOT
+            : MotorStatus::STALLED;
+  }
+
   int firstConcern = -1;
   for (int index = 0; index < 6; ++index) {
     if (results[index].status != MotorStatus::OK && firstConcern < 0)
       firstConcern = index;
   }
 
-  const bool aborted = std::strcmp(testResult, "COMPLETE") != 0;
-  const bool passed = !aborted && firstConcern < 0;
-  drawFrame(aborted ? "ABORT" : passed ? "PASS" : "CHECK",
-            aborted ? 0x00FF4040 : passed ? 0x0000FF00 : 0x00FFFF00);
+  const bool aborted = std::strcmp(testResult, "ABORTED") == 0;
+  const bool testFailed = std::strcmp(testResult, "COMPLETE") != 0;
+  const bool passed = !testFailed && firstConcern < 0;
+  drawFrame(aborted ? "ABORT" : testFailed ? "FAIL" : passed ? "PASS" : "CHECK",
+            testFailed ? 0x00FF4040 : passed ? 0x0000FF00 : 0x00FFFF00);
 
   pros::screen::set_pen(0x00FFFFFF);
   pros::screen::print(pros::E_TEXT_SMALL, 4, 27,
@@ -564,7 +514,7 @@ void run(pros::Controller &controller, pros::MotorGroup &leftDrive,
   pros::screen::draw_line(3, 39, 476, 39);
 
   logMessage(INFO, "\nINDIVIDUAL DRIVE MOTOR STATUS - %s\n",
-             aborted ? testResult : passed ? "PASS" : "CHECK");
+             testFailed ? testResult : passed ? "PASS" : "CHECK");
   logMessage(INFO,
              "Motor Port Type Gear RPM F/R Current F/R Efficiency F/R PeakA MaxTemp Time80 F/R "
              "Status Limit PersistentRawFlag\n");
@@ -599,7 +549,7 @@ void run(pros::Controller &controller, pros::MotorGroup &leftDrive,
     logMessage(INFO,
                "%-5s %4d %-4s %4d %5.1f/%-5.1f %5.2f/%-5.2fA %6.1f/%-6.1f%% "
                "%5.2fA %6.1fC %5d/%-5d %-12s %-12s %s\n",
-               motorName(index), motor.port, isSmallMotor(index) ? "5.5W" : "11W",
+               motorName(index), motor.port, motorTypeName(index),
                motor.detectedRpm, forward.rpm, reverse.rpm, forward.current / 1000.0,
                reverse.current / 1000.0, forward.efficiency, reverse.efficiency,
                motor.peakCurrent / 1000.0, motor.maximumTemperature, forward.timeTo80Ms,
@@ -611,10 +561,18 @@ void run(pros::Controller &controller, pros::MotorGroup &leftDrive,
   char statusText[80];
   char reasonText[80];
   char nextText[80];
-  if (aborted) {
-    std::snprintf(statusText, sizeof(statusText), "STATUS: TEST %s", testResult);
-    std::snprintf(reasonText, sizeof(reasonText), "RESULTS ARE INCOMPLETE");
-    std::snprintf(nextText, sizeof(nextText), "NEXT: CLEAR AND RUN Y AGAIN");
+  if (testFailed) {
+    if (failureMotor >= 0) {
+      std::snprintf(statusText, sizeof(statusText), "STATUS: %s %s",
+                    motorName(failureMotor), testResult);
+      std::snprintf(reasonText, sizeof(reasonText), "PORT %d - TEST STOPPED FOR SAFETY",
+                    results[failureMotor].port);
+      std::snprintf(nextText, sizeof(nextText), "NEXT: CHECK MOTOR/GEARS BEFORE RERUN");
+    } else {
+      std::snprintf(statusText, sizeof(statusText), "STATUS: TEST %s", testResult);
+      std::snprintf(reasonText, sizeof(reasonText), "RESULTS ARE INCOMPLETE");
+      std::snprintf(nextText, sizeof(nextText), "NEXT: CLEAR AND RUN Y AGAIN");
+    }
   } else if (firstConcern >= 0) {
     const MotorResult &motor = results[firstConcern];
     std::snprintf(statusText, sizeof(statusText), "STATUS: CHECK %s / PORT %d",
@@ -634,7 +592,7 @@ void run(pros::Controller &controller, pros::MotorGroup &leftDrive,
     std::snprintf(nextText, sizeof(nextText), "NEXT: PRESS A FOR FULL DRIVEBASE TEST");
   }
 
-  pros::screen::set_pen(aborted ? 0x00FF4040 : passed ? 0x0000FF00 : 0x00FFFF00);
+  pros::screen::set_pen(testFailed ? 0x00FF4040 : passed ? 0x0000FF00 : 0x00FFFF00);
   pros::screen::print(pros::E_TEXT_SMALL, 4, 158, "%s", statusText);
   pros::screen::set_pen(0x00FFFFFF);
   pros::screen::print(pros::E_TEXT_SMALL, 4, 177, "%s", reasonText);
@@ -643,7 +601,7 @@ void run(pros::Controller &controller, pros::MotorGroup &leftDrive,
 
   logMessage(INFO,
              "INDIVIDUAL_DRIVE_DIAG,status=%s,first_concern=%s,port=%d,reason=%s\n",
-             aborted ? testResult : passed ? "PASS" : "CHECK",
+             testFailed ? testResult : passed ? "PASS" : "CHECK",
              firstConcern >= 0 ? motorName(firstConcern) : "NONE",
              firstConcern >= 0 ? results[firstConcern].port : 0,
              firstConcern >= 0 ? statusName(results[firstConcern].status) : "ALL_PATHS_PASSED");
