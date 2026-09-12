@@ -247,6 +247,11 @@ static void driverControl() {
     if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
       scoringMech.toggleRaise();
     }
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
+      passiveRollerPiston.toggle();
+      logMessage(DEBUG, "PASSIVE_ROLLERS,active=%d\n",
+                 passiveRollerPiston.getValue() ? 1 : 0);
+    }
 
     if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
       scoringMech.moveIntake(12000);

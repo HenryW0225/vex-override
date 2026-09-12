@@ -149,6 +149,8 @@ Chassis chassis{
 
 #define RAISE_PISTON 'H'
 
+#define PASSIVE_ROLLER_PISTON 'F'
+
 pros::Motor cascadeLeft{CASCADE_LEFT_PORT, pros::MotorGears::blue, pros::MotorUnits::degrees};
 pros::Motor cascadeRight{CASCADE_RIGHT_PORT, pros::MotorGears::blue, pros::MotorUnits::degrees};
 
@@ -156,6 +158,7 @@ pros::Motor intakeMotor{INTAKE_MOTOR, pros::MotorGears::blue, pros::MotorUnits::
 
 barc::Piston clawPiston{{CLAW_PISTON}};
 barc::Piston raisePiston{{RAISE_PISTON}};
+barc::Piston passiveRollerPiston{{PASSIVE_ROLLER_PISTON}};
 
 barc::ScoringMech scoringMech{cascadeLeft, cascadeRight, intakeMotor, clawPiston, raisePiston};
 
