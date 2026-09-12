@@ -39,14 +39,14 @@ pros::MotorGroup rightMotors{
 
 // vertical odometry wheel port, diameter, and distance
 
-#define VERTICAL_PORT -12
+#define VERTICAL_PORT 12
 #define VERTICAL_WHEEL_DIAMETER 2
 #define VERTICAL_DISTANCE -0.094
 
 pros::Rotation vertical{VERTICAL_PORT};
 TrackingWheel verticalWheel{&vertical, VERTICAL_WHEEL_DIAMETER, VERTICAL_DISTANCE};
 
-#define HORIZONTAL_PORT 11
+#define HORIZONTAL_PORT -11
 #define HORIZONTAL_WHEEL_DIAMETER 2
 #define HORIZONTAL_DISTANCE -2.625
 
@@ -64,8 +64,8 @@ Odometry twoWheelOdometry{&verticalWheel, &horizontalWheel, imu, barc::OdometryT
 
 // PID constants
 
-DynamicPID lateralPID_2ft{.pid = PID{10, 0, 55}, .minThreshold = 0, .maxThreshold = 30};
-DynamicPID lateralPID_4ft{.pid = PID{9.5, 0, 65}, .minThreshold = 30, .maxThreshold = 200};
+DynamicPID lateralPID_2ft{.pid = PID{11.25, 0, 85}, .minThreshold = 0, .maxThreshold = 30};
+DynamicPID lateralPID_4ft{.pid = PID{9.5, 0, 75}, .minThreshold = 30, .maxThreshold = 200};
 
 DynamicPID angularPID_15{.pid = PID{9.9, 0, 60}, .minThreshold = 0, .maxThreshold = 23};
 DynamicPID angularPID_30{.pid = PID{8.5, 0, 60}, .minThreshold = 23, .maxThreshold = 37};
@@ -75,7 +75,7 @@ DynamicPID angularPID_90{.pid = PID{7.37, 0, 60}, .minThreshold = 75, .maxThresh
 DynamicPID angularPID_120{.pid = PID{6.25, 0, 57}, .minThreshold = 110, .maxThreshold = 140};
 DynamicPID angularPID_180{.pid = PID{6, 0, 57}, .minThreshold = 140, .maxThreshold = 360};
 
-PID curvePID{5.0, 0, 10};
+PID curvePID{9, 0, 10};
 PID swingPID{3.0, 0, 10};
 
 // Exit conditions - when to exit in turning movements
@@ -95,8 +95,8 @@ ExitCondition angularVeryLargeExit{
 
 // when to exit in forward/backward/curve movements
 
-ExitCondition lateralSmallExit{0.5, 300};
-ExitCondition lateralLargeExit{2, 600};
+ExitCondition lateralSmallExit{0.5, 20};
+ExitCondition lateralLargeExit{2, 300};
 
 // when to exit in swing movements
 

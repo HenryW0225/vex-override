@@ -17,6 +17,17 @@
 
 using namespace barc;
 
+// Distance at which moveToPoint stops steering toward the target point and holds a fixed
+// heading instead. The bearing to a point swings as 1/distance, so a fraction of an inch of
+// offset reads as tens of degrees once you are on top of it; freezing the aim keeps the
+// error bounded all the way in.
+static constexpr float headingLatchDistance = 8;
+
+// Inside this distance steering is limited to a share of the drive output, so a late
+// correction trims the approach instead of pivoting the robot on the spot.
+static constexpr float angularCapDistance = 12;
+static constexpr float angularCapFraction = 0.2f;
+
 Chassis::Chassis(pros::MotorGroup &leftMotors, pros::MotorGroup &rightMotors, float trackWidth, float wheelDiameter,
                  float rpm, Odometry &odometry, const std::initializer_list<DynamicPID> lateralPIDList,
                  const std::initializer_list<DynamicPID> angularPIDList, PID &curvePID, PID &swingPID,
@@ -387,6 +398,7 @@ void Chassis::moveToPointInternal(Movement movement) {
   float prevLateralOut = 0; // previous lateral power
   float prevAngularOut = 0; // previous angular power
   std::optional<bool> prevSide = std::nullopt;
+  std::optional<float> heldAim = std::nullopt;
 
   // calculate target pose in standard form
   Pose target(movement.x, movement.y);
@@ -424,9 +436,13 @@ void Chassis::moveToPointInternal(Movement movement) {
       break;
     prevSide = side;
 
+    // latch the aim once, then steer to hold it rather than re-chasing the point
+    if (distTarget < headingLatchDistance && heldAim == std::nullopt)
+      heldAim = pose.angle(target);
+
     // calculate error
     const float adjustedRobotTheta = movement.forwards ? pose.theta : pose.theta + M_PI;
-    const float angularError = angleError(adjustedRobotTheta, pose.angle(target));
+    const float angularError = angleError(adjustedRobotTheta, heldAim ? *heldAim : pose.angle(target));
     float lateralError = pose.distance(target) * cos(angleError(pose.theta, pose.angle(target)));
 
     // update exit conditions
@@ -437,16 +453,6 @@ void Chassis::moveToPointInternal(Movement movement) {
     float lateralOut = movement.lateralPID->update(lateralError);
     float angularOut = movement.curvePID->update(radToDeg(angularError));
     logMessage(TRACE, "out-%f, %f", lateralOut, angularOut);
-
-    if (distTarget < 12) {
-      if (std::abs(angularOut) > std::abs(lateralOut / 5)) {
-        angularOut = std::abs(lateralOut / 5) * sgn(angularOut);
-      }
-    }
-
-    if (distTarget < 4) {
-      angularOut = 0;
-    }
 
     // apply restrictions on angular speed
     angularOut = std::clamp(angularOut, -movement.voltMax, movement.voltMax);
@@ -471,9 +477,12 @@ void Chassis::moveToPointInternal(Movement movement) {
     if (!movement.forwards && -lateralOut < fabs(movement.voltMin) && lateralOut < 0)
       lateralOut = -fabs(movement.voltMin);
 
-    // if (distTarget < 12) {
-    //   lateralOut = std::clamp(lateralOut, -6.0f, 6.0f);
-    // }
+    // capped against the final lateral output, because the clamps above are what the
+    // drivetrain actually receives
+    if (distTarget < angularCapDistance) {
+      const float angularCap = std::abs(lateralOut) * angularCapFraction;
+      angularOut = std::clamp(angularOut, -angularCap, angularCap);
+    }
 
     // update previous output
     prevAngularOut = angularOut;

@@ -4,12 +4,15 @@
 #include "barc/distanceReset.hpp"
 #include "barc/imu.hpp"
 #include "barc/piston.hpp"
+#include "barc/trackingWheel.hpp"
 
 namespace barc {
 namespace test {
 
 void trackDistanceOverDefinedTime(Chassis &chassis, Odometry &odometry, int voltage, int ms);
 void trackDistanceDriverControl(Chassis &chassis, Odometry &odometry, pros::Controller &controller);
+void odomCheck(Odometry &odometry, TrackingWheel &vertical, TrackingWheel &horizontal,
+               pros::Controller &controller);
 void driveSquare(Chassis &chassis, Odometry &odometry, double squareWidth);
 void driveForward(Chassis &chassis, Odometry &odometry, double lengthOfMovement, int numOfTimes,
                   bool angularCorrection);

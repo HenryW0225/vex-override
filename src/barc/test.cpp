@@ -70,6 +70,46 @@ void barc::test::trackDistanceDriverControl(Chassis &chassis, Odometry &odometry
   }
 }
 
+// raw pod readings, so a sign can be checked without the odometry math in between
+void barc::test::odomCheck(Odometry &odometry, TrackingWheel &vertical, TrackingWheel &horizontal,
+                           pros::Controller &controller) {
+  printf("ODOM_HEADER,vertical_in,horizontal_in,x_in,y_in,theta_deg\n");
+
+  vertical.reset();
+  horizontal.reset();
+  odometry.setPose({0, 0, 0}, false);
+
+  float verticalZero = vertical.getDistanceTraveled();
+  float horizontalZero = horizontal.getDistanceTraveled();
+
+  int line = 0;
+  uint32_t last = pros::c::millis();
+  while (true) {
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
+      verticalZero = vertical.getDistanceTraveled();
+      horizontalZero = horizontal.getDistanceTraveled();
+      odometry.setPose({0, 0, 0}, false);
+    }
+
+    const float verticalTravel = vertical.getDistanceTraveled() - verticalZero;
+    const float horizontalTravel = horizontal.getDistanceTraveled() - horizontalZero;
+    const Pose pose = odometry.getPose();
+
+    printf("ODOM,%.2f,%.2f,%.2f,%.2f,%.2f\n", verticalTravel, horizontalTravel, pose.x, pose.y, pose.theta);
+
+    if (line == 0) {
+      controller.print(0, 0, "V%6.1f H%6.1f", verticalTravel, horizontalTravel);
+    } else if (line == 1) {
+      controller.print(1, 0, "X%6.1f Y%6.1f", pose.x, pose.y);
+    } else {
+      controller.print(2, 0, "T%6.1f A=zero ", pose.theta);
+    }
+    line = (line + 1) % 3;
+
+    pros::c::task_delay_until(&last, 100);
+  }
+}
+
 void barc::test::driveSquare(Chassis &chassis, Odometry &odometry, double squareWidth) {
   chassis.moveToPoint(0, squareWidth, {.voltMax = 70, .voltMin = 5, .exitRange = 0.5}).waitUntilDone();
   chassis.turnToPoint(squareWidth, squareWidth, {.voltMax = 70, .voltMin = 5, .exitRange = 0.5}).waitUntilDone();
