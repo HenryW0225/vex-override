@@ -214,7 +214,7 @@ static void driverControl() {
 
   // test::distanceResetTest(chassis, chassis.getOdometry(), distanceReset, controller);
   // test::trackDistanceDriverControl(chassis, chassis.getOdometry(), controller);
-  test::poseOnPress(chassis, chassis.getOdometry(), controller);
+  // test::poseOnPress(chassis, chassis.getOdometry(), controller);
 
   while (true) {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
