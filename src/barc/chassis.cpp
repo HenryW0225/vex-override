@@ -27,6 +27,80 @@ static constexpr float headingLatchDistance = 8;
 // correction trims the approach instead of pivoting the robot on the spot.
 static constexpr float angularCapDistance = 12;
 static constexpr float angularCapFraction = 0.2f;
+static constexpr uint32_t autonTelemetryPeriodMs = 100;
+
+namespace {
+
+struct DriveSideTelemetry {
+  float wheelRpm = 0;
+  int currentMa = 0;
+  float maxTemperatureC = 0;
+};
+
+const char *movementTypeName(MovementType type) {
+  switch (type) {
+  case MOVE_TO_POINT:
+    return "POINT";
+  case TURN_TO_POINT:
+    return "TURN_POINT";
+  case TURN_TO_HEADING:
+    return "TURN_HEADING";
+  case MOVE_TO_POSE:
+    return "POSE";
+  case SWING_TO_HEADING:
+    return "SWING";
+  case MOVE_DISTANCE:
+    return "DISTANCE";
+  }
+  return "UNKNOWN";
+}
+
+DriveSideTelemetry readDriveSide(const pros::MotorGroup &motors, float drivetrainRpm) {
+  DriveSideTelemetry telemetry;
+  const std::vector<double> velocities = motors.get_actual_velocity_all();
+  const std::vector<std::int32_t> currents = motors.get_current_draw_all();
+  const std::vector<double> temperatures = motors.get_temperature_all();
+  const std::vector<pros::MotorGears> gearsets = motors.get_gearing_all();
+
+  int velocitySamples = 0;
+  const std::size_t velocityCount = std::min(velocities.size(), gearsets.size());
+  for (std::size_t i = 0; i < velocityCount; ++i) {
+    float cartridgeRpm = 0;
+    switch (gearsets[i]) {
+    case pros::MotorGears::red:
+      cartridgeRpm = 100;
+      break;
+    case pros::MotorGears::green:
+      cartridgeRpm = 200;
+      break;
+    case pros::MotorGears::blue:
+      cartridgeRpm = 600;
+      break;
+    default:
+      break;
+    }
+    if (cartridgeRpm > 0 && std::isfinite(velocities[i])) {
+      telemetry.wheelRpm += velocities[i] * (drivetrainRpm / cartridgeRpm);
+      ++velocitySamples;
+    }
+  }
+  if (velocitySamples > 0)
+    telemetry.wheelRpm /= velocitySamples;
+
+  for (const std::int32_t current : currents) {
+    if (current >= 0 && current < 100000)
+      telemetry.currentMa += current;
+  }
+
+  for (const double temperature : temperatures) {
+    if (std::isfinite(temperature) && temperature > telemetry.maxTemperatureC)
+      telemetry.maxTemperatureC = temperature;
+  }
+
+  return telemetry;
+}
+
+} // namespace
 
 Chassis::Chassis(pros::MotorGroup &leftMotors, pros::MotorGroup &rightMotors, float trackWidth, float wheelDiameter,
                  float rpm, Odometry &odometry, const std::initializer_list<DynamicPID> lateralPIDList,
@@ -127,7 +201,20 @@ void Chassis::waitUntilDone() {
   const std::uint32_t targetMovementId = lastQueuedMovementId.load();
 
   uint32_t last = pros::c::millis();
+  uint32_t lastTelemetry = last;
   while (lastCompletedMovementId.load() < targetMovementId) {
+    const uint32_t now = pros::c::millis();
+    if (now - lastTelemetry >= autonTelemetryPeriodMs) {
+      const Pose pose = odometry.getPose();
+      const DriveSideTelemetry left = readDriveSide(leftMotors, rpm);
+      const DriveSideTelemetry right = readDriveSide(rightMotors, rpm);
+      logMessage(TELEMETRY,
+                 "AUTON_SAMPLE,id=%u,t_ms=%u,x=%.3f,y=%.3f,theta=%.3f,left_rpm=%.1f,right_rpm=%.1f,"
+                 "left_mA=%d,right_mA=%d,battery_mV=%d\n",
+                 targetMovementId, overallStopwatch.get(), pose.x, pose.y, pose.theta, left.wheelRpm,
+                 right.wheelRpm, left.currentMa, right.currentMa, pros::battery::get_voltage());
+      lastTelemetry = now;
+    }
     pros::c::task_delay_until(&last, 10);
   }
 
@@ -178,6 +265,18 @@ void Chassis::runMovement(Movement movement) {
     movement.theta = std::fmod(movement.theta + 180.0f, 360.0f);
   }
 
+  const Pose startPose = odometry.getPose();
+  logMessage(TELEMETRY,
+             "AUTON_MOVE_START,id=%d,t_ms=%u,type=%s,start_x=%.3f,start_y=%.3f,start_theta=%.3f,"
+             "target_x=%.3f,target_y=%.3f,target_theta=%.3f\n",
+             id, overallStopwatch.get(), movementTypeName(movement.type), startPose.x, startPose.y,
+             startPose.theta, movement.x, movement.y, movement.theta);
+  logMessage(TELEMETRY,
+             "AUTON_MOVE_CONFIG,id=%d,forwards=%d,volt_max=%.1f,volt_min=%.1f,exit_range=%.3f,"
+             "angular_correction=%d,timeout_ms=%d\n",
+             id, movement.forwards ? 1 : 0, movement.voltMax, movement.voltMin, movement.exitRange,
+             movement.angularCorrection ? 1 : 0, movement.timeout);
+
   choosePID(movement);
 
   switch (movement.type) {
@@ -203,6 +302,39 @@ void Chassis::runMovement(Movement movement) {
 
   leftMotors.move(0);
   rightMotors.move(0);
+
+  const uint32_t durationMs = movementWatch.get();
+  const Pose finalPose = odometry.getPose();
+  const float positionError =
+      movement.type == MOVE_TO_POINT || movement.type == MOVE_TO_POSE || movement.type == MOVE_DISTANCE
+          ? std::hypot(movement.x - finalPose.x, movement.y - finalPose.y)
+          : NAN;
+  float headingError = NAN;
+  if (movement.type == TURN_TO_HEADING || movement.type == SWING_TO_HEADING || movement.type == MOVE_TO_POSE) {
+    headingError = std::fabs(angleError(movement.theta, finalPose.theta, false));
+  } else if (movement.type == TURN_TO_POINT) {
+    const float targetHeading =
+        radToDeg(M_PI_2 - std::atan2(movement.y - finalPose.y, movement.x - finalPose.x));
+    const float robotHeading = movement.forwards ? finalPose.theta : finalPose.theta - 180;
+    headingError = std::fabs(angleError(targetHeading, robotHeading, false));
+  }
+  const char *exit = !movementsEnabled.load()
+                         ? "INTERRUPTED"
+                         : durationMs + 10 >= static_cast<uint32_t>(movement.timeout) ? "TIME_LIMIT"
+                                                                                     : "CONTROLLER_EXIT";
+  const DriveSideTelemetry left = readDriveSide(leftMotors, rpm);
+  const DriveSideTelemetry right = readDriveSide(rightMotors, rpm);
+
+  logMessage(TELEMETRY,
+             "AUTON_MOVE_END,id=%d,t_ms=%u,duration_ms=%u,exit=%s,x=%.3f,y=%.3f,theta=%.3f,"
+             "position_error=%.3f,heading_error=%.3f,distance=%.3f,battery_mV=%d\n",
+             id, overallStopwatch.get(), durationMs, exit, finalPose.x, finalPose.y, finalPose.theta,
+             positionError, headingError, distanceTraveled.load(), pros::battery::get_voltage());
+  logMessage(TELEMETRY,
+             "AUTON_DRIVE_END,id=%d,left_rpm=%.1f,right_rpm=%.1f,left_mA=%d,right_mA=%d,"
+             "left_temp_C=%.1f,right_temp_C=%.1f\n",
+             id, left.wheelRpm, right.wheelRpm, left.currentMa, right.currentMa, left.maxTemperatureC,
+             right.maxTemperatureC);
   logMessage(DEBUG, "Movement id %d time: %.3lf seconds.\n", id, (movementWatch.get() / 1000.0));
   logMessage(DEBUG, "Movement id %d overall time: %.3lf seconds.\n", id, (overallStopwatch.get() / 1000.0));
 }
