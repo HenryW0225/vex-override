@@ -68,12 +68,11 @@ void auton::left3Pin() {
   // grab second pin + cup
   chassis.moveToPoint(-52, -4, {.voltMin = 5, .exitRange = 0.5}).waitUntilDone();
 
-
   chassis.turnToPoint(-58, 16, {.forwards = false, .voltMin = 5, .exitRange = 0.5}).waitUntilDone();
   chassis.moveToPoint(-58, 16, {.forwards = false, .voltMin = 5, .exitRange = 0.5}).waitUntilDone();
   chassis.turnToPoint(-68, 25, {.forwards = false, .voltMin = 5, .exitRange = 0.5}).waitUntilDone();
   chassis.moveToPoint(-61, 20,
-                      {.forwards = false, .voltMax = 40, .voltMin = 5, .exitRange = 0.25})
+                      {.forwards = false, .voltMax = 40, .voltMin = 5, .exitRange = 0.25, .timeout = 900})
       .waitUntilDone();
   chassis
       .swingToHeading(
