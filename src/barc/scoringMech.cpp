@@ -53,7 +53,7 @@ const double cascadeMoveGain = 1.44;
 const int cascadeMoveMaxRpm = 380;
 const int cascadeMoveMinRpm = 40;
 const int cascadeMoveTimeout = 300;
-const int cascadeClawCloseLift = 100;
+const int cascadeClawCloseLift = 120;
 const int cascadeClawCloseLiftZone = 100;
 
 const int cascadeLogCycles = 5;
