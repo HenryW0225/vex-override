@@ -75,7 +75,7 @@ DynamicPID angularPID_90{.pid = PID{7.37, 0, 60}, .minThreshold = 75, .maxThresh
 DynamicPID angularPID_120{.pid = PID{6.25, 0, 57}, .minThreshold = 110, .maxThreshold = 140};
 DynamicPID angularPID_180{.pid = PID{6, 0, 57}, .minThreshold = 140, .maxThreshold = 360};
 
-PID curvePID{9, 0, 20};
+PID curvePID{9, 0, 25};
 PID swingPID{3.0, 0, 10};
 
 // Exit conditions - when to exit in turning movements
