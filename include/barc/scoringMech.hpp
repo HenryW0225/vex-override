@@ -3,6 +3,7 @@
 #include "barc/intake.hpp"
 #include "barc/piston.hpp"
 #include "pros/motors.hpp"
+#include "pros/rtos.hpp"
 
 namespace barc {
 
@@ -31,12 +32,20 @@ public:
   void waitForCascade(int timeoutMs);
   bool cascadeSkewed();
 
+  void startCascadeTask();
+  void stopCascadeTask();
+
 private:
+  pros::RecursiveMutex cascadeMutex;
+  pros::Task *cascadeTask = nullptr;
+  bool cascadeTaskEnabled = false;
+
   int targetCascadeVelocity = 0;
   int targetCascadeVoltage = 0;
   int cascadeTargetPosition = 0;
   bool cascadeAuto = false;
   int cascadeAutoCycles = 0;
+  int cascadeAutoStallCycles = 0;
   bool cascadeClawLiftArmed = false;
   bool cascadeClawLiftPending = false;
 
@@ -63,10 +72,12 @@ private:
   void tensionBottomSpools(double leftPosition, double rightPosition);
   void finishBottom(bool timedOut, double leftPosition, double rightPosition);
   void stepDescent(double position);
+  void stepAscent(int maxRpm);
   void updateRebalance();
   void endLoad(const char *reason);
   void updateLoadStage(double leftPosition, double rightPosition, double error);
-  void updateAutomaticMove(double leftPosition, double rightPosition, double average, double error);
+  void updateAutomaticMove(double leftPosition, double rightPosition, double average);
+  void endAutomaticMove(const char *reason, double leftPosition, double rightPosition);
   void updateCascadeTelemetry(double leftPosition, double rightPosition, int rightCommand, int leftCommand,
                               int correction, bool bottomCoasting, bool brakeModeChanged);
   void driveCascadeVoltage(int leftVoltage, int rightVoltage);

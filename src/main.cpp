@@ -17,7 +17,7 @@ Stopwatch overallStopwatch{"general"};
  */
 
 void initialize() {
-  currentLevel = barc::TRACE;
+  currentLevel = barc::DEBUG;
 
 #if !CALIBRATION_BUILD
   // Draw the autonomous selector before any sensor initialization can block.
@@ -55,6 +55,8 @@ void initialize() {
 #endif
 
   scoringMech.initialize();
+
+  passiveRollerPiston.setValue(true);
 }
 
 /**
@@ -167,6 +169,7 @@ controller.print(0, 0, "Turned:%6.1f  ", actualTurn);
 
   chassis.setMovementsEnabled(true);
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
+  scoringMech.startCascadeTask();
 
   runAuton(autonType);
 
@@ -198,7 +201,8 @@ static void driverControl() {
 
   logMessage(barc::INFO, "Driver control\n");
 
-  // an autonomous that ended mid-move would otherwise resume it under the driver
+  // the driver loop ticks the cascade itself, and an autonomous that ended mid-move would otherwise resume it
+  scoringMech.stopCascadeTask();
   scoringMech.resetCascade();
 
   chassis.setMovementsEnabled(false);
@@ -210,6 +214,7 @@ static void driverControl() {
 
   // test::distanceResetTest(chassis, chassis.getOdometry(), distanceReset, controller);
   // test::trackDistanceDriverControl(chassis, chassis.getOdometry(), controller);
+  test::poseOnPress(chassis, chassis.getOdometry(), controller);
 
   while (true) {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
@@ -249,8 +254,7 @@ static void driverControl() {
     }
     if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
       passiveRollerPiston.toggle();
-      logMessage(DEBUG, "PASSIVE_ROLLERS,active=%d\n",
-                 passiveRollerPiston.getValue() ? 1 : 0);
+      logMessage(DEBUG, "PASSIVE_ROLLERS,active=%d\n", passiveRollerPiston.getValue() ? 1 : 0);
     }
 
     if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {

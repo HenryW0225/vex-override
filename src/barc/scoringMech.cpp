@@ -3,6 +3,7 @@
 #include "pros/misc.hpp"
 #include <algorithm>
 #include <cmath>
+#include <mutex>
 
 using namespace std;
 using namespace barc;
@@ -129,8 +130,9 @@ bool ScoringMech::finishUpRampDown() {
 }
 
 void ScoringMech::moveCascadeTo(int position) {
+  std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
   resetCascade();
-  cascadeTargetPosition = clamp(position, cascadeBottomLimit, cascadeTop);
+  cascadeTargetPosition = clamp(position, 0, cascadeTop);
   logMessage(DEBUG,
              "CASCADE_EVENT,%u,event=MOVE_TO,target=%d,max_rpm=%d,min_rpm=%d,gain=%.2f,right_pos=%.1f,left_pos=%.1f\n",
              pros::millis(), cascadeTargetPosition, cascadeMoveMaxRpm, cascadeMoveMinRpm, cascadeMoveGain,
@@ -139,6 +141,7 @@ void ScoringMech::moveCascadeTo(int position) {
 }
 
 void ScoringMech::moveToLoad() {
+  std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
   logMessage(DEBUG,
              "CASCADE_EVENT,%u,event=LOAD_START,lead_target=%d,lead_rpm=%d,balance_rpm=%d,right_pos=%.1f,"
              "left_pos=%.1f,offset=%.1f\n",
@@ -151,8 +154,10 @@ void ScoringMech::moveToLoad() {
 }
 
 void ScoringMech::resetCascade() {
+  std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
   cascadeAuto = false;
   cascadeAutoCycles = 0;
+  cascadeAutoStallCycles = 0;
   cascadeClawLiftArmed = false;
   cascadeClawLiftPending = false;
   cascadeLoadStage = CascadeLoadStage::NONE;
@@ -173,6 +178,7 @@ void ScoringMech::resetCascade() {
 
 // re-zero both encoders against the physical bottom, since they only tare at brain boot
 void ScoringMech::zeroCascade() {
+  std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
   logMessage(DEBUG, "CASCADE_EVENT,%u,event=ZERO,right_pos=%.1f,left_pos=%.1f,offset=%.1f\n", pros::millis(),
              cascadeRight.get_position(), cascadeLeft.get_position(),
              cascadeRight.get_position() - cascadeLeft.get_position());
@@ -182,14 +188,48 @@ void ScoringMech::zeroCascade() {
   cascadeRight.tare_position();
 }
 
-// autonomous is single threaded and never reaches the opcontrol loop, so it has to tick moveCascade itself
+// blocks until the cascade finishes, ticking it here only when the background task isn't already
 void ScoringMech::waitForCascade(int timeoutMs) {
   const uint32_t start = pros::millis();
-  do {
-    moveCascade();
+  while (true) {
+    {
+      std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
+      if (!cascadeTaskEnabled) {
+        moveCascade();
+      }
+      if (!cascadeBusy() || pros::millis() - start >= uint32_t(timeoutMs)) {
+        return;
+      }
+    }
     pros::delay(10);
-  } while (cascadeBusy() && pros::millis() - start < uint32_t(timeoutMs));
-  moveCascade();
+  }
+}
+
+// autonomous never reaches the opcontrol loop, so this ticks moveCascade in the background instead
+void ScoringMech::startCascadeTask() {
+  std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
+  cascadeTaskEnabled = true;
+  if (cascadeTask != nullptr) {
+    return;
+  }
+  cascadeTask = new pros::Task{[this] {
+    uint32_t last = pros::millis();
+    while (true) {
+      {
+        std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
+        if (cascadeTaskEnabled) {
+          moveCascade();
+        }
+      }
+      pros::c::task_delay_until(&last, 10);
+    }
+  }};
+}
+
+// the task is paused rather than removed, since removing it mid-tick could strand a motor port lock
+void ScoringMech::stopCascadeTask() {
+  std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
+  cascadeTaskEnabled = false;
 }
 
 void ScoringMech::endLoad(const char *reason) {
@@ -397,6 +437,7 @@ void ScoringMech::updateLoadStage(double leftPosition, double rightPosition, dou
 }
 
 void ScoringMech::toggleClaw() {
+  std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
   clawPiston.toggle();
   const bool open = clawPiston.getValue();
   const bool cascadeAtBottom = max(cascadeLeft.get_position(), cascadeRight.get_position()) <= cascadeClawCloseLiftZone;
@@ -405,6 +446,7 @@ void ScoringMech::toggleClaw() {
 }
 
 void ScoringMech::releaseClawButton() {
+  std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
   if (!cascadeClawLiftArmed) {
     return;
   }
@@ -413,16 +455,19 @@ void ScoringMech::releaseClawButton() {
 }
 
 void ScoringMech::toggleRaise() {
+  std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
   raisePiston.toggle();
   logMessage(DEBUG, "CASCADE_EVENT,%u,event=RAISE,open=%d\n", pros::millis(), raisePiston.getValue() ? 1 : 0);
 }
 
 void ScoringMech::setRaise(bool open) {
+  std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
   raisePiston.setValue(open);
   logMessage(DEBUG, "CASCADE_EVENT,%u,event=RAISE,open=%d\n", pros::millis(), open ? 1 : 0);
 }
 
 void ScoringMech::moveCascadeUp() {
+  std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
   if (cascadeBusy()) {
     return;
   }
@@ -431,6 +476,11 @@ void ScoringMech::moveCascadeUp() {
     return;
   }
 
+  stepAscent(cascadeUpRpm);
+}
+
+// shared by R1 and moveCascadeTo: ramps velocity up, tapers into the top, and stops on skew, stall, or the top
+void ScoringMech::stepAscent(int maxRpm) {
   if (cascadeSkewed()) {
     targetCascadeVelocity = 0;
     targetCascadeVoltage = 0;
@@ -442,10 +492,10 @@ void ScoringMech::moveCascadeUp() {
 
   const double position = (cascadeLeft.get_position() + cascadeRight.get_position()) / 2;
 
-  int limit = cascadeUpRpm;
+  int limit = maxRpm;
   if (position > cascadeTop - cascadeUpTaperZone) {
     const double x = clamp((cascadeTop - position) / cascadeUpTaperZone, 0.0, 1.0);
-    limit = cascadeUpFinalRpm + int(x * x * (3.0 - 2.0 * x) * (cascadeUpRpm - cascadeUpFinalRpm));
+    limit = min(limit, cascadeUpFinalRpm + int(x * x * (3.0 - 2.0 * x) * (cascadeUpRpm - cascadeUpFinalRpm)));
   }
 
   const bool slow =
@@ -477,6 +527,7 @@ void ScoringMech::moveCascadeUp() {
 }
 
 void ScoringMech::moveCascadeDown() {
+  std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
   if (cascadeBusy() || cascadeBottomStage == CascadeBottomStage::COMPLETE) {
     return;
   }
@@ -492,6 +543,7 @@ void ScoringMech::moveCascadeDown() {
 }
 
 void ScoringMech::stopCascade() {
+  std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
   if (cascadeBusy()) {
     return;
   }
@@ -511,33 +563,60 @@ void ScoringMech::stopCascade() {
   cascadeBottomCycles = 0;
 }
 
-void ScoringMech::updateAutomaticMove(double leftPosition, double rightPosition, double average, double error) {
+void ScoringMech::updateAutomaticMove(double leftPosition, double rightPosition, double average) {
   if (!cascadeAuto) {
     return;
   }
 
   if (++cascadeAutoCycles >= cascadeMoveTimeout) {
-    targetCascadeVelocity = 0;
-    targetCascadeVoltage = 0;
-    cascadeAuto = false;
-    logMessage(DEBUG, "CASCADE_EVENT,%u,event=MOVE_TIMEOUT,target=%d,right_pos=%.1f,left_pos=%.1f\n", pros::millis(),
-               cascadeTargetPosition, rightPosition, leftPosition);
+    endAutomaticMove("MOVE_TIMEOUT", leftPosition, rightPosition);
     return;
   }
 
   const double remaining = cascadeTargetPosition - average;
-  targetCascadeVoltage = 0;
   if (fabs(remaining) <= cascadeMoveTolerance) {
-    targetCascadeVelocity = 0;
-    cascadeAuto = false;
-    logMessage(DEBUG,
-               "CASCADE_EVENT,%u,event=MOVE_DONE,target=%d,right_pos=%.1f,left_pos=%.1f,offset=%.1f,elapsed_ms=%d\n",
-               pros::millis(), cascadeTargetPosition, rightPosition, leftPosition, error, cascadeAutoCycles * 10);
+    // settle like a released R1 before holding, instead of cutting straight to zero
+    if (!finishUpRampDown()) {
+      endAutomaticMove("MOVE_DONE", leftPosition, rightPosition);
+    }
     return;
   }
 
-  const int speed = clamp(int(fabs(remaining) * cascadeMoveGain), cascadeMoveMinRpm, cascadeMoveMaxRpm);
-  targetCascadeVelocity = remaining > 0 ? speed : -speed;
+  if (remaining > 0) {
+    if (cascadeSkewed() || cascadeAtTop) {
+      endAutomaticMove(cascadeAtTop ? "MOVE_TOP_STOP" : "MOVE_SKEWED", leftPosition, rightPosition);
+      return;
+    }
+    stepAscent(clamp(int(remaining * cascadeMoveGain), cascadeMoveMinRpm, cascadeMoveMaxRpm));
+    return;
+  }
+
+  // descend under voltage like R2, so the spools never unwind faster than the stages fall
+  if (targetCascadeVoltage == 0 && finishUpRampDown()) {
+    return;
+  }
+
+  const bool stopped = fabs(cascadeLeft.get_actual_velocity()) <= cascadeBottomStopRpm &&
+                       fabs(cascadeRight.get_actual_velocity()) <= cascadeBottomStopRpm;
+  cascadeAutoStallCycles = (stopped && targetCascadeVoltage <= -cascadeDownMin) ? cascadeAutoStallCycles + 1 : 0;
+  if (cascadeAutoStallCycles >= cascadeLoadJamCycles) {
+    endAutomaticMove("MOVE_JAMMED", leftPosition, rightPosition);
+    return;
+  }
+
+  // the bottom taper, applied to both the bottom and the target, so every downward stop is approached the same way
+  targetCascadeVelocity = 0;
+  targetCascadeVoltage = max({targetCascadeVoltage - cascadeDownStep, downLimitFor(max(leftPosition, rightPosition)),
+                              downLimitFor(-remaining)});
+}
+
+void ScoringMech::endAutomaticMove(const char *reason, double leftPosition, double rightPosition) {
+  cascadeAuto = false;
+  targetCascadeVelocity = 0;
+  targetCascadeVoltage = 0;
+  logMessage(DEBUG, "CASCADE_EVENT,%u,event=%s,target=%d,right_pos=%.1f,left_pos=%.1f,offset=%.1f,elapsed_ms=%d\n",
+             pros::millis(), reason, cascadeTargetPosition, rightPosition, leftPosition, rightPosition - leftPosition,
+             cascadeAutoCycles * 10);
 }
 
 void ScoringMech::driveCascadeVoltage(int leftVoltage, int rightVoltage) {
@@ -606,6 +685,7 @@ void ScoringMech::updateCascadeTelemetry(double leftPosition, double rightPositi
 }
 
 void ScoringMech::moveCascade() {
+  std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
   const double leftPosition = cascadeLeft.get_position();
   const double rightPosition = cascadeRight.get_position();
   const double error = rightPosition - leftPosition;
@@ -620,7 +700,7 @@ void ScoringMech::moveCascade() {
   updateLoadStage(leftPosition, rightPosition, error);
   const bool loadHandled = cascadeLoadStage != CascadeLoadStage::NONE && cascadeLoadStage != CascadeLoadStage::DESCEND;
   const bool bottomHandled = updateBottomFinish(leftPosition, rightPosition);
-  updateAutomaticMove(leftPosition, rightPosition, average, error);
+  updateAutomaticMove(leftPosition, rightPosition, average);
 
   const bool descending = targetCascadeVoltage < 0;
   const bool velocityMoving = targetCascadeVelocity != 0;

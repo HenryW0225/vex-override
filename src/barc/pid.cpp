@@ -31,4 +31,10 @@ std::string PID::toString() const {
 
 bool PID::operator==(const PID &other) const { return kP == other.kP && kI == other.kI && kD == other.kD; }
 
+void PID::set(float kP, float kI, float kD) {
+  this->kP = kP;
+  this->kI = kI;
+  this->kD = kD;
+}
+
 PID barc::placeholderPID{0, 0, 0};

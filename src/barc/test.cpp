@@ -224,3 +224,22 @@ void barc::test::distanceResetTest(Chassis &chassis, Odometry &odometry, Distanc
     pros::delay(10);
   }
 }
+
+// drive as normal; each new press of A prints the current pose to the terminal and controller
+void barc::test::poseOnPress(Chassis &chassis, Odometry &odometry, pros::Controller &controller) {
+  chassis.getOdometry().setPose({-48 - 7.4375f, 0 - 6.75f, 90}, false);
+  chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
+  uint32_t last = pros::c::millis();
+  while (true) {
+    chassis.arcade(controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y),
+                   controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_X));
+
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
+      const Pose pose = odometry.getPose();
+      printf("POSE,%.2f,%.2f,%.2f\n", pose.x, pose.y, pose.theta);
+      controller.print(0, 0, "%.1f %.1f %.1f   ", pose.x, pose.y, pose.theta);
+    }
+
+    pros::c::task_delay_until(&last, 10);
+  }
+}

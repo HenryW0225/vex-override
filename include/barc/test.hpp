@@ -21,6 +21,7 @@ void DanisTurnTest(Chassis &chassis, Inertial &imu);
 void pistonTest(Piston &piston, pros::Controller &controller, int numberOfActuations, int breakInterval, int delayTime);
 void distanceResetTest(Chassis &chassis, Odometry &odometry, DistanceReset &distanceReset,
                        pros::Controller &controller);
+void poseOnPress(Chassis &chassis, Odometry &odometry, pros::Controller &controller);
 
 } // namespace test
 } // namespace barc

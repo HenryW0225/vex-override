@@ -12,6 +12,7 @@ public:
   void reset();
   std::string toString() const;
   bool operator==(const PID &other) const;
+  void set(float kP, float kI, float kD);
 
 private:
   float kP;
