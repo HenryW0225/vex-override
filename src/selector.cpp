@@ -74,15 +74,14 @@ void lvgl_screen_init() {
   create_button("Red", 110, 32, 5, 5);
   create_button("Blue", 110, 32, 120, 5);
 
-  create_button("Left SWP", 110, 40, 5, 45);
-  create_button("Right SWP", 110, 40, 120, 45);
-  create_button("Left 3Pin", 110, 40, 235, 45);
-  create_button("Right 3Pin", 110, 40, 350, 45);
+  create_button("Left 3Pin", 110, 40, 5, 45);
+  create_button("Right 3Pin", 110, 40, 120, 45);
+  create_button("Left 4Pin", 110, 40, 235, 45);
+  create_button("Right 4Pin", 110, 40, 350, 45);
 
-  create_button("Left 4Pin", 110, 40, 5, 92);
-  create_button("Right 4Pin", 110, 40, 120, 92);
+  create_button("Left 3+1Pin", 110, 40, 5, 92);
   create_button("Skills", 110, 40, 235, 92);
-  create_button("Drive Test", 110, 40, 350, 92);
+  // create_button("Drive Test", 110, 40, 350, 92);
 
   refresh_all_buttons();
 }

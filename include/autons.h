@@ -5,7 +5,15 @@
 namespace barc {
 
 // order must match the selector button order in selector.cpp
-enum AutonType { LEFT_SWP, RIGHT_SWP, LEFT_3PIN, RIGHT_3PIN, LEFT_4PIN, RIGHT_4PIN, SKILLS, DRIVE_TEST };
+enum AutonType {
+  LEFT_3PIN,
+  RIGHT_3PIN,
+  LEFT_4PIN,
+  RIGHT_4PIN,
+  LEFT_3_PLUS_1_PIN,
+  SKILLS,
+  DRIVE_TEST
+};
 
 // match autons are mirrored for Blue; skills and drive test are not
 inline bool isMatchAuton(AutonType type) { return type != SKILLS && type != DRIVE_TEST; }
@@ -23,6 +31,7 @@ void left3Pin();
 void right3Pin();
 void left4Pin();
 void right4Pin();
+void left3Plus1Pin();
 void skills();
 void driveTest();
 

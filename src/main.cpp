@@ -79,10 +79,6 @@ void competition_initialize() { logMessage(barc::INFO, "Competition initialize\n
 
 static const char *autonName(barc::AutonType type) {
   switch (type) {
-  case LEFT_SWP:
-    return "Left SWP";
-  case RIGHT_SWP:
-    return "Right SWP";
   case LEFT_3PIN:
     return "Left 3 Pin";
   case RIGHT_3PIN:
@@ -95,18 +91,14 @@ static const char *autonName(barc::AutonType type) {
     return "Skills";
   case DRIVE_TEST:
     return "Drive Test";
+  case LEFT_3_PLUS_1_PIN:
+    return "Left 3+1 Pin";
   }
   return "Unknown";
 }
 
 static void runAuton(barc::AutonType type) {
   switch (type) {
-  case LEFT_SWP:
-    auton::leftSwp();
-    break;
-  case RIGHT_SWP:
-    auton::rightSwp();
-    break;
   case LEFT_3PIN:
     auton::left3Pin();
     break;
@@ -124,6 +116,9 @@ static void runAuton(barc::AutonType type) {
     break;
   case DRIVE_TEST:
     auton::driveTest();
+    break;
+  case LEFT_3_PLUS_1_PIN:
+    auton::left3Plus1Pin();
     break;
   }
 }
