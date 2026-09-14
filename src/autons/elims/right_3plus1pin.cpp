@@ -18,8 +18,8 @@ void logRight3Plus1PinStep(const char *step) {
 
 void auton::right3Plus1Pin() {
   // Mirrored initialized/manual-movement starting transform for the right side.
-  chassis.getOdometry().setPose({-6.375f + chassis.getOdometry().getPose().y,
-                                 -54.375f - chassis.getOdometry().getPose().x,
+  chassis.getOdometry().setPose({-6.375f + chassis.getOdometry().getPose().x,
+                                 -54.375f + chassis.getOdometry().getPose().y,
                                  chassis.getOdometry().getPose().theta},
                                 false);
   logRight3Plus1PinStep("START");
