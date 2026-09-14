@@ -17,7 +17,7 @@ Stopwatch overallStopwatch{"general"};
  */
 
 void initialize() {
-  currentLevel = barc::TELEMETRY;
+  currentLevel = barc::DEBUG;
 
 #if !CALIBRATION_BUILD
   // Draw the autonomous selector before any sensor initialization can block.

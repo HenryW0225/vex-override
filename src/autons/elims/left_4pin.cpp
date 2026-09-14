@@ -58,10 +58,47 @@ void auton::left4Pin() {
   chassis.moveToPoint(-58.9375, -7.625, {.voltMin = 10, .exitRange = 1, .angularCorrection = true}).waitUntilDone();
   chassis.turnToPoint(-49.5, -23.625, {.forwards = false, .voltMin = 10, .exitRange = 1}).waitUntilDone();
   chassis.moveToPoint(-52.25, -17.625, {.forwards = false, .voltMin = 5, .exitRange = 0.5, .timeout = 650}).waitUntilDone();
-  scoringMech.moveCascadeTo(350);
+  scoringMech.moveCascadeTo(400);
   pros::delay(500);
   scoringMech.toggleClaw();
   chassis.moveDistance(2, {.voltMin = 10, .timeout = 200}).waitUntilDone();
   scoringMech.moveCascadeTo(0);
   logLeft4PinStep("FIRST_SCORED");
+
+  // grab second pin + cup
+  chassis.moveToPoint(-53, -4, {.voltMin = 10, .exitRange = 1}).waitUntilDone();
+  chassis.moveToPoint(-31.6, -21.25, {.forwards = false, .voltMax = 80, .voltMin = 2.5, .exitRange = 0.5}).waitUntilDone();
+  pros::delay(50);
+  scoringMech.toggleClaw();
+  pros::delay(200);
+
+  // score second pin + cup
+  scoringMech.moveCascadeTo(1400);
+  chassis.turnToPoint(-40.5, -23.5, {.forwards = false, .voltMin = 10, .exitRange = 3}).waitUntilDone();
+  chassis.moveToPoint(-40.5, -23.5, {.forwards = false, .voltMin = 5, .exitRange = 0.5}).waitUntilDone();
+  scoringMech.moveCascadeTo(1000);
+  pros::delay(300);
+  scoringMech.toggleClaw();
+    
+  // grab third pin + cup
+  chassis.turnToHeading(95, {.voltMin = 10, .exitRange = 3}).waitUntilDone();
+  chassis.moveDistance(5, {.voltMin = 10, .exitRange = 1, .timeout = 400});
+  pros::delay(150);
+  scoringMech.moveCascadeTo(0);
+  chassis.waitUntilDone();
+  chassis.turnToPoint(0, 0, {.voltMin = 10, .exitRange = 3}).waitUntilDone();
+  chassis.moveToPoint(-45.75, -42.25, {.forwards = false, .voltMin = 2.5, .exitRange = 0.5}).waitUntilDone();
+  pros::delay(50);
+  scoringMech.toggleClaw();
+  pros::delay(200);
+  
+  // score third pin + cup
+  scoringMech.moveCascadeTo(2100);
+  chassis.turnToPoint(-48, -32.25, {.forwards = false, .voltMin = 10, .exitRange = 3}).waitUntilDone();
+  chassis.moveToPoint(-48, -32.25, {.forwards = false, .voltMin = 5, .exitRange = 0.5}).waitUntilDone();
+  scoringMech.moveCascadeTo(1700);
+  pros::delay(300);
+  scoringMech.toggleClaw();
 }
+  
+
