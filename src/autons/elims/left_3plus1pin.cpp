@@ -128,11 +128,12 @@ void auton::left3Plus1Pin() {
       .turnToPoint(-47.5, -32, {.forwards = false, .voltMin = 10, .exitRange = 3, .timeout = 1100})
       .waitUntilDone();
   chassis
-      .moveToPoint(-47.5, -32,
+      .moveToPoint(-47.25, -32,
                    {.forwards = false, .voltMin = 5, .exitRange = 0.5, .timeout = 850})
       .waitUntilDone();
-  scoringMech.moveCascadeTo(400);
+  scoringMech.moveCascadeTo(300);
   pros::delay(300);
   scoringMech.toggleClaw();
+  chassis.moveDistance(2, {.voltMin = 10, .exitRange = 1, .timeout = 400});
   logLeft3Plus1PinStep("DONE");
 }
