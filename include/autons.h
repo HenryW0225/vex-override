@@ -11,6 +11,7 @@ enum AutonType {
   LEFT_4PIN,
   RIGHT_4PIN,
   LEFT_3_PLUS_1_PIN,
+  RIGHT_3_PLUS_1_PIN,
   SKILLS,
   DRIVE_TEST
 };
@@ -32,6 +33,7 @@ void right3Pin();
 void left4Pin();
 void right4Pin();
 void left3Plus1Pin();
+void right3Plus1Pin();
 void skills();
 void driveTest();
 

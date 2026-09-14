@@ -93,6 +93,8 @@ static const char *autonName(barc::AutonType type) {
     return "Drive Test";
   case LEFT_3_PLUS_1_PIN:
     return "Left 3+1 Pin";
+  case RIGHT_3_PLUS_1_PIN:
+    return "Right 3+1 Pin";
   }
   return "Unknown";
 }
@@ -119,6 +121,9 @@ static void runAuton(barc::AutonType type) {
     break;
   case LEFT_3_PLUS_1_PIN:
     auton::left3Plus1Pin();
+    break;
+  case RIGHT_3_PLUS_1_PIN:
+    auton::right3Plus1Pin();
     break;
   }
 }

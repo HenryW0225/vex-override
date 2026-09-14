@@ -80,6 +80,7 @@ void lvgl_screen_init() {
   create_button("Right 4Pin", 110, 40, 350, 45);
 
   create_button("Left 3+1Pin", 110, 40, 5, 92);
+  create_button("Right 3+1Pin", 110, 40, 120, 92);
   create_button("Skills", 110, 40, 235, 92);
   // create_button("Drive Test", 110, 40, 350, 92);
 
