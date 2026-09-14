@@ -29,12 +29,12 @@ void auton::left4Pin() {
   scoringMech.toggleRaise();
   chassis.moveDistance(3, {.voltMin = 5, .timeout = 300}).waitUntilDone();
   scoringMech.moveIntake(0);
-  logLeft4PinStep("PRELOAD_FLIPPED");
+  logLeft4PinStep("TOGGLE_FLIPPED");
 
   // score preload
   chassis.moveToPoint(-50.6875, -17.875, {.forwards = false, .voltMin = 5, .exitRange = 0.5, .timeout = 600})
       .waitUntilDone();
-  pros::delay(100);
+  pros::delay(50);
   scoringMech.toggleClaw();
   pros::delay(100);
   logLeft4PinStep("PRELOAD_SCORED");
@@ -45,7 +45,7 @@ void auton::left4Pin() {
   chassis.moveToPoint(-62.9375, -18.125, {.forwards = false, .voltMax = 40, .voltMin = 5, .exitRange = 0.25}).waitUntilDone();
   chassis
       .swingToHeading(
-          90, {.voltMax = 60, .voltMin = 5, .exitRange = 0.25, .lockedSide = barc::DriveSide::LEFT, .timeout = 750})
+          90, {.voltMax = 60, .voltMin = 5, .exitRange = 0.25, .lockedSide = barc::DriveSide::LEFT, .timeout = 650})
       .waitUntilDone();
   scoringMech.toggleClaw();
   chassis.moveDistance(1, {.voltMin = 10, .timeout = 200}).waitUntilDone();
@@ -59,9 +59,9 @@ void auton::left4Pin() {
   chassis.turnToPoint(-49.5, -23.625, {.forwards = false, .voltMin = 10, .exitRange = 1}).waitUntilDone();
   chassis.moveToPoint(-52.25, -17.625, {.forwards = false, .voltMin = 5, .exitRange = 0.5, .timeout = 650}).waitUntilDone();
   scoringMech.moveCascadeTo(400);
-  pros::delay(500);
+  pros::delay(400);
   scoringMech.toggleClaw();
-  chassis.moveDistance(2, {.voltMin = 10, .timeout = 200}).waitUntilDone();
+//   chassis.moveDistance(2, {.voltMin = 10, .timeout = 100}).waitUntilDone();
   scoringMech.moveCascadeTo(0);
   logLeft4PinStep("FIRST_SCORED");
 
