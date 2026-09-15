@@ -27,22 +27,22 @@ void auton::right3Pin() {
   // flip toggle twice
   scoringMech.moveIntake(-12000);
   scoringMech.toggleRaise();
-  chassis.moveDistance(3, {.voltMin = 5, .timeout = 300}).waitUntilDone();
+  chassis.moveDistance(3, {.voltMin = 5, .timeout = 225}).waitUntilDone();
   scoringMech.moveIntake(0);
   logRight3PinStep("PRELOAD_FLIPPED");
 
   // score preload
   chassis.moveToPoint(-17.875, -50.6875, {.forwards = false, .voltMin = 5, .exitRange = 0.5, .timeout = 600})
       .waitUntilDone();
-  pros::delay(100);
+  pros::delay(50);
   scoringMech.toggleClaw();
   pros::delay(100);
   logRight3PinStep("PRELOAD_SCORED");
 
   // grab first pin + cup
-  chassis.moveToPoint(-15.125, -57.4375, {.voltMin = 5, .exitRange = 0.5}).waitUntilDone();
-  chassis.turnToPoint(-27.725, -67.9375, {.forwards = false, .voltMin = 5, .exitRange = 0.5}).waitUntilDone();
-  chassis.moveToPoint(-18.125, -62.9375, {.forwards = false, .voltMax = 40, .voltMin = 5, .exitRange = 0.25})
+  chassis.moveToPoint(-15, -57.5, {.voltMin = 5, .exitRange = 0.5}).waitUntilDone();
+  chassis.turnToPoint(-27.65, -67.25, {.forwards = false, .voltMin = 5, .exitRange = 0.5}).waitUntilDone();
+  chassis.moveToPoint(-18.15, -62.25, {.forwards = false, .voltMax = 40, .voltMin = 5, .exitRange = 0.25})
       .waitUntilDone();
   chassis
       .swingToHeading(
@@ -57,8 +57,8 @@ void auton::right3Pin() {
   scoringMech.moveCascadeTo(850);
   pros::delay(100);
   chassis.moveToPoint(-7.625, -58.9375, {.voltMin = 10, .exitRange = 1, .angularCorrection = true}).waitUntilDone();
-  chassis.turnToPoint(-23.625, -49.5, {.forwards = false, .voltMin = 10, .exitRange = 1}).waitUntilDone();
-  chassis.moveToPoint(-17.625, -52.25, {.forwards = false, .voltMin = 5, .exitRange = 0.5, .timeout = 650})
+  chassis.turnToPoint(-23.625, -48, {.forwards = false, .voltMin = 10, .exitRange = 1}).waitUntilDone();
+  chassis.moveToPoint(-17.625, -50.5, {.forwards = false, .voltMin = 5, .exitRange = 0.5, .timeout = 650})
       .waitUntilDone();
   scoringMech.moveCascadeTo(400);
   pros::delay(500);

@@ -15,7 +15,7 @@
 AllianceColor color = barc::RED;
 
 // auton program to run by default (can be changed on brain)
-AutonType autonType = barc::LEFT_SWP;
+AutonType autonType = barc::RIGHT_SWP;
 
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
@@ -160,7 +160,7 @@ barc::Piston clawPiston{{CLAW_PISTON}};
 barc::Piston raisePiston{{RAISE_PISTON}};
 barc::Piston passiveRollerPiston{{PASSIVE_ROLLER_PISTON}};
 
-barc::ScoringMech scoringMech{cascadeLeft, cascadeRight, intakeMotor, clawPiston, raisePiston};
+barc::ScoringMech scoringMech{cascadeLeft, cascadeRight, intakeMotor, clawPiston, raisePiston, passiveRollerPiston};
 
 #if CALIBRATION_BUILD
 barc::CalibrationMode calibrationMode{controller,  chassis,     scoringMech, leftMotors,

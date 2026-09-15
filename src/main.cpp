@@ -55,8 +55,6 @@ void initialize() {
 #endif
 
   scoringMech.initialize();
-
-  passiveRollerPiston.setValue(true);
 }
 
 /**
@@ -169,6 +167,8 @@ controller.print(0, 0, "Turned:%6.1f  ", actualTurn);
 
   chassis.setMovementsEnabled(true);
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
+  // driver control leaves the mech in scoring configuration; the autons expect the boot one
+  scoringMech.setMode(barc::ScoringMech::Mode::ATTACK);
   scoringMech.startCascadeTask();
 
   runAuton(autonType);
@@ -204,6 +204,8 @@ static void driverControl() {
   // the driver loop ticks the cascade itself, and an autonomous that ended mid-move would otherwise resume it
   scoringMech.stopCascadeTask();
   scoringMech.resetCascade();
+  // start in scoring mode; the claw and cascade stay where autonomous left them, which is on a goal in a match
+  scoringMech.setMode(barc::ScoringMech::Mode::SCORING);
 
   chassis.setMovementsEnabled(false);
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
@@ -253,8 +255,10 @@ static void driverControl() {
       scoringMech.toggleRaise();
     }
     if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
-      passiveRollerPiston.toggle();
-      logMessage(DEBUG, "PASSIVE_ROLLERS,active=%d\n", passiveRollerPiston.getValue() ? 1 : 0);
+      scoringMech.switchMode();
+    }
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_DOWN)) {
+      scoringMech.toggleRollers();
     }
 
     if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {

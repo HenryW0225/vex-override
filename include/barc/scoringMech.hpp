@@ -9,8 +9,10 @@ namespace barc {
 
 class ScoringMech {
 public:
+  enum class Mode { ATTACK, SCORING };
+
   ScoringMech(pros::Motor cascadeLeft, pros::Motor cascadeRight, pros::Motor intakeMotor, barc::Piston clawPiston,
-              barc::Piston raisePiston);
+              barc::Piston raisePiston, barc::Piston rollerPiston);
 
   void initialize();
   void moveIntake(int voltage);
@@ -21,9 +23,15 @@ public:
   void moveCascade();
 
   void toggleClaw();
+  void setClaw(bool open);
   void releaseClawButton();
   void toggleRaise();
   void setRaise(bool open);
+  void toggleRollers();
+
+  void setMode(Mode mode);
+  void switchMode();
+  void lowerCascade();
 
   void moveCascadeTo(int position);
   void moveToLoad();
@@ -48,6 +56,8 @@ private:
   int cascadeAutoStallCycles = 0;
   bool cascadeClawLiftArmed = false;
   bool cascadeClawLiftPending = false;
+  bool cascadeLowerOnly = false;
+  Mode mode = Mode::ATTACK;
 
   enum class CascadeLoadStage {
     NONE,
@@ -102,6 +112,7 @@ private:
   Intake intake;
   Piston clawPiston;
   Piston raisePiston;
+  Piston rollerPiston;
 };
 
 } // namespace barc

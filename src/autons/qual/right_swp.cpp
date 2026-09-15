@@ -27,11 +27,11 @@ void auton::rightSwp() {
   // Flip and score the preload on the left alliance goal.
   scoringMech.moveIntake(-12000);
   scoringMech.toggleRaise();
-  chassis.moveDistance(3, {.voltMin = 5, .timeout = 300}).waitUntilDone();
+  chassis.moveDistance(3, {.voltMin = 5, .timeout = 225}).waitUntilDone();
   scoringMech.moveIntake(0);
   logRightSwpStep("TOGGLE_FLIPPED");
 
-  chassis.moveToPoint(-17.875, -50.6875, {.forwards = false, .voltMin = 10, .exitRange = 1, .timeout = 600})
+  chassis.moveToPoint(-17.875, -50.6875, {.forwards = false, .voltMin = 5, .exitRange = 0.5, .timeout = 600})
       .waitUntilDone();
   pros::delay(50);
   scoringMech.toggleClaw();
@@ -39,16 +39,16 @@ void auton::rightSwp() {
   logRightSwpStep("PRELOAD_SCORED");
 
   // Use the validated Right 4 Pin wall approach, swing, and clamp.
-  chassis.moveToPoint(-15.125, -57.4375, {.voltMin = 10, .exitRange = 0.5}).waitUntilDone();
-  chassis.turnToPoint(-27.725, -67.9375, {.forwards = false, .voltMin = 10, .exitRange = 0.5}).waitUntilDone();
-  chassis.moveToPoint(-18.125, -62.9375, {.forwards = false, .voltMax = 40, .voltMin = 10, .exitRange = 0.25})
+  chassis.moveToPoint(-15, -57.5, {.voltMin = 5, .exitRange = 0.5}).waitUntilDone();
+  chassis.turnToPoint(-27.65, -67.25, {.forwards = false, .voltMin = 5, .exitRange = 0.5}).waitUntilDone();
+  chassis.moveToPoint(-18.15, -62.25, {.forwards = false, .voltMax = 40, .voltMin = 5, .exitRange = 0.25})
       .waitUntilDone();
   chassis
       .swingToHeading(
-          0, {.voltMax = 60, .voltMin = 10, .exitRange = 0.25, .lockedSide = barc::DriveSide::RIGHT, .timeout = 500})
+          0, {.voltMax = 60, .voltMin = 5, .exitRange = 0.25, .lockedSide = barc::DriveSide::RIGHT, .timeout = 750})
       .waitUntilDone();
   scoringMech.toggleClaw();
-  chassis.moveDistance(1, {.voltMin = 10, .timeout = 100}).waitUntilDone();
+  chassis.moveDistance(1, {.voltMin = 10, .timeout = 200}).waitUntilDone();
   pros::delay(200);
   logRightSwpStep("FIRST_GRABBED");
 
@@ -82,7 +82,8 @@ void auton::rightSwp() {
       .waitUntilDone();
 
   // Controlled final approach
-  chassis.moveToPoint(-18, -29, {.forwards = false, .voltMax = 40, .voltMin = 2.5, .exitRange = 0.5, .timeout = 850})
+  chassis
+      .moveToPoint(-18.1, -28.9, {.forwards = false, .voltMax = 40, .voltMin = 2.5, .exitRange = 0.5, .timeout = 900})
       .waitUntilDone();
   scoringMech.toggleClaw();
   pros::delay(200);
@@ -103,7 +104,7 @@ void auton::rightSwp() {
   scoringMech.moveCascadeTo(0);
   chassis.waitUntilDone();
   chassis.turnToPoint(0, 0, {.voltMin = 10, .exitRange = 3, .timeout = 600}).waitUntilDone();
-  chassis.moveToPoint(-43.5, -41, {.forwards = false, .voltMax = 80, .voltMin = 2.5, .exitRange = 0.5, .timeout = 1400})
+  chassis.moveToPoint(-44, -41.5, {.forwards = false, .voltMax = 80, .voltMin = 2.5, .exitRange = 0.5, .timeout = 1400})
       .waitUntilDone();
   scoringMech.toggleClaw();
   pros::delay(200);

@@ -69,14 +69,17 @@ static int downLimitFor(double position) {
 }
 
 ScoringMech::ScoringMech(pros::Motor cascadeLeft, pros::Motor cascadeRight, pros::Motor intakeMotor,
-                         barc::Piston clawPiston, barc::Piston raisePiston)
+                         barc::Piston clawPiston, barc::Piston raisePiston, barc::Piston rollerPiston)
     : cascadeLeft(cascadeLeft), cascadeRight(cascadeRight), intake(intakeMotor), clawPiston(clawPiston),
-      raisePiston(raisePiston) {}
+      raisePiston(raisePiston), rollerPiston(rollerPiston) {}
 
 void ScoringMech::initialize() {
   cascadeLeft.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
   cascadeRight.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
   intake.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
+
+  // the autons flip the field toggle on the way out, so boot with the rollers down
+  setMode(Mode::ATTACK);
 
   cascadeLeft.tare_position();
   cascadeRight.tare_position();
@@ -153,6 +156,17 @@ void ScoringMech::moveToLoad() {
   cascadeLoadStage = CascadeLoadStage::DESCEND;
 }
 
+// the R2 descent and bottom finish, run to completion without the button
+void ScoringMech::lowerCascade() {
+  std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
+  logMessage(DEBUG, "CASCADE_EVENT,%u,event=LOWER_START,right_pos=%.1f,left_pos=%.1f\n", pros::millis(),
+             cascadeRight.get_position(), cascadeLeft.get_position());
+
+  resetCascade();
+  cascadeLoadStage = CascadeLoadStage::DESCEND;
+  cascadeLowerOnly = true;
+}
+
 void ScoringMech::resetCascade() {
   std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
   cascadeAuto = false;
@@ -160,6 +174,7 @@ void ScoringMech::resetCascade() {
   cascadeAutoStallCycles = 0;
   cascadeClawLiftArmed = false;
   cascadeClawLiftPending = false;
+  cascadeLowerOnly = false;
   cascadeLoadStage = CascadeLoadStage::NONE;
   cascadeLoadCycles = 0;
   cascadeLoadStallCycles = 0;
@@ -235,6 +250,7 @@ void ScoringMech::stopCascadeTask() {
 void ScoringMech::endLoad(const char *reason) {
   cascadeLoadStage = CascadeLoadStage::NONE;
   cascadeLoadCycles = 0;
+  cascadeLowerOnly = false;
   targetCascadeVelocity = 0;
   targetCascadeVoltage = 0;
   cascadeLeft.brake();
@@ -381,6 +397,10 @@ void ScoringMech::updateLoadStage(double leftPosition, double rightPosition, dou
     if (cascadeBottomStage == CascadeBottomStage::COMPLETE) {
       cascadeDownPressed = false;
       cascadeBottomStage = CascadeBottomStage::IDLE;
+      if (cascadeLowerOnly) {
+        endLoad("LOWER_DONE");
+        return;
+      }
       cascadeLoadCycles = 0;
       cascadeLoadStage = CascadeLoadStage::LEAD;
       break;
@@ -390,7 +410,7 @@ void ScoringMech::updateLoadStage(double leftPosition, double rightPosition, dou
     cascadeLoadStallCycles = (stopped && targetCascadeVoltage <= -cascadeDownMin) ? cascadeLoadStallCycles + 1 : 0;
     if (cascadeLoadStallCycles >= cascadeLoadJamCycles || ++cascadeLoadCycles >= cascadeLoadDescendCycles) {
       cascadeDownPressed = false;
-      endLoad("LOAD_TIMEOUT_DESCEND");
+      endLoad(cascadeLowerOnly ? "LOWER_TIMEOUT" : "LOAD_TIMEOUT_DESCEND");
       return;
     }
 
@@ -445,6 +465,12 @@ void ScoringMech::toggleClaw() {
   logMessage(DEBUG, "CASCADE_EVENT,%u,event=CLAW,open=%d\n", pros::millis(), open ? 1 : 0);
 }
 
+void ScoringMech::setClaw(bool open) {
+  std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
+  clawPiston.setValue(open);
+  logMessage(DEBUG, "CASCADE_EVENT,%u,event=CLAW,open=%d\n", pros::millis(), open ? 1 : 0);
+}
+
 void ScoringMech::releaseClawButton() {
   std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
   if (!cascadeClawLiftArmed) {
@@ -464,6 +490,31 @@ void ScoringMech::setRaise(bool open) {
   std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
   raisePiston.setValue(open);
   logMessage(DEBUG, "CASCADE_EVENT,%u,event=RAISE,open=%d\n", pros::millis(), open ? 1 : 0);
+}
+
+void ScoringMech::toggleRollers() {
+  std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
+  rollerPiston.toggle();
+  logMessage(DEBUG, "PASSIVE_ROLLERS,active=%d\n", rollerPiston.getValue() ? 1 : 0);
+}
+
+// rollers down engage the field toggles; the raise piston up is what lets the claw take pins
+void ScoringMech::setMode(Mode newMode) {
+  std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
+  mode = newMode;
+  rollerPiston.setValue(mode == Mode::ATTACK);
+  raisePiston.setValue(mode == Mode::SCORING);
+  logMessage(DEBUG, "CASCADE_EVENT,%u,event=MODE,mode=%s,rollers_down=%d,raise_up=%d\n", pros::millis(),
+             mode == Mode::ATTACK ? "ATTACK" : "SCORING", rollerPiston.getValue() ? 1 : 0,
+             raisePiston.getValue() ? 1 : 0);
+}
+
+// both modes start from an empty claw and a lowered cascade
+void ScoringMech::switchMode() {
+  std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
+  setMode(mode == Mode::ATTACK ? Mode::SCORING : Mode::ATTACK);
+  setClaw(true);
+  lowerCascade();
 }
 
 void ScoringMech::moveCascadeUp() {
@@ -660,7 +711,7 @@ void ScoringMech::updateCascadeTelemetry(double leftPosition, double rightPositi
   const bool atBottom = max(leftPosition, rightPosition) <= cascadeBottomFinishZone;
   const char *mode = cascadeBottomStage == CascadeBottomStage::BALANCING    ? "BOTTOM_BALANCE"
                      : cascadeBottomStage == CascadeBottomStage::TENSIONING ? "BOTTOM_TENSION"
-                     : cascadeLoadStage == CascadeLoadStage::DESCEND        ? "LOAD_DESCEND"
+                     : cascadeLoadStage == CascadeLoadStage::DESCEND        ? (cascadeLowerOnly ? "LOWER" : "LOAD_DESCEND")
                      : cascadeLoadStage == CascadeLoadStage::LEAD           ? "LOAD_LEAD"
                      : cascadeLoadStage == CascadeLoadStage::SETTLE         ? "LOAD_SETTLE"
                      : cascadeLoadStage == CascadeLoadStage::REBALANCE      ? "LOAD_REBALANCE"
