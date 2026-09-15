@@ -502,7 +502,7 @@ void ScoringMech::toggleRollers() {
 void ScoringMech::setMode(Mode newMode) {
   std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
   mode = newMode;
-  rollerPiston.setValue(mode == Mode::ATTACK);
+  rollerPiston.setValue(mode == Mode::SCORING);
   raisePiston.setValue(mode == Mode::SCORING);
   logMessage(DEBUG, "CASCADE_EVENT,%u,event=MODE,mode=%s,rollers_down=%d,raise_up=%d\n", pros::millis(),
              mode == Mode::ATTACK ? "ATTACK" : "SCORING", rollerPiston.getValue() ? 1 : 0,
