@@ -27,7 +27,7 @@ void auton::leftSwp() {
   // Flip and score the preload on the right alliance goal.
   scoringMech.moveIntake(-12000);
   scoringMech.toggleRaise();
-  chassis.moveDistance(2, {.voltMin = 5, .timeout = 300}).waitUntilDone();
+  chassis.moveDistance(3, {.voltMin = 5, .timeout = 300}).waitUntilDone();
   scoringMech.moveIntake(0);
   logLeftSwpStep("TOGGLE_FLIPPED");
 
@@ -66,7 +66,7 @@ void auton::leftSwp() {
   chassis.moveToPoint(-51, 16.0, {.forwards = false, .voltMin = 5, .exitRange = 0.5, .timeout = 1200}).waitUntilDone();
   logLeftSwpStep("AT_NEUTRAL_GOAL");
   scoringMech.moveCascadeTo(600);
-  pros::delay(300);
+  pros::delay(400);
   scoringMech.toggleClaw();
   logLeftSwpStep("FIRST_SCORED");
 
@@ -82,9 +82,8 @@ void auton::leftSwp() {
       .waitUntilDone();
 
   // Controlled final approach
-  chassis.moveToPoint(-29, -18, {.forwards = false, .voltMax = 40, .voltMin = 2.5, .exitRange = 0.5, .timeout = 900})
+  chassis.moveToPoint(-29, -18, {.forwards = false, .voltMax = 40, .voltMin = 2.5, .exitRange = 0.5, .timeout = 850})
       .waitUntilDone();
-  pros::delay(50);
   scoringMech.toggleClaw();
   pros::delay(200);
   logLeftSwpStep("SECOND_GRABBED");
@@ -104,19 +103,16 @@ void auton::leftSwp() {
   scoringMech.moveCascadeTo(0);
   chassis.waitUntilDone();
   chassis.turnToPoint(0, 0, {.voltMin = 10, .exitRange = 3, .timeout = 600}).waitUntilDone();
-  chassis
-      .moveToPoint(-41.75, -43.75,
-                   {.forwards = false, .voltMax = 80, .voltMin = 2.5, .exitRange = 0.5, .timeout = 1400})
+  chassis.moveToPoint(-41, -43.5, {.forwards = false, .voltMax = 80, .voltMin = 2.5, .exitRange = 0.5, .timeout = 1400})
       .waitUntilDone();
-  pros::delay(50);
   scoringMech.toggleClaw();
   pros::delay(200);
   logLeftSwpStep("THIRD_GRABBED");
 
   // Score the third pin + cup on our alliance goal.
   scoringMech.moveCascadeTo(850);
-  chassis.turnToPoint(-47.5, -32, {.forwards = false, .voltMin = 10, .exitRange = 3, .timeout = 1100}).waitUntilDone();
-  chassis.moveToPoint(-47.25, -32, {.forwards = false, .voltMin = 5, .exitRange = 0.5, .timeout = 850}).waitUntilDone();
+  chassis.turnToPoint(-45, -31, {.forwards = false, .voltMin = 10, .exitRange = 3, .timeout = 1100}).waitUntilDone();
+  chassis.moveToPoint(-45, -31, {.forwards = false, .voltMin = 5, .exitRange = 0.5, .timeout = 850}).waitUntilDone();
   scoringMech.moveCascadeTo(300);
   pros::delay(300);
   scoringMech.toggleClaw();
