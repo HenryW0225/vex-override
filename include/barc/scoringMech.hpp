@@ -76,10 +76,11 @@ private:
   };
 
   bool bottomSequenceActive() const;
+  bool bottomSafetyStopped() const;
   bool cascadeBusy() const;
   bool finishUpRampDown();
   bool updateBottomFinish(double leftPosition, double rightPosition);
-  bool balanceBottomSpools(double error);
+  bool balanceBottomSpools(double leftPosition, double rightPosition);
   void tensionBottomSpools(double leftPosition, double rightPosition);
   void finishBottom(double leftPosition, double rightPosition);
   void stepDescent(double position);
@@ -97,6 +98,8 @@ private:
   int cascadeBottomCycles = 0;
   int cascadeBottomLeftResistanceCycles = 0;
   int cascadeBottomRightResistanceCycles = 0;
+  double cascadeBottomLeftStart = 0;
+  double cascadeBottomRightStart = 0;
   bool cascadeDownPressed = false;
 
   CascadeLoadStage cascadeLoadStage = CascadeLoadStage::NONE;
