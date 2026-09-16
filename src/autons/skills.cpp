@@ -173,9 +173,6 @@ void auton::skills() {
                    {.forwards = false, .voltMax = 50, .voltMin = 2.5, .exitRange = 0.5, .timeout = 2700})
       .waitUntilDone();
 
-  // Finish - use for testing.
-  pros::delay(1000);
-  scoringMech.setClaw(true);
-  chassis.moveDistance(7, {.voltMin = 10, .timeout = 1000}).waitUntilDone();
-  scoringMech.moveCascadeTo(0);
+  // finish - use for testing
+  finishAuton();
 }

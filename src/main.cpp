@@ -76,7 +76,12 @@ void initialize() {
  * the VEX Competition Switch, following either autonomous or opcontrol. When
  * the robot is enabled, this task will exit.
  */
-void disabled() { logMessage(barc::INFO, "Disabled\n"); }
+void disabled() {
+  logMessage(barc::INFO, "Disabled\n");
+  chassis.move(0);
+  scoringMech.stopCascadeTask();
+  scoringMech.resetCascade();
+}
 
 /**
  * Runs after initialize(), and before autonomous when connected to the Field
@@ -182,7 +187,7 @@ controller.print(0, 0, "Turned:%6.1f  ", actualTurn);
   chassis.setMovementsEnabled(true);
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
   // driver control leaves the mech in scoring configuration; the autons expect the boot one
-  scoringMech.setMode(barc::ScoringMech::Mode::ATTACK);
+  // scoringMech.setMode(barc::ScoringMech::Mode::ATTACK);
   scoringMech.startCascadeTask();
 
   runAuton(autonType);

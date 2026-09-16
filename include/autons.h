@@ -38,4 +38,7 @@ void driveTest();
 // Sets a Red-alliance starting pose and rotates it 180 degrees for Blue.
 void setMatchStartPosition(float x, float y, float heading);
 
+// Clears the scored goal, then lowers the cascade for as long as autonomous remains enabled.
+void finishAuton();
+
 } // namespace auton

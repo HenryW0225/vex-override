@@ -121,7 +121,5 @@ void auton::rightSwp() {
   logRightSwpStep("DONE");
 
   // finish - use for testing
-  pros::delay(1000);
-  chassis.moveDistance(7, {.voltMin = 10, .timeout = 1000}).waitUntilDone();
-  scoringMech.moveCascadeTo(0);
+  finishAuton();
 }

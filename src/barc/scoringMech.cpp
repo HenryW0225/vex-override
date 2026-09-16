@@ -97,6 +97,7 @@ void ScoringMech::initialize() {
   intake.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
 
   rollerPiston.setValue(true);
+  raisePiston.setValue(false);
   // the autons flip the field toggle on the way out, so boot with the rollers down
   // setMode(Mode::ATTACK);
 
