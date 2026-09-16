@@ -15,7 +15,11 @@
 AllianceColor color = barc::RED;
 
 // auton program to run by default (can be changed on brain)
+#if SKILLS_BUILD || SKILLS_V_BUILD
+AutonType autonType = barc::SKILLS;
+#else
 AutonType autonType = barc::RIGHT_SWP;
+#endif
 
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
 

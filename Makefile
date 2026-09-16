@@ -42,9 +42,9 @@ TEMPLATE_FILES=$(INCDIR)/$(LIBNAME)/*.h $(INCDIR)/$(LIBNAME)/*.hpp
 .DEFAULT_GOAL=quick
 
 # Normal PROS commands build the competition program. These targets build the
-# same source code with the calibration controls enabled in a separate output
-# folder, then upload its hot package to slot 8.
-.PHONY: calibration deploy-calibration clean-calibration
+# same source code with alternate modes enabled in separate output folders.
+.PHONY: calibration deploy-calibration clean-calibration skills deploy-skills clean-skills \
+	skills-v deploy-skills-v clean-skills-v
 
 calibration:
 	$(MAKE) USE_PACKAGE=1 BINDIR=$(ROOT)/bin/calibration DEPDIR=$(ROOT)/.d/calibration \
@@ -62,6 +62,40 @@ deploy-calibration: calibration
 
 clean-calibration:
 	rm -rf bin/calibration
+
+skills:
+	$(MAKE) USE_PACKAGE=1 BINDIR=$(ROOT)/bin/skills DEPDIR=$(ROOT)/.d/skills \
+		EXTRA_CXXFLAGS="$(EXTRA_CXXFLAGS) -DSKILLS_BUILD=1" quick
+	sed \
+		-e 's|"project_name": "Speedway"|"project_name": "Skills"|' \
+		-e 's|"cold_output": "bin/cold.package.bin"|"cold_output": "$(abspath bin/skills/cold.package.bin)"|' \
+		-e 's|"hot_output": "bin/hot.package.bin"|"hot_output": "$(abspath bin/skills/hot.package.bin)"|' \
+		-e 's|"output": "bin/monolith.bin"|"output": "$(abspath bin/skills/monolith.bin)"|' \
+		project.pros > bin/skills/project.pros
+
+deploy-skills: skills
+	pros upload --project bin/skills/project.pros \
+		--slot 2 --name "Skills"
+
+clean-skills:
+	rm -rf bin/skills
+
+skills-v:
+	$(MAKE) USE_PACKAGE=1 BINDIR=$(ROOT)/bin/skills-v DEPDIR=$(ROOT)/.d/skills-v \
+		EXTRA_CXXFLAGS="$(EXTRA_CXXFLAGS) -DSKILLS_V_BUILD=1" quick
+	sed \
+		-e 's|"project_name": "Speedway"|"project_name": "Skills-V"|' \
+		-e 's|"cold_output": "bin/cold.package.bin"|"cold_output": "$(abspath bin/skills-v/cold.package.bin)"|' \
+		-e 's|"hot_output": "bin/hot.package.bin"|"hot_output": "$(abspath bin/skills-v/hot.package.bin)"|' \
+		-e 's|"output": "bin/monolith.bin"|"output": "$(abspath bin/skills-v/monolith.bin)"|' \
+		project.pros > bin/skills-v/project.pros
+
+deploy-skills-v: skills-v
+	pros upload --project bin/skills-v/project.pros \
+		--slot 3 --name "Skills-V"
+
+clean-skills-v:
+	rm -rf bin/skills-v
 
 ################################################################################
 ################################################################################

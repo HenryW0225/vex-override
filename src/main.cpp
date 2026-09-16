@@ -9,6 +9,16 @@
 
 Stopwatch overallStopwatch{"general"};
 
+#if SKILLS_V_BUILD
+constexpr auto CLAW_BUTTON = pros::E_CONTROLLER_DIGITAL_A;
+constexpr auto TILT_BUTTON = pros::E_CONTROLLER_DIGITAL_B;
+constexpr auto LIFT_280_BUTTON = pros::E_CONTROLLER_DIGITAL_X;
+#else
+constexpr auto CLAW_BUTTON = pros::E_CONTROLLER_DIGITAL_Y;
+constexpr auto TILT_BUTTON = pros::E_CONTROLLER_DIGITAL_X;
+constexpr auto LIFT_280_BUTTON = pros::E_CONTROLLER_DIGITAL_B;
+#endif
+
 /**
  * Runs initialization code. This occurs as soon as the program is started.
  *
@@ -30,6 +40,10 @@ void initialize() {
 
 #if CALIBRATION_BUILD
   logMessage(INFO, "PROGRAM_MODE,CALIBRATION\n");
+#elif SKILLS_V_BUILD
+  logMessage(INFO, "PROGRAM_MODE,SKILLS-V\n");
+#elif SKILLS_BUILD
+  logMessage(INFO, "PROGRAM_MODE,SKILLS\n");
 #else
   logMessage(INFO, "PROGRAM_MODE,COMPETITION\n");
 #endif
@@ -241,21 +255,29 @@ static void driverControl() {
       cascadeSkewWarningSent = false;
     }
 
+#if !SKILLS_V_BUILD
     if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
       scoringMech.moveToLoad();
     }
-    const bool clawButtonPressed = controller.get_digital(pros::E_CONTROLLER_DIGITAL_Y);
+#endif
+    const bool clawButtonPressed = controller.get_digital(CLAW_BUTTON);
     if (clawButtonPressed && !clawButtonWasPressed) {
       scoringMech.toggleClaw();
     } else if (!clawButtonPressed && clawButtonWasPressed) {
       scoringMech.releaseClawButton();
     }
     clawButtonWasPressed = clawButtonPressed;
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
+    if (controller.get_digital_new_press(TILT_BUTTON)) {
       scoringMech.toggleRaise();
     }
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
+    if (controller.get_digital_new_press(LIFT_280_BUTTON)) {
+#if SKILLS_BUILD || SKILLS_V_BUILD
+      scoringMech.setClaw(true);
+      scoringMech.setRaise(true);
+      scoringMech.moveCascadeTo(280);
+#else
       scoringMech.switchMode();
+#endif
     }
     if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_DOWN)) {
       scoringMech.toggleRollers();

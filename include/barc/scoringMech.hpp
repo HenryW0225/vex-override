@@ -75,12 +75,13 @@ private:
     COMPLETE,
   };
 
+  bool bottomSequenceActive() const;
   bool cascadeBusy() const;
   bool finishUpRampDown();
   bool updateBottomFinish(double leftPosition, double rightPosition);
   bool balanceBottomSpools(double error);
   void tensionBottomSpools(double leftPosition, double rightPosition);
-  void finishBottom(bool timedOut, double leftPosition, double rightPosition);
+  void finishBottom(double leftPosition, double rightPosition);
   void stepDescent(double position);
   void stepAscent(int maxRpm);
   void updateRebalance();
