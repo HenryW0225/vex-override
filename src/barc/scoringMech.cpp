@@ -11,13 +11,16 @@ using namespace barc;
 const int cascadeTop = 3310;
 const int cascadeHardTop = 3500;
 const int cascadeUpRpm = 525;
-const int cascadeUpFinalRpm = 150;
+const int cascadeUpFinalRpm = 250;
 const int cascadeUpTaperZone = 300;
 const int cascadeUpStepRpm = 200;
+const int cascadeUpSyncDeadband = 12;
+const double cascadeUpSyncGain = 1.75;
+const int cascadeUpSyncMaxRpm = 150;
 const int cascadeTopReleaseZone = 100;
 const int cascadeStallRpm = 50;
 const int cascadeStallCycles = 6;
-const int cascadeSkewLimit = 300;
+const int cascadeSkewLimit = 160;
 
 const int cascadeDownMax = 9500;
 const int cascadeDownMin = 850;
@@ -71,6 +74,17 @@ static int downLimitFor(double position) {
   return -int(cascadeDownMin + position / cascadeDownTaperZone * (cascadeDownMax - cascadeDownMin));
 }
 
+// Preserve full speed on the lagging spool and only slow the leading spool.
+static int upSyncCorrectionFor(double error, int baseRpm) {
+  if (fabs(error) <= cascadeUpSyncDeadband) {
+    return 0;
+  }
+
+  const int correction = min(int(round((fabs(error) - cascadeUpSyncDeadband) * cascadeUpSyncGain)),
+                             min(baseRpm, cascadeUpSyncMaxRpm));
+  return error > 0 ? correction : -correction;
+}
+
 ScoringMech::ScoringMech(pros::Motor cascadeLeft, pros::Motor cascadeRight, pros::Motor intakeMotor,
                          barc::Piston clawPiston, barc::Piston raisePiston, barc::Piston rollerPiston)
     : cascadeLeft(cascadeLeft), cascadeRight(cascadeRight), intake(intakeMotor), clawPiston(clawPiston),
@@ -91,6 +105,7 @@ void ScoringMech::initialize() {
   logMessage(TELEMETRY,
              "CASCADE_CONFIG,port5_side=RIGHT,port6_side=LEFT,up_control=velocity,down_control=voltage,top_deg=%d,"
              "hard_top_deg=%d,up_rpm=%d,up_final_rpm=%d,up_taper_deg=%d,up_step_rpm=%d,top_release_deg=%d,"
+             "up_sync_deadband_deg=%d,up_sync_kp=%.2f,up_sync_max_rpm=%d,"
              "stall_rpm=%d,stall_cycles=%d,skew_warning_deg=%d,"
              "down_max_mV=%d,down_min_mV=%d,down_taper_deg=%d,down_step_mV=%d,bottom_coast_deg=%d,bottom_stop_deg=%d,"
              "bottom_finish_zone_deg=%d,bottom_stop_rpm=%d,bottom_stop_confirm_ms=%d,bottom_tension_mV=%d,"
@@ -102,7 +117,8 @@ void ScoringMech::initialize() {
              "load_stage_max_ms=%d,load_settle_ms=%d,load_jam_ms=%d,"
              "moving_telemetry_interval_ms=%d\n",
              cascadeTop, cascadeHardTop, cascadeUpRpm, cascadeUpFinalRpm, cascadeUpTaperZone, cascadeUpStepRpm,
-             cascadeTopReleaseZone, cascadeStallRpm, cascadeStallCycles, cascadeSkewLimit, cascadeDownMax,
+             cascadeTopReleaseZone, cascadeUpSyncDeadband, cascadeUpSyncGain, cascadeUpSyncMaxRpm, cascadeStallRpm,
+             cascadeStallCycles, cascadeSkewLimit, cascadeDownMax,
              cascadeDownMin, cascadeDownTaperZone, cascadeDownStep, cascadeBottomCoastZone, cascadeBottomLimit,
              cascadeBottomFinishZone, cascadeBottomStopRpm, cascadeBottomStopConfirmCycles * 10,
              cascadeBottomTensionVoltage, cascadeBottomTensionTravelLimit, cascadeBottomTensionTimeoutCycles * 10,
@@ -118,7 +134,7 @@ void ScoringMech::initialize() {
              "left_pos_deg,average_pos_deg,spool_offset_deg,correction_mV,right_rpm,left_rpm,right_current_mA,"
              "left_current_mA,right_voltage_mV,left_voltage_mV,right_power_W,left_power_W,right_torque_Nm,"
              "left_torque_Nm,right_eff_pct,left_eff_pct,right_temp_C,left_temp_C,battery_mV,right_brake_mode,"
-             "left_brake_mode\n");
+             "left_brake_mode,right_target_rpm,left_target_rpm,up_sync_correction_rpm\n");
 }
 
 void ScoringMech::moveIntake(int voltage) { intake.move(voltage); }
@@ -661,8 +677,9 @@ void ScoringMech::stepAscent(int maxRpm) {
   cascadeUpStallCycles = (position > cascadeTop - cascadeUpTaperZone && slow) ? cascadeUpStallCycles + 1 : 0;
 
   const bool hardTop = max(cascadeLeft.get_position(), cascadeRight.get_position()) >= cascadeHardTop;
+  const bool bothAtTarget = min(cascadeLeft.get_position(), cascadeRight.get_position()) >= cascadeTop;
   const char *stopReason = hardTop                                      ? "HARD_LIMIT"
-                           : position >= cascadeTop                     ? "TARGET"
+                           : bothAtTarget                               ? "TARGET"
                            : cascadeUpStallCycles >= cascadeStallCycles ? "STALL"
                                                                         : nullptr;
   if (stopReason) {
@@ -795,7 +812,8 @@ void ScoringMech::driveCascadeVoltage(int leftVoltage, int rightVoltage) {
 }
 
 void ScoringMech::updateCascadeTelemetry(double leftPosition, double rightPosition, int rightCommand, int leftCommand,
-                                         int correction, bool bottomCoasting, bool brakeModeChanged) {
+                                         int correction, int rightTargetRpm, int leftTargetRpm, int upSyncCorrection,
+                                         bool bottomCoasting, bool brakeModeChanged) {
   const bool loadDriving = cascadeLoadStage == CascadeLoadStage::LEAD || cascadeLoadStage == CascadeLoadStage::SETTLE ||
                            cascadeLoadStage == CascadeLoadStage::REBALANCE;
   const bool velocityMoving = targetCascadeVelocity != 0;
@@ -848,7 +866,7 @@ void ScoringMech::updateCascadeTelemetry(double leftPosition, double rightPositi
 
   logMessage(TELEMETRY,
              "CASCADE_DATA,%u,%s,%d,%d,%d,%d,%.1f,%.1f,%.1f,%.1f,%d,%.1f,%.1f,%d,%d,%d,%d,%.2f,%.2f,%.2f,%.2f,"
-             "%.0f,%.0f,%.1f,%.1f,%d,%d,%d\n",
+             "%.0f,%.0f,%.1f,%.1f,%d,%d,%d,%d,%d,%d\n",
              pros::millis(), mode, targetCascadeVelocity, targetCascadeVoltage, rightCommand, leftCommand,
              rightPosition, leftPosition, average, error, correction, cascadeRight.get_actual_velocity(),
              cascadeLeft.get_actual_velocity(), cascadeRight.get_current_draw(), cascadeLeft.get_current_draw(),
@@ -856,7 +874,7 @@ void ScoringMech::updateCascadeTelemetry(double leftPosition, double rightPositi
              cascadeRight.get_torque(), cascadeLeft.get_torque(), cascadeRight.get_efficiency(),
              cascadeLeft.get_efficiency(), cascadeRight.get_temperature(), cascadeLeft.get_temperature(),
              pros::battery::get_voltage(), static_cast<int>(cascadeRight.get_brake_mode()),
-             static_cast<int>(cascadeLeft.get_brake_mode()));
+             static_cast<int>(cascadeLeft.get_brake_mode()), rightTargetRpm, leftTargetRpm, upSyncCorrection);
 }
 
 void ScoringMech::moveCascade() {
@@ -879,6 +897,21 @@ void ScoringMech::moveCascade() {
 
   const bool descending = targetCascadeVoltage < 0;
   const bool velocityMoving = targetCascadeVelocity != 0;
+  const int upSyncCorrection = velocityMoving ? upSyncCorrectionFor(error, targetCascadeVelocity) : 0;
+  int rightTargetRpm = velocityMoving ? targetCascadeVelocity : 0;
+  int leftTargetRpm = velocityMoving ? targetCascadeVelocity : 0;
+  if (upSyncCorrection > 0) {
+    rightTargetRpm -= upSyncCorrection;
+  } else if (upSyncCorrection < 0) {
+    leftTargetRpm += upSyncCorrection;
+  }
+  if (rightPosition >= cascadeTop) {
+    rightTargetRpm = 0;
+  }
+  if (leftPosition >= cascadeTop) {
+    leftTargetRpm = 0;
+  }
+
   int correction = 0;
   if (descending && average < cascadeBalanceZone) {
     if (error > cascadeBalanceDeadband) {
@@ -916,7 +949,8 @@ void ScoringMech::moveCascade() {
     cascadeRight.set_brake_mode(brakeMode);
   }
 
-  updateCascadeTelemetry(leftPosition, rightPosition, right, left, correction, bottomCoasting, brakeModeChanged);
+  updateCascadeTelemetry(leftPosition, rightPosition, right, left, correction, rightTargetRpm, leftTargetRpm,
+                         upSyncCorrection, bottomCoasting, brakeModeChanged);
 
   if (bottomHandled || loadHandled) {
     return;
@@ -929,8 +963,14 @@ void ScoringMech::moveCascade() {
   }
 
   if (velocityMoving) {
-    cascadeLeft.move_velocity(targetCascadeVelocity);
-    cascadeRight.move_velocity(targetCascadeVelocity);
+    if (leftTargetRpm > 0)
+      cascadeLeft.move_velocity(leftTargetRpm);
+    else
+      cascadeLeft.brake();
+    if (rightTargetRpm > 0)
+      cascadeRight.move_velocity(rightTargetRpm);
+    else
+      cascadeRight.brake();
     return;
   }
 

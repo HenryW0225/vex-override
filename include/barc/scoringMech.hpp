@@ -91,7 +91,8 @@ private:
   void updateAutomaticMove(double leftPosition, double rightPosition, double average);
   void endAutomaticMove(const char *reason, double leftPosition, double rightPosition);
   void updateCascadeTelemetry(double leftPosition, double rightPosition, int rightCommand, int leftCommand,
-                              int correction, bool bottomCoasting, bool brakeModeChanged);
+                              int correction, int rightTargetRpm, int leftTargetRpm, int upSyncCorrection,
+                              bool bottomCoasting, bool brakeModeChanged);
   void driveCascadeVoltage(int leftVoltage, int rightVoltage);
 
   CascadeBottomStage cascadeBottomStage = CascadeBottomStage::IDLE;
