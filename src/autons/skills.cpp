@@ -142,12 +142,13 @@ void auton::skills() {
 
   // Clear the five-Pin Goal before turning toward the next Pin.
   chassis.moveDistance(8, {.voltMin = 10, .timeout = 1000});
-  scoringMech.moveCascadeTo(130);
+  scoringMech.moveCascadeTo(0);
   chassis.waitUntilDone();
 
   // Take the short path around the east side of the Goal.
   chassis.turnToPoint(-36, -30, {.forwards = false,.voltMin = 10, .exitRange = 2, .timeout = 700}).waitUntilDone();
   chassis.moveToPoint(-36, -30, {.forwards = false,.voltMax = 80, .voltMin = 10, .exitRange = 1, .timeout = 900}).waitUntilDone();
+  scoringMech.moveCascadeTo(230);
 
   // Align the rear claw with the Pin at (-24, 0), then approach on one straight line.
   chassis.turnToPoint(-24, 0, {.forwards = false, .voltMin = 10, .exitRange = 2, .timeout = 700}).waitUntilDone();
@@ -161,7 +162,7 @@ void auton::skills() {
       .waitUntilDone();
   scoringMech.setClaw(false);
   pros::delay(300);
-  scoringMech.moveCascadeTo(400);
+  scoringMech.moveCascadeTo(850);
   pros::delay(500);
 
   // Temporary position-evaluation pause before the raised claw closes on the Pin.
@@ -169,9 +170,13 @@ void auton::skills() {
 
   chassis.moveDistance(8, {.voltMax = 40, .voltMin = 10, .timeout = 400});
   chassis
-      .moveToPoint(-42, 18,
+      .moveToPoint(-44, 18,
                    {.forwards = false, .voltMax = 50, .voltMin = 2.5, .exitRange = 0.5, .timeout = 2700})
       .waitUntilDone();
+  scoringMech.moveCascadeTo(400);
+  pros::delay(400);
+  scoringMech.toggleClaw();
+  logSkillsStep("PIN_ONLY_SCORED");
 
   // finish - use for testing
   finishAuton();
