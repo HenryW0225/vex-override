@@ -15,7 +15,7 @@ using namespace barc;
 
 namespace {
 
-constexpr int spoolMoveVoltage = 2000;
+constexpr int spoolMoveVoltage = 3000;
 constexpr std::uint32_t spoolTensionDelayMs = 500;
 constexpr std::uint32_t spoolTelemetryIntervalMs = 100;
 constexpr std::uint32_t screenIntervalMs = 250;

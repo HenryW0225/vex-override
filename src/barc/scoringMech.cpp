@@ -8,7 +8,8 @@
 using namespace std;
 using namespace barc;
 
-const int cascadeTop = 3310;
+// Average motor position corresponding to 6750 combined degrees of string travel.
+const int cascadeTop = 3375;
 const int cascadeHardTop = 3500;
 const int cascadeUpRpm = 525;
 const int cascadeUpFinalRpm = 250;
@@ -672,14 +673,14 @@ void ScoringMech::stepAscent(int maxRpm) {
     limit = min(limit, cascadeUpFinalRpm + int(x * x * (3.0 - 2.0 * x) * (cascadeUpRpm - cascadeUpFinalRpm)));
   }
 
-  const bool slow =
-      fabs((cascadeLeft.get_actual_velocity() + cascadeRight.get_actual_velocity()) / 2) < cascadeStallRpm;
+  const bool slow = max(fabs(cascadeLeft.get_actual_velocity()), fabs(cascadeRight.get_actual_velocity())) <
+                    cascadeStallRpm;
   cascadeUpStallCycles = (position > cascadeTop - cascadeUpTaperZone && slow) ? cascadeUpStallCycles + 1 : 0;
 
   const bool hardTop = max(cascadeLeft.get_position(), cascadeRight.get_position()) >= cascadeHardTop;
-  const bool bothAtTarget = min(cascadeLeft.get_position(), cascadeRight.get_position()) >= cascadeTop;
+  const bool atTarget = position >= cascadeTop;
   const char *stopReason = hardTop                                      ? "HARD_LIMIT"
-                           : bothAtTarget                               ? "TARGET"
+                           : atTarget                                   ? "TARGET"
                            : cascadeUpStallCycles >= cascadeStallCycles ? "STALL"
                                                                         : nullptr;
   if (stopReason) {
@@ -905,13 +906,6 @@ void ScoringMech::moveCascade() {
   } else if (upSyncCorrection < 0) {
     leftTargetRpm += upSyncCorrection;
   }
-  if (rightPosition >= cascadeTop) {
-    rightTargetRpm = 0;
-  }
-  if (leftPosition >= cascadeTop) {
-    leftTargetRpm = 0;
-  }
-
   int correction = 0;
   if (descending && average < cascadeBalanceZone) {
     if (error > cascadeBalanceDeadband) {
