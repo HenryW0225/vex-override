@@ -234,7 +234,7 @@ static void driverControl() {
   bool clawButtonWasPressed = false;
 
   // test::distanceResetTest(chassis, chassis.getOdometry(), distanceReset, controller);
-  // test::trackDistanceDriverControl(chassis, chassis.getOdometry(), controller);
+  test::trackDistanceDriverControl(chassis, chassis.getOdometry(), controller);
   // test::poseOnPress(chassis, chassis.getOdometry(), controller);
 
   while (true) {
