@@ -11,3 +11,7 @@
 #ifndef SKILLS_V_BUILD
 #define SKILLS_V_BUILD 0
 #endif
+
+#ifndef ALIGNER_BUILD
+#define ALIGNER_BUILD 0
+#endif
