@@ -55,16 +55,16 @@ void auton::leftSwp() {
 
   // Score first pin + cup
   scoringMech.moveCascadeTo(1100);
-  chassis.moveToPoint(-58.5, -7, {.voltMin = 10, .exitRange = 1, .angularCorrection = true}).waitUntilDone();
+  chassis.moveToPoint(-56, -5, {.voltMin = 10, .exitRange = 1, .angularCorrection = true}).waitUntilDone();
   chassis
-      .turnToPoint(-49, 23.625,
+      .turnToPoint(-48, 24,
                    {.forwards = false,
                     .voltMin = 10,
                     .exitRange = 1,
                     .direction = barc::AngularDirection::CW_CLOCKWISE,
                     .timeout = 900})
       .waitUntilDone();
-  chassis.moveToPoint(-51, 16.0, {.forwards = false, .voltMin = 5, .exitRange = 0.5, .timeout = 1200}).waitUntilDone();
+  chassis.moveToPoint(-50, 16.0, {.forwards = false, .voltMin = 5, .exitRange = 0.5, .timeout = 1200}).waitUntilDone();
   scoringMech.moveCascadeTo(600);
   pros::delay(400);
   scoringMech.toggleClaw();

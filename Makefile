@@ -44,7 +44,7 @@ TEMPLATE_FILES=$(INCDIR)/$(LIBNAME)/*.h $(INCDIR)/$(LIBNAME)/*.hpp
 # Normal PROS commands build the competition program. These targets build the
 # same source code with alternate modes enabled in separate output folders.
 .PHONY: calibration deploy-calibration clean-calibration skills deploy-skills clean-skills \
-	skills-v deploy-skills-v clean-skills-v
+	skills-v deploy-skills-v clean-skills-v aligner deploy-aligner clean-aligner
 
 calibration:
 	$(MAKE) USE_PACKAGE=1 BINDIR=$(ROOT)/bin/calibration DEPDIR=$(ROOT)/.d/calibration \
@@ -96,6 +96,23 @@ deploy-skills-v: skills-v
 
 clean-skills-v:
 	rm -rf bin/skills-v
+
+aligner:
+	$(MAKE) USE_PACKAGE=1 BINDIR=$(ROOT)/bin/aligner DEPDIR=$(ROOT)/.d/aligner \
+		EXTRA_CXXFLAGS="$(EXTRA_CXXFLAGS) -DALIGNER_BUILD=1" quick
+	sed \
+		-e 's|"project_name": "Speedway"|"project_name": "Aligner"|' \
+		-e 's|"cold_output": "bin/cold.package.bin"|"cold_output": "$(abspath bin/aligner/cold.package.bin)"|' \
+		-e 's|"hot_output": "bin/hot.package.bin"|"hot_output": "$(abspath bin/aligner/hot.package.bin)"|' \
+		-e 's|"output": "bin/monolith.bin"|"output": "$(abspath bin/aligner/monolith.bin)"|' \
+		project.pros > bin/aligner/project.pros
+
+deploy-aligner: aligner
+	pros upload --project bin/aligner/project.pros \
+		--slot 5 --name "Aligner"
+
+clean-aligner:
+	rm -rf bin/aligner
 
 ################################################################################
 ################################################################################
