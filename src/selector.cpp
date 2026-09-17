@@ -1,4 +1,5 @@
 #include "main.h"
+#include <cstdio>
 
 std::vector<lvgl_button> button_map;
 
@@ -74,7 +75,7 @@ static void refresh_pose_label(lv_timer_t *timer) {
   lv_obj_t *label = static_cast<lv_obj_t *>(lv_timer_get_user_data(timer));
   const Pose pose = chassis.getOdometry().getPose();
   char text[48];
-  snprintf(text, sizeof(text), "X %.2f   Y %.2f   T %.2f", pose.x, pose.y, pose.theta);
+  std::snprintf(text, sizeof(text), "X %.2f   Y %.2f   T %.2f", pose.x, pose.y, pose.theta);
   lv_label_set_text(label, text);
 }
 
@@ -94,7 +95,11 @@ void lvgl_screen_init() {
   // create_button("Drive Test", 110, 40, 350, 92);
 
   lv_obj_t *pose_label = lv_label_create(lv_screen_active());
-  lv_obj_align(pose_label, LV_ALIGN_TOP_LEFT, 5, 150);
+  lv_obj_set_width(pose_label, 470);
+  lv_obj_set_style_text_align(pose_label, LV_TEXT_ALIGN_CENTER, 0);
+  lv_obj_set_style_text_color(pose_label, lv_color_white(), 0);
+  lv_obj_set_style_text_font(pose_label, &lv_font_montserrat_24, 0);
+  lv_obj_align(pose_label, LV_ALIGN_TOP_MID, 0, 150);
   lv_timer_create(refresh_pose_label, 200, pose_label);
 
   refresh_all_buttons();

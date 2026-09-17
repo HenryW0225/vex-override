@@ -97,6 +97,7 @@ private:
 
   CascadeBottomStage cascadeBottomStage = CascadeBottomStage::IDLE;
   int cascadeBottomCycles = 0;
+  int cascadeBottomWaitCycles = 0;
   int cascadeBottomLeftResistanceCycles = 0;
   int cascadeBottomRightResistanceCycles = 0;
   double cascadeBottomLeftStart = 0;
