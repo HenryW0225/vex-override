@@ -69,6 +69,15 @@ void create_button(std::string button_text, int width, int height, int x, int y)
   button_map.push_back(button);
 }
 
+// runs on LVGL's own task, so the label can be written without locking
+static void refresh_pose_label(lv_timer_t *timer) {
+  lv_obj_t *label = static_cast<lv_obj_t *>(lv_timer_get_user_data(timer));
+  const Pose pose = chassis.getOdometry().getPose();
+  char text[48];
+  snprintf(text, sizeof(text), "X %.2f   Y %.2f   T %.2f", pose.x, pose.y, pose.theta);
+  lv_label_set_text(label, text);
+}
+
 void lvgl_screen_init() {
   // leaking memory rn
   create_button("Red", 110, 32, 5, 5);
@@ -83,6 +92,10 @@ void lvgl_screen_init() {
   create_button("Right SWP", 110, 40, 120, 92);
   create_button("Skills", 110, 40, 235, 92);
   // create_button("Drive Test", 110, 40, 350, 92);
+
+  lv_obj_t *pose_label = lv_label_create(lv_screen_active());
+  lv_obj_align(pose_label, LV_ALIGN_TOP_LEFT, 5, 150);
+  lv_timer_create(refresh_pose_label, 200, pose_label);
 
   refresh_all_buttons();
 }
