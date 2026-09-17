@@ -57,8 +57,8 @@ void auton::left4Pin() {
   scoringMech.moveCascadeTo(850);
   pros::delay(100);
   chassis.moveToPoint(-58.9375, -7.625, {.voltMin = 10, .exitRange = 1, .angularCorrection = true}).waitUntilDone();
-  chassis.turnToPoint(-49, -23.625, {.forwards = false, .voltMin = 10, .exitRange = 1}).waitUntilDone();
-  chassis.moveToPoint(-52, -17.625, {.forwards = false, .voltMin = 5, .exitRange = 0.5, .timeout = 650})
+  chassis.turnToPoint(-50, -23.625, {.forwards = false, .voltMin = 10, .exitRange = 1}).waitUntilDone();
+  chassis.moveToPoint(-52.5, -17.625, {.forwards = false, .voltMin = 5, .exitRange = 0.5, .timeout = 650})
       .waitUntilDone();
   scoringMech.moveCascadeTo(400);
   pros::delay(400);
