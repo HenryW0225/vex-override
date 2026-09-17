@@ -291,7 +291,7 @@ static void alignerControl() {
       .waitUntilDone();
   chassis.moveToPose(finalPose.x, finalPose.y, finalPose.theta,
                      {.voltMax = 35,
-                      .voltMin = 10,
+                      .voltMin = 18,
                       .exitRange = 0.2f,
                       .lead = 0.25f,
                       .timeout = 2500})
@@ -350,7 +350,7 @@ static void driverControl() {
   bool clawButtonWasPressed = false;
 
   // test::distanceResetTest(chassis, chassis.getOdometry(), distanceReset, controller);
-  test::trackDistanceDriverControl(chassis, chassis.getOdometry(), controller);
+  // test::trackDistanceDriverControl(chassis, chassis.getOdometry(), controller);
   // test::poseOnPress(chassis, chassis.getOdometry(), controller);
 
   while (true) {
