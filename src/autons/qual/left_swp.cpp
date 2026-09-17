@@ -46,7 +46,7 @@ void auton::leftSwp() {
       .waitUntilDone();
   chassis
       .swingToHeading(
-          90, {.voltMax = 60, .voltMin = 10, .exitRange = 0.25, .lockedSide = barc::DriveSide::LEFT, .timeout = 500})
+          90, {.voltMax = 60, .voltMin = 10, .exitRange = 0.25, .lockedSide = barc::DriveSide::LEFT, .timeout = 750})
       .waitUntilDone();
   scoringMech.toggleClaw();
   chassis.moveDistance(1, {.voltMin = 10, .timeout = 100}).waitUntilDone();
@@ -100,7 +100,8 @@ void auton::leftSwp() {
   scoringMech.moveCascadeTo(0);
   chassis.waitUntilDone();
   chassis.turnToPoint(0, 0, {.voltMin = 10, .exitRange = 3, .timeout = 600}).waitUntilDone();
-  chassis.moveToPoint(-41, -43.5, {.forwards = false, .voltMax = 80, .voltMin = 2.5, .exitRange = 0.5, .timeout = 1400})
+  chassis
+      .moveToPoint(-41.5, -43.5, {.forwards = false, .voltMax = 80, .voltMin = 2.5, .exitRange = 0.5, .timeout = 1400})
       .waitUntilDone();
   scoringMech.toggleClaw();
   pros::delay(200);
