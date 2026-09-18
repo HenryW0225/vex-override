@@ -117,6 +117,4 @@ void auton::leftSwp() {
   chassis.moveDistance(2, {.voltMin = 10, .exitRange = 1, .timeout = 400});
   logLeftSwpStep("DONE");
 
-  // finish - use for testing
-  finishAuton();
 }

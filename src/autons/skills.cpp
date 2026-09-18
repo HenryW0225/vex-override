@@ -178,6 +178,4 @@ void auton::skills() {
   scoringMech.toggleClaw();
   logSkillsStep("PIN_ONLY_SCORED");
 
-  // finish - use for testing
-  finishAuton();
 }

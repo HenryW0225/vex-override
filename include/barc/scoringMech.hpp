@@ -69,8 +69,7 @@ private:
 
   enum class CascadeBottomStage {
     IDLE,
-    WAITING_FOR_STOP,
-    BALANCING,
+    BRAKING,
     TENSIONING,
     COMPLETE,
   };
@@ -80,7 +79,6 @@ private:
   bool cascadeBusy() const;
   bool finishUpRampDown();
   bool updateBottomFinish(double leftPosition, double rightPosition);
-  bool balanceBottomSpools(double leftPosition, double rightPosition);
   void tensionBottomSpools(double leftPosition, double rightPosition);
   void finishBottom(double leftPosition, double rightPosition);
   void stepDescent(double position);
@@ -92,12 +90,11 @@ private:
   void endAutomaticMove(const char *reason, double leftPosition, double rightPosition);
   void updateCascadeTelemetry(double leftPosition, double rightPosition, int rightCommand, int leftCommand,
                               int correction, int rightTargetRpm, int leftTargetRpm, int upSyncCorrection,
-                              bool bottomCoasting, bool brakeModeChanged);
+                              bool bottomStopping, bool brakeModeChanged);
   void driveCascadeVoltage(int leftVoltage, int rightVoltage);
 
   CascadeBottomStage cascadeBottomStage = CascadeBottomStage::IDLE;
   int cascadeBottomCycles = 0;
-  int cascadeBottomWaitCycles = 0;
   int cascadeBottomLeftResistanceCycles = 0;
   int cascadeBottomRightResistanceCycles = 0;
   double cascadeBottomLeftStart = 0;

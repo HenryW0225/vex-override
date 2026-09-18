@@ -112,6 +112,4 @@ void auton::left4Pin() {
   scoringMech.toggleClaw();
   logLeft4PinStep("DONE");
 
-  // finish - use for testing
-  finishAuton();
 }

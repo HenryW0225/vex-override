@@ -99,6 +99,4 @@ void auton::right3Pin() {
   scoringMech.toggleClaw();
   logRight3PinStep("DONE");
 
-  // finish - use for testing
-  finishAuton();
 }
