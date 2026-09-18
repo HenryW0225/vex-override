@@ -27,7 +27,7 @@ const int cascadeDownMax = 8000;
 const int cascadeDownMin = 850;
 const int cascadeDownTaperZone = 600;
 const int cascadeDownStep = 200;
-const int cascadeBottomBrakeZone = 25;
+const int cascadeBottomBrakeZone = 10;
 const int cascadeBottomLimit = 10;
 const int cascadeBottomFinishZone = 15;
 const int cascadeBottomStopRpm = 10;
@@ -417,8 +417,6 @@ void ScoringMech::finishBottom(double leftPosition, double rightPosition) {
              "right_pos=%.1f,left_pos=%.1f,offset=%.1f\n",
              pros::millis(), rightTensioned ? 1 : 0, leftTensioned ? 1 : 0, rightPosition, leftPosition,
              rightPosition - leftPosition);
-  cascadeLeft.tare_position();
-  cascadeRight.tare_position();
   cascadeLeft.set_brake_mode(pros::MotorBrake::hold);
   cascadeRight.set_brake_mode(pros::MotorBrake::hold);
   cascadeLeft.brake();
