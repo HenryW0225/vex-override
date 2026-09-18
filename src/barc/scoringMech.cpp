@@ -396,11 +396,9 @@ void ScoringMech::tensionBottomSpools(double leftPosition, double rightPosition)
   if (leftTensioned && rightTensioned) {
     if (fabs(rightPosition - leftPosition) > cascadeBottomTensionOffsetLimit) {
       logMessage(DEBUG,
-                 "CASCADE_EVENT,%u,event=BOTTOM_SAFETY_STOP,reason=TENSION_OFFSET,right_pos=%.1f,left_pos=%.1f,"
+                 "CASCADE_EVENT,%u,event=BOTTOM_OFFSET_WARNING,right_pos=%.1f,left_pos=%.1f,"
                  "offset=%.1f\n",
                  pros::millis(), rightPosition, leftPosition, rightPosition - leftPosition);
-      resetCascade();
-      return;
     }
     finishBottom(leftPosition, rightPosition);
     return;
