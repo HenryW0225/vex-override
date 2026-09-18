@@ -80,6 +80,9 @@ void initialize() {
  */
 void disabled() {
   logMessage(barc::INFO, "Disabled\n");
+  chassis.move(0);
+  scoringMech.stopCascadeTask();
+  scoringMech.resetCascade();
 }
 
 /**
