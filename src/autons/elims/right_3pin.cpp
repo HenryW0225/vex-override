@@ -25,9 +25,9 @@ void auton::right3Pin() {
   logRight3PinStep("START");
 
   // flip toggle twice
-  scoringMech.moveIntake(-12000);
+  scoringMech.moveIntake(12000);
   scoringMech.toggleRaise();
-  chassis.moveDistance(3, {.voltMin = 5, .timeout = 225}).waitUntilDone();
+  chassis.moveDistance(5.25, {.voltMin = 5, .timeout = 500}).waitUntilDone();
   scoringMech.moveIntake(0);
   logRight3PinStep("PRELOAD_FLIPPED");
 

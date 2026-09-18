@@ -27,7 +27,7 @@ constexpr auto LIFT_280_BUTTON = pros::E_CONTROLLER_DIGITAL_B;
  */
 
 void initialize() {
-  currentLevel = barc::TELEMETRY;
+  currentLevel = barc::DEBUG;
 
 #if !CALIBRATION_BUILD && !ALIGNER_BUILD
   // Draw the autonomous selector before any sensor initialization can block.
@@ -230,8 +230,7 @@ static void alignerControl() {
   // Always show the instructions, even if a selection button was held while
   // starting the slot.
   printAlignerInstructions();
-  while (controller.get_digital(pros::E_CONTROLLER_DIGITAL_Y) ||
-         controller.get_digital(pros::E_CONTROLLER_DIGITAL_A)) {
+  while (controller.get_digital(pros::E_CONTROLLER_DIGITAL_Y) || controller.get_digital(pros::E_CONTROLLER_DIGITAL_A)) {
     pros::delay(10);
   }
 
@@ -256,8 +255,8 @@ static void alignerControl() {
   const barc::Pose finalPose = alignLeft ? leftFinalPose : rightFinalPose;
   const float reverseDistance = alignLeft ? leftReverseDistance : rightReverseDistance;
   const float firstHeading = alignLeft ? 0.0f : 90.0f;
-  const auto turnDirection = alignLeft ? barc::AngularDirection::CCW_COUNTERCLOCKWISE
-                                       : barc::AngularDirection::CW_CLOCKWISE;
+  const auto turnDirection =
+      alignLeft ? barc::AngularDirection::CCW_COUNTERCLOCKWISE : barc::AngularDirection::CW_CLOCKWISE;
 
   controller.clear();
   controller.print(0, 0, alignLeft ? "Aligning LEFT" : "Aligning RIGHT");
@@ -268,33 +267,19 @@ static void alignerControl() {
 
   chassis
       .turnToHeading(firstHeading,
-                     {.voltMax = 30,
-                      .voltMin = 5,
-                      .exitRange = 0.5f,
-                      .direction = turnDirection,
-                      .timeout = 1400})
+                     {.voltMax = 30, .voltMin = 5, .exitRange = 0.5f, .direction = turnDirection, .timeout = 1400})
       .waitUntilDone();
-  chassis.moveDistance(reverseDistance,
-                       {.forwards = false,
-                        .voltMax = 28,
-                        .voltMin = 5,
-                        .exitRange = 0.25f,
-                        .timeout = 1300})
+  chassis
+      .moveDistance(reverseDistance,
+                    {.forwards = false, .voltMax = 28, .voltMin = 5, .exitRange = 0.25f, .timeout = 1300})
       .waitUntilDone();
   chassis
       .turnToHeading(finalPose.theta,
-                     {.voltMax = 28,
-                      .voltMin = 5,
-                      .exitRange = 0.5f,
-                      .direction = turnDirection,
-                      .timeout = 1200})
+                     {.voltMax = 28, .voltMin = 5, .exitRange = 0.5f, .direction = turnDirection, .timeout = 1200})
       .waitUntilDone();
-  chassis.moveToPose(finalPose.x, finalPose.y, finalPose.theta,
-                     {.voltMax = 35,
-                      .voltMin = 18,
-                      .exitRange = 0.2f,
-                      .lead = 0.25f,
-                      .timeout = 2500})
+  chassis
+      .moveToPose(finalPose.x, finalPose.y, finalPose.theta,
+                  {.voltMax = 35, .voltMin = 18, .exitRange = 0.2f, .lead = 0.25f, .timeout = 2500})
       .waitUntilDone();
   chassis.move(0);
 
