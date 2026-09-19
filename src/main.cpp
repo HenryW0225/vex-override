@@ -326,6 +326,8 @@ static void driverControl() {
   scoringMech.resetCascade();
   // start in scoring mode; the claw and cascade stay where autonomous left them, which is on a goal in a match
   scoringMech.setMode(barc::ScoringMech::Mode::SCORING);
+  // a cascade that autonomous left up has fallen during the disabled gap; take up the slack before the first lift
+  scoringMech.retension();
 
   chassis.setMovementsEnabled(false);
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);

@@ -32,7 +32,7 @@ const int cascadeBottomLimit = 10;
 const int cascadeBottomFinishZone = 15;
 const int cascadeBottomStopRpm = 10;
 const int cascadeBottomBrakeCycles = 3;
-const int cascadeBottomTensionVoltage = 1500;
+const int cascadeBottomTensionVoltage = 1000;
 const int cascadeBottomTensionTravelLimit = 50;
 const int cascadeBottomTensionTimeoutCycles = 100;
 const int cascadeBottomTensionGraceCycles = 10;
@@ -81,8 +81,8 @@ static int upSyncCorrectionFor(double error, int baseRpm) {
     return 0;
   }
 
-  const int correction = min(int(round((fabs(error) - cascadeUpSyncDeadband) * cascadeUpSyncGain)),
-                             min(baseRpm, cascadeUpSyncMaxRpm));
+  const int correction =
+      min(int(round((fabs(error) - cascadeUpSyncDeadband) * cascadeUpSyncGain)), min(baseRpm, cascadeUpSyncMaxRpm));
   return error > 0 ? correction : -correction;
 }
 
@@ -104,33 +104,31 @@ void ScoringMech::initialize() {
   cascadeLeft.tare_position();
   cascadeRight.tare_position();
 
-  logMessage(TELEMETRY,
-             "CASCADE_CONFIG,port5_side=RIGHT,port6_side=LEFT,up_control=velocity,down_control=voltage,top_deg=%d,"
-             "hard_top_deg=%d,up_rpm=%d,up_final_rpm=%d,up_taper_deg=%d,up_step_rpm=%d,top_release_deg=%d,"
-             "up_sync_deadband_deg=%d,up_sync_kp=%.2f,up_sync_max_rpm=%d,"
-             "stall_rpm=%d,stall_cycles=%d,skew_warning_deg=%d,"
-             "down_max_mV=%d,down_min_mV=%d,down_taper_deg=%d,down_step_mV=%d,bottom_brake_zone_deg=%d,bottom_stop_deg=%d,"
-             "bottom_finish_zone_deg=%d,bottom_stop_rpm=%d,bottom_brake_ms=%d,bottom_tension_mV=%d,"
-             "bottom_tension_travel_limit_deg=%d,bottom_tension_timeout_ms=%d,bottom_tension_grace_ms=%d,"
-             "bottom_tension_offset_limit_deg=%d,"
-             "bottom_resistance_rpm=%d,bottom_resistance_current_mA=%d,bottom_resistance_confirm_ms=%d,"
-             "balance_zone_deg=%d,balance_deadband_deg=%d,balance_kp=%d,balance_max_mV=%d,"
-             "load_lead_deg=%d,load_lead_rpm=%d,load_balance_rpm=%d,load_tolerance_deg=%d,load_descend_max_ms=%d,"
-             "load_stage_max_ms=%d,load_settle_ms=%d,load_jam_ms=%d,"
-             "moving_telemetry_interval_ms=%d\n",
-             cascadeTop, cascadeHardTop, cascadeUpRpm, cascadeUpFinalRpm, cascadeUpTaperZone, cascadeUpStepRpm,
-             cascadeTopReleaseZone, cascadeUpSyncDeadband, cascadeUpSyncGain, cascadeUpSyncMaxRpm, cascadeStallRpm,
-             cascadeStallCycles, cascadeSkewLimit, cascadeDownMax,
-             cascadeDownMin, cascadeDownTaperZone, cascadeDownStep, cascadeBottomBrakeZone, cascadeBottomLimit,
-             cascadeBottomFinishZone, cascadeBottomStopRpm, cascadeBottomBrakeCycles * 10,
-             cascadeBottomTensionVoltage, cascadeBottomTensionTravelLimit,
-             cascadeBottomTensionTimeoutCycles * 10,
-             cascadeBottomTensionGraceCycles * 10, cascadeBottomTensionOffsetLimit, cascadeBottomResistanceRpm,
-             cascadeBottomResistanceCurrent,
-             cascadeBottomResistanceConfirmCycles * 10, cascadeBalanceZone, cascadeBalanceDeadband, cascadeBalanceGain,
-             cascadeBalanceMax, cascadeLoadLeadTarget, cascadeLoadLeadRpm, cascadeLoadBalanceRpm, cascadeLoadTolerance,
-             cascadeLoadDescendCycles * 10, cascadeLoadStageCycles * 10, cascadeLoadSettleCycles * 10,
-             cascadeLoadJamCycles * 10, cascadeLogCycles * 10);
+  logMessage(
+      TELEMETRY,
+      "CASCADE_CONFIG,port5_side=RIGHT,port6_side=LEFT,up_control=velocity,down_control=voltage,top_deg=%d,"
+      "hard_top_deg=%d,up_rpm=%d,up_final_rpm=%d,up_taper_deg=%d,up_step_rpm=%d,top_release_deg=%d,"
+      "up_sync_deadband_deg=%d,up_sync_kp=%.2f,up_sync_max_rpm=%d,"
+      "stall_rpm=%d,stall_cycles=%d,skew_warning_deg=%d,"
+      "down_max_mV=%d,down_min_mV=%d,down_taper_deg=%d,down_step_mV=%d,bottom_brake_zone_deg=%d,bottom_stop_deg=%d,"
+      "bottom_finish_zone_deg=%d,bottom_stop_rpm=%d,bottom_brake_ms=%d,bottom_tension_mV=%d,"
+      "bottom_tension_travel_limit_deg=%d,bottom_tension_timeout_ms=%d,bottom_tension_grace_ms=%d,"
+      "bottom_tension_offset_limit_deg=%d,"
+      "bottom_resistance_rpm=%d,bottom_resistance_current_mA=%d,bottom_resistance_confirm_ms=%d,"
+      "balance_zone_deg=%d,balance_deadband_deg=%d,balance_kp=%d,balance_max_mV=%d,"
+      "load_lead_deg=%d,load_lead_rpm=%d,load_balance_rpm=%d,load_tolerance_deg=%d,load_descend_max_ms=%d,"
+      "load_stage_max_ms=%d,load_settle_ms=%d,load_jam_ms=%d,"
+      "moving_telemetry_interval_ms=%d\n",
+      cascadeTop, cascadeHardTop, cascadeUpRpm, cascadeUpFinalRpm, cascadeUpTaperZone, cascadeUpStepRpm,
+      cascadeTopReleaseZone, cascadeUpSyncDeadband, cascadeUpSyncGain, cascadeUpSyncMaxRpm, cascadeStallRpm,
+      cascadeStallCycles, cascadeSkewLimit, cascadeDownMax, cascadeDownMin, cascadeDownTaperZone, cascadeDownStep,
+      cascadeBottomBrakeZone, cascadeBottomLimit, cascadeBottomFinishZone, cascadeBottomStopRpm,
+      cascadeBottomBrakeCycles * 10, cascadeBottomTensionVoltage, cascadeBottomTensionTravelLimit,
+      cascadeBottomTensionTimeoutCycles * 10, cascadeBottomTensionGraceCycles * 10, cascadeBottomTensionOffsetLimit,
+      cascadeBottomResistanceRpm, cascadeBottomResistanceCurrent, cascadeBottomResistanceConfirmCycles * 10,
+      cascadeBalanceZone, cascadeBalanceDeadband, cascadeBalanceGain, cascadeBalanceMax, cascadeLoadLeadTarget,
+      cascadeLoadLeadRpm, cascadeLoadBalanceRpm, cascadeLoadTolerance, cascadeLoadDescendCycles * 10,
+      cascadeLoadStageCycles * 10, cascadeLoadSettleCycles * 10, cascadeLoadJamCycles * 10, cascadeLogCycles * 10);
 
   logMessage(TELEMETRY,
              "CASCADE_HEADER,time_ms,mode,target_rpm,target_mV,right_cmd_mV,left_cmd_mV,right_pos_deg,"
@@ -151,9 +149,10 @@ bool ScoringMech::bottomSequenceActive() const {
 }
 
 bool ScoringMech::bottomSafetyStopped() const {
-  return cascadeBottomStage == CascadeBottomStage::TENSIONING &&
-         cascadeBottomCycles >= cascadeBottomTensionTimeoutCycles;
+  return cascadeBottomStage == CascadeBottomStage::TENSIONING && cascadeBottomCycles >= bottomTensionTimeoutCycles();
 }
+
+int ScoringMech::bottomTensionTimeoutCycles() const { return cascadeBottomTensionTimeoutCycles; }
 
 bool ScoringMech::cascadeBusy() const {
   return cascadeAuto || cascadeLoadStage != CascadeLoadStage::NONE || bottomSequenceActive();
@@ -207,6 +206,15 @@ void ScoringMech::lowerCascade() {
   resetCascade();
   cascadeLoadStage = CascadeLoadStage::DESCEND;
   cascadeLowerOnly = true;
+}
+
+// motors coast while the field has the robot disabled, so a cascade left up free-falls and the spools overrun.
+// From the bottom, lowering is only the brake and tension finish, which winds that slack back in.
+void ScoringMech::retension() {
+  std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
+  if (max(cascadeLeft.get_position(), cascadeRight.get_position()) <= cascadeBottomBrakeZone) {
+    lowerCascade();
+  }
 }
 
 void ScoringMech::resetCascade() {
@@ -357,14 +365,16 @@ bool ScoringMech::updateBottomFinish(double leftPosition, double rightPosition) 
 }
 
 void ScoringMech::tensionBottomSpools(double leftPosition, double rightPosition) {
-  if (cascadeBottomCycles >= cascadeBottomTensionTimeoutCycles) {
+  const int timeoutCycles = bottomTensionTimeoutCycles();
+  if (cascadeBottomCycles >= timeoutCycles) {
     resetCascade();
     return;
   }
 
-  const bool travelExceeded = leftPosition - cascadeBottomLeftStart > cascadeBottomTensionTravelLimit ||
-                              rightPosition - cascadeBottomRightStart > cascadeBottomTensionTravelLimit;
-  const bool timedOut = ++cascadeBottomCycles >= cascadeBottomTensionTimeoutCycles;
+  // winding slack back up to zero isn't travel; past zero the limit still stops a tension that is lifting the carriage
+  const bool travelExceeded = leftPosition - max(cascadeBottomLeftStart, 0.0) > cascadeBottomTensionTravelLimit ||
+                              rightPosition - max(cascadeBottomRightStart, 0.0) > cascadeBottomTensionTravelLimit;
+  const bool timedOut = ++cascadeBottomCycles >= timeoutCycles;
   if (travelExceeded || timedOut) {
     logMessage(DEBUG,
                "CASCADE_EVENT,%u,event=BOTTOM_SAFETY_STOP,reason=%s,right_pos=%.1f,left_pos=%.1f,right_rpm=%.1f,"
@@ -377,18 +387,16 @@ void ScoringMech::tensionBottomSpools(double leftPosition, double rightPosition)
 
   const bool checkResistance = cascadeBottomCycles >= cascadeBottomTensionGraceCycles;
   if (checkResistance && cascadeBottomLeftResistanceCycles < cascadeBottomResistanceConfirmCycles) {
-    cascadeBottomLeftResistanceCycles =
-        fabs(cascadeLeft.get_actual_velocity()) <= cascadeBottomResistanceRpm &&
-                cascadeLeft.get_current_draw() >= cascadeBottomResistanceCurrent
-            ? cascadeBottomLeftResistanceCycles + 1
-            : 0;
+    cascadeBottomLeftResistanceCycles = fabs(cascadeLeft.get_actual_velocity()) <= cascadeBottomResistanceRpm &&
+                                                cascadeLeft.get_current_draw() >= cascadeBottomResistanceCurrent
+                                            ? cascadeBottomLeftResistanceCycles + 1
+                                            : 0;
   }
   if (checkResistance && cascadeBottomRightResistanceCycles < cascadeBottomResistanceConfirmCycles) {
-    cascadeBottomRightResistanceCycles =
-        fabs(cascadeRight.get_actual_velocity()) <= cascadeBottomResistanceRpm &&
-                cascadeRight.get_current_draw() >= cascadeBottomResistanceCurrent
-            ? cascadeBottomRightResistanceCycles + 1
-            : 0;
+    cascadeBottomRightResistanceCycles = fabs(cascadeRight.get_actual_velocity()) <= cascadeBottomResistanceRpm &&
+                                                 cascadeRight.get_current_draw() >= cascadeBottomResistanceCurrent
+                                             ? cascadeBottomRightResistanceCycles + 1
+                                             : 0;
   }
 
   const bool leftTensioned = cascadeBottomLeftResistanceCycles >= cascadeBottomResistanceConfirmCycles;
@@ -614,8 +622,8 @@ void ScoringMech::stepAscent(int maxRpm) {
     limit = min(limit, cascadeUpFinalRpm + int(x * x * (3.0 - 2.0 * x) * (cascadeUpRpm - cascadeUpFinalRpm)));
   }
 
-  const bool slow = max(fabs(cascadeLeft.get_actual_velocity()), fabs(cascadeRight.get_actual_velocity())) <
-                    cascadeStallRpm;
+  const bool slow =
+      max(fabs(cascadeLeft.get_actual_velocity()), fabs(cascadeRight.get_actual_velocity())) < cascadeStallRpm;
   cascadeUpStallCycles = (position > cascadeTop - cascadeUpTaperZone && slow) ? cascadeUpStallCycles + 1 : 0;
 
   const bool hardTop = max(cascadeLeft.get_position(), cascadeRight.get_position()) >= cascadeHardTop;
@@ -661,7 +669,9 @@ void ScoringMech::moveCascadeDown() {
 
 void ScoringMech::stopCascade() {
   std::lock_guard<pros::RecursiveMutex> lock(cascadeMutex);
-  if (cascadeBottomStage == CascadeBottomStage::COMPLETE) {
+  // A lowering macro still has to see COMPLETE. Otherwise it only blocks an R2 that is still held: once the buttons
+  // are released, a fresh R2 press may run the finish again, which is how the driver recovers from a bad zero.
+  if (cascadeBottomStage == CascadeBottomStage::COMPLETE && cascadeLoadStage != CascadeLoadStage::NONE) {
     return;
   }
   if (bottomSafetyStopped()) {
@@ -781,17 +791,17 @@ void ScoringMech::updateCascadeTelemetry(double leftPosition, double rightPositi
 
   cascadeLogCounter = 0;
   const bool atBottom = max(leftPosition, rightPosition) <= cascadeBottomFinishZone;
-  const char *mode = cascadeBottomStage == CascadeBottomStage::BRAKING      ? "BOTTOM_BRAKE"
+  const char *mode = cascadeBottomStage == CascadeBottomStage::BRAKING     ? "BOTTOM_BRAKE"
                      : cascadeBottomStage == CascadeBottomStage::TENSIONING ? "BOTTOM_TENSION"
-                     : cascadeLoadStage == CascadeLoadStage::DESCEND        ? (cascadeLowerOnly ? "LOWER" : "LOAD_DESCEND")
-                     : cascadeLoadStage == CascadeLoadStage::LEAD           ? "LOAD_LEAD"
-                     : cascadeLoadStage == CascadeLoadStage::SETTLE         ? "LOAD_SETTLE"
-                     : cascadeLoadStage == CascadeLoadStage::REBALANCE      ? "LOAD_REBALANCE"
-                     : cascadeAuto                                          ? "AUTO"
-                     : velocityMoving                                       ? "UP"
-                     : descending                                           ? "DOWN"
-                     : atBottom                                             ? "BOTTOM_IDLE"
-                                                                            : "HOLD";
+                     : cascadeLoadStage == CascadeLoadStage::DESCEND   ? (cascadeLowerOnly ? "LOWER" : "LOAD_DESCEND")
+                     : cascadeLoadStage == CascadeLoadStage::LEAD      ? "LOAD_LEAD"
+                     : cascadeLoadStage == CascadeLoadStage::SETTLE    ? "LOAD_SETTLE"
+                     : cascadeLoadStage == CascadeLoadStage::REBALANCE ? "LOAD_REBALANCE"
+                     : cascadeAuto                                     ? "AUTO"
+                     : velocityMoving                                  ? "UP"
+                     : descending                                      ? "DOWN"
+                     : atBottom                                        ? "BOTTOM_IDLE"
+                                                                       : "HOLD";
 
   logMessage(TELEMETRY,
              "CASCADE_DATA,%u,%s,%d,%d,%d,%d,%.1f,%.1f,%.1f,%.1f,%d,%.1f,%.1f,%d,%d,%d,%d,%.2f,%.2f,%.2f,%.2f,"
@@ -856,11 +866,11 @@ void ScoringMech::moveCascade() {
   const bool shouldHold = !loadDriving && !velocityMoving && !descending &&
                           cascadeBottomStage != CascadeBottomStage::TENSIONING && !bottomStopping;
   const bool bottomFinishing = cascadeBottomStage == CascadeBottomStage::TENSIONING;
-  const pros::MotorBrake brakeMode = bottomStopping            ? pros::MotorBrake::brake
-                                     : bottomFinishing         ? pros::MotorBrake::brake
-                                     : loadDriving             ? pros::MotorBrake::hold
-                                     : shouldHold              ? pros::MotorBrake::hold
-                                                               : pros::MotorBrake::brake;
+  const pros::MotorBrake brakeMode = bottomStopping    ? pros::MotorBrake::brake
+                                     : bottomFinishing ? pros::MotorBrake::brake
+                                     : loadDriving     ? pros::MotorBrake::hold
+                                     : shouldHold      ? pros::MotorBrake::hold
+                                                       : pros::MotorBrake::brake;
   const bool brakeModeChanged = cascadeLeft.get_brake_mode() != brakeMode || cascadeRight.get_brake_mode() != brakeMode;
   if (brakeModeChanged) {
     cascadeLeft.set_brake_mode(brakeMode);

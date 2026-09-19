@@ -32,6 +32,7 @@ public:
   void setMode(Mode mode);
   void switchMode();
   void lowerCascade();
+  void retension();
 
   void moveCascadeTo(int position);
   void moveToLoad();
@@ -76,6 +77,7 @@ private:
 
   bool bottomSequenceActive() const;
   bool bottomSafetyStopped() const;
+  int bottomTensionTimeoutCycles() const;
   bool cascadeBusy() const;
   bool finishUpRampDown();
   bool updateBottomFinish(double leftPosition, double rightPosition);

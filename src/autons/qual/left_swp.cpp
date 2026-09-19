@@ -25,9 +25,9 @@ void auton::leftSwp() {
   logLeftSwpStep("START");
 
   // Flip the toggle
-  scoringMech.moveIntake(-12000);
+  scoringMech.moveIntake(12000);
   scoringMech.toggleRaise();
-  chassis.moveDistance(3, {.voltMin = 5, .timeout = 300}).waitUntilDone();
+  chassis.moveDistance(5.25, {.voltMin = 10, .timeout = 600}).waitUntilDone();
   scoringMech.moveIntake(0);
   logLeftSwpStep("TOGGLE_FLIPPED");
 
@@ -41,8 +41,8 @@ void auton::leftSwp() {
 
   // Grab first pin + cup
   chassis.moveToPoint(-57.4375, -15.125, {.voltMin = 10, .exitRange = 0.5}).waitUntilDone();
-  chassis.turnToPoint(-67.9375, -27.725, {.forwards = false, .voltMin = 10, .exitRange = 0.5}).waitUntilDone();
-  chassis.moveToPoint(-62.9375, -18.125, {.forwards = false, .voltMax = 40, .voltMin = 10, .exitRange = 0.25})
+  chassis.turnToPoint(-67.75, -27.725, {.forwards = false, .voltMin = 10, .exitRange = 0.5}).waitUntilDone();
+  chassis.moveToPoint(-62.75, -18.125, {.forwards = false, .voltMax = 40, .voltMin = 10, .exitRange = 0.25})
       .waitUntilDone();
   chassis
       .swingToHeading(
@@ -116,5 +116,4 @@ void auton::leftSwp() {
   scoringMech.toggleClaw();
   chassis.moveDistance(2, {.voltMin = 10, .exitRange = 1, .timeout = 400});
   logLeftSwpStep("DONE");
-
 }
