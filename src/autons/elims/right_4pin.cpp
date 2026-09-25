@@ -25,17 +25,17 @@ void auton::right4Pin() {
   logRight4PinStep("START");
 
   // flip toggle twice
-  scoringMech.moveIntake(-12000);
-  scoringMech.toggleRaise();
+  // scoringMech.moveIntake(-12000);
+  // scoringMech.toggleRaise();
   chassis.moveDistance(3, {.voltMin = 5, .timeout = 225}).waitUntilDone();
-  scoringMech.moveIntake(0);
+  // scoringMech.moveIntake(0);
   logRight4PinStep("TOGGLE_FLIPPED");
 
   // score preload
   chassis.moveToPoint(-17.875, -50.6875, {.forwards = false, .voltMin = 5, .exitRange = 0.5, .timeout = 600})
       .waitUntilDone();
   pros::delay(50);
-  scoringMech.toggleClaw();
+  // scoringMech.toggleClaw();
   pros::delay(100);
   logRight4PinStep("PRELOAD_SCORED");
 
@@ -48,23 +48,23 @@ void auton::right4Pin() {
       .swingToHeading(
           0, {.voltMax = 60, .voltMin = 5, .exitRange = 0.25, .lockedSide = barc::DriveSide::RIGHT, .timeout = 750})
       .waitUntilDone();
-  scoringMech.toggleClaw();
+  // scoringMech.toggleClaw();
   chassis.moveDistance(1, {.voltMin = 10, .timeout = 200}).waitUntilDone();
   pros::delay(200);
   logRight4PinStep("FIRST_GRABBED");
 
   // score first pin + cup
-  scoringMech.moveCascadeTo(850);
+  // scoringMech.moveCascadeTo(850);
   pros::delay(100);
   chassis.moveToPoint(-7.625, -58.9375, {.voltMin = 10, .exitRange = 1, .angularCorrection = true}).waitUntilDone();
   chassis.turnToPoint(-23.625, -48, {.forwards = false, .voltMin = 10, .exitRange = 1}).waitUntilDone();
   chassis.moveToPoint(-17.625, -50.5, {.forwards = false, .voltMin = 5, .exitRange = 0.5, .timeout = 650})
       .waitUntilDone();
-  scoringMech.moveCascadeTo(400);
+  // scoringMech.moveCascadeTo(400);
   pros::delay(400);
-  scoringMech.toggleClaw();
+  // scoringMech.toggleClaw();
   //   chassis.moveDistance(2, {.voltMin = 10, .timeout = 100}).waitUntilDone();
-  scoringMech.moveCascadeTo(0);
+  // scoringMech.moveCascadeTo(0);
   logRight4PinStep("FIRST_SCORED");
 
   // grab second pin + cup
@@ -72,42 +72,42 @@ void auton::right4Pin() {
   chassis.moveToPoint(-21, -31.5, {.forwards = false, .voltMax = 80, .voltMin = 2.5, .exitRange = 0.5, .timeout = 1800})
       .waitUntilDone();
   pros::delay(50);
-  scoringMech.toggleClaw();
+  // scoringMech.toggleClaw();
   pros::delay(200);
   logRight4PinStep("SECOND_GRABBED");
 
   // score second pin + cup
-  scoringMech.moveCascadeTo(1450);
+  // scoringMech.moveCascadeTo(1450);
   chassis.turnToPoint(-23, -40.5, {.forwards = false, .voltMin = 10, .exitRange = 3, .timeout = 900}).waitUntilDone();
   chassis.moveToPoint(-23, -40.5, {.forwards = false, .voltMin = 5, .exitRange = 0.5, .timeout = 1250}).waitUntilDone();
-  scoringMech.moveCascadeTo(1000);
+  // scoringMech.moveCascadeTo(1000);
   pros::delay(300);
-  scoringMech.toggleClaw();
+  // scoringMech.toggleClaw();
   logRight4PinStep("SECOND_SCORED");
 
   // grab third pin + cup
   chassis.turnToHeading(355, {.voltMin = 10, .exitRange = 3, .timeout = 500}).waitUntilDone();
   chassis.moveDistance(5, {.voltMin = 10, .exitRange = 1, .timeout = 400});
   pros::delay(150);
-  scoringMech.moveCascadeTo(0);
+  // scoringMech.moveCascadeTo(0);
   chassis.waitUntilDone();
   chassis.turnToPoint(0, 0, {.voltMin = 10, .exitRange = 3, .timeout = 600}).waitUntilDone();
   chassis
       .moveToPoint(-41.65, -44.5, {.forwards = false, .voltMax = 60, .voltMin = 2.5, .exitRange = 0.5, .timeout = 1400})
       .waitUntilDone();
   pros::delay(50);
-  scoringMech.toggleClaw();
+  // scoringMech.toggleClaw();
   pros::delay(250);
   logRight4PinStep("THIRD_GRABBED");
 
   // score third pin + cup
-  scoringMech.moveCascadeTo(2100);
+  // scoringMech.moveCascadeTo(2100);
   chassis.turnToPoint(-32.75, -47, {.forwards = false, .voltMin = 10, .exitRange = 3, .timeout = 1100}).waitUntilDone();
   chassis.moveToPoint(-32.75, -47, {.forwards = false, .voltMin = 5, .exitRange = 0.5, .timeout = 1000})
       .waitUntilDone();
-  scoringMech.moveCascadeTo(1700);
+  // scoringMech.moveCascadeTo(1700);
   pros::delay(300);
-  scoringMech.toggleClaw();
+  // scoringMech.toggleClaw();
   logRight4PinStep("DONE");
 
 }

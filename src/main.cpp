@@ -69,8 +69,6 @@ void initialize() {
   chassis.getOdometry().run();
   chassis.run();
 #endif
-
-  scoringMech.initialize();
 }
 
 /**
@@ -81,8 +79,6 @@ void initialize() {
 void disabled() {
   logMessage(barc::INFO, "Disabled\n");
   chassis.move(0);
-  scoringMech.stopCascadeTask();
-  scoringMech.resetCascade();
 }
 
 /**
@@ -191,9 +187,6 @@ controller.print(0, 0, "Turned:%6.1f  ", actualTurn);
 
   chassis.setMovementsEnabled(true);
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
-  // driver control leaves the mech in scoring configuration; the autons expect the boot one
-  // scoringMech.setMode(barc::ScoringMech::Mode::ATTACK);
-  scoringMech.startCascadeTask();
 
   runAuton(autonType);
 
@@ -321,83 +314,18 @@ static void driverControl() {
 
   logMessage(barc::INFO, "Driver control\n");
 
-  // the driver loop ticks the cascade itself, and an autonomous that ended mid-move would otherwise resume it
-  scoringMech.stopCascadeTask();
-  scoringMech.resetCascade();
-  // start in scoring mode; the claw and cascade stay where autonomous left them, which is on a goal in a match
-  scoringMech.setMode(barc::ScoringMech::Mode::SCORING);
-  // a cascade that autonomous left up has fallen during the disabled gap; take up the slack before the first lift
-  scoringMech.retension();
-
   chassis.setMovementsEnabled(false);
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
 
   uint32_t last = pros::c::millis();
-  bool cascadeSkewWarningSent = false;
-  bool clawButtonWasPressed = false;
 
-  // test::distanceResetTest(chassis, chassis.getOdometry(), distanceReset, controller);
-  // test::trackDistanceDriverControl(chassis, chassis.getOdometry(), controller);
-  // test::poseOnPress(chassis, chassis.getOdometry(), controller);
+  test::odomCheck(chassis.getOdometry(), verticalWheel, horizontalWheel, controller);
 
   while (true) {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
     int leftX = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_X);
 
     chassis.arcade(leftY, leftX);
-
-    const bool cascadeUpPressed = controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1);
-    if (cascadeUpPressed) {
-      scoringMech.moveCascadeUp();
-      if (!cascadeSkewWarningSent && scoringMech.cascadeSkewed()) {
-        controller.rumble("---");
-        cascadeSkewWarningSent = true;
-      }
-    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
-      scoringMech.moveCascadeDown();
-    } else {
-      scoringMech.stopCascade();
-    }
-    scoringMech.moveCascade();
-    if (!cascadeUpPressed) {
-      cascadeSkewWarningSent = false;
-    }
-
-#if !SKILLS_V_BUILD
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
-      scoringMech.moveToLoad();
-    }
-#endif
-    const bool clawButtonPressed = controller.get_digital(CLAW_BUTTON);
-    if (clawButtonPressed && !clawButtonWasPressed) {
-      scoringMech.toggleClaw();
-    } else if (!clawButtonPressed && clawButtonWasPressed) {
-      scoringMech.releaseClawButton();
-    }
-    clawButtonWasPressed = clawButtonPressed;
-    if (controller.get_digital_new_press(TILT_BUTTON)) {
-      scoringMech.toggleRaise();
-    }
-    if (controller.get_digital_new_press(LIFT_280_BUTTON)) {
-#if SKILLS_BUILD || SKILLS_V_BUILD
-      scoringMech.setClaw(true);
-      scoringMech.setRaise(true);
-      scoringMech.moveCascadeTo(280);
-#else
-      scoringMech.switchMode();
-#endif
-    }
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_DOWN)) {
-      scoringMech.toggleRollers();
-    }
-
-    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
-      scoringMech.moveIntake(12000);
-    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
-      scoringMech.moveIntake(-12000);
-    } else {
-      scoringMech.moveIntake(0);
-    }
 
     pros::c::task_delay_until(&last, 10);
   }

@@ -12,11 +12,11 @@
 namespace barc {
 
 class Chassis;
-class ScoringMech;
+class Piston;
 
 class CalibrationMode {
 public:
-  CalibrationMode(pros::Controller &controller, Chassis &chassis, ScoringMech &scoringMech,
+  CalibrationMode(pros::Controller &controller, Chassis &chassis, Piston &raisePiston,
                   pros::MotorGroup &leftDrive, pros::MotorGroup &rightDrive, pros::Motor &cascadeLeft,
                   pros::Motor &cascadeRight);
 
@@ -43,7 +43,7 @@ private:
 
   pros::Controller &controller;
   Chassis &chassis;
-  ScoringMech &scoringMech;
+  Piston &raisePiston;
   pros::MotorGroup &leftDrive;
   pros::MotorGroup &rightDrive;
   pros::Motor &cascadeLeft;

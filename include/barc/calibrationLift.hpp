@@ -9,7 +9,7 @@
 #include <cstdint>
 
 namespace barc {
-class ScoringMech;
+class Piston;
 }
 
 namespace barc::calibration_lift {
@@ -22,7 +22,7 @@ inline constexpr int tensionMinimumCurrentMa = 250;
 inline constexpr int tensionConfirmCycles = 5;
 
 bool tensionMotor(pros::Motor &motor, int &resistanceCycles, bool checkResistance);
-void runCycle(pros::Controller &controller, ScoringMech &scoringMech,
+void runCycle(pros::Controller &controller, Piston &raisePiston,
               pros::Motor &cascadeLeft, pros::Motor &cascadeRight, int &cycleNumber);
 
 } // namespace barc::calibration_lift

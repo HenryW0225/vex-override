@@ -62,7 +62,6 @@ extern barc::Odometry horizontalDrivetrainOdometry;
 
 // Scoring mechanism
 
-extern barc::ScoringMech scoringMech;
 
 #if CALIBRATION_BUILD
 extern barc::CalibrationMode calibrationMode;

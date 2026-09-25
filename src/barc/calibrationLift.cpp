@@ -3,7 +3,7 @@
 #if CALIBRATION_BUILD
 
 #include "barc/log.hpp"
-#include "barc/scoringMech.hpp"
+#include "barc/piston.hpp"
 #include "pros/rtos.hpp"
 #include "pros/screen.hpp"
 #include <algorithm>
@@ -53,7 +53,7 @@ bool tensionMotor(pros::Motor &motor, int &resistanceCycles, bool checkResistanc
   return false;
 }
 
-void runCycle(pros::Controller &controller, ScoringMech &scoringMech,
+void runCycle(pros::Controller &controller, Piston &raisePiston,
               pros::Motor &cascadeLeft, pros::Motor &cascadeRight, int &cycleNumber) {
   const std::array<double, 2> initial = {cascadeRight.get_position(), cascadeLeft.get_position()};
   if (std::fabs(initial[0]) > startWindowDeg || std::fabs(initial[1]) > startWindowDeg) {
@@ -124,7 +124,7 @@ void runCycle(pros::Controller &controller, ScoringMech &scoringMech,
              cycleStart, cycle, upRpm, downVoltageMv, bottomVoltageMv,
              topContactMinimumDeg, hardTopDeg);
 
-  scoringMech.setRaise(true);
+  raisePiston.setValue(true);
   while (pros::millis() - cycleStart < clampWaitMs) {
     if (aborted()) {
       result = "DRIVER_ABORT";
@@ -135,7 +135,8 @@ void runCycle(pros::Controller &controller, ScoringMech &scoringMech,
   }
 
   if (!failed) {
-    scoringMech.zeroCascade();
+    cascadeLeft.tare_position();
+    cascadeRight.tare_position();
     for (pros::Motor *motor : motors)
       motor->set_brake_mode(pros::MotorBrake::hold);
 

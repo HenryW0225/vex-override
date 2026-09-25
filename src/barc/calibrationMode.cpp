@@ -7,7 +7,7 @@
 #include "barc/calibrationLift.hpp"
 #include "barc/chassis.hpp"
 #include "barc/log.hpp"
-#include "barc/scoringMech.hpp"
+#include "barc/piston.hpp"
 #include "pros/rtos.hpp"
 #include "pros/screen.hpp"
 
@@ -23,17 +23,18 @@ constexpr std::uint32_t screenIntervalMs = 250;
 } // namespace
 
 CalibrationMode::CalibrationMode(pros::Controller &controller, Chassis &chassis,
-                                 ScoringMech &scoringMech,
+                                 Piston &raisePiston,
                                  pros::MotorGroup &leftDrive,
                                  pros::MotorGroup &rightDrive,
                                  pros::Motor &cascadeLeft,
                                  pros::Motor &cascadeRight)
-    : controller(controller), chassis(chassis), scoringMech(scoringMech),
+    : controller(controller), chassis(chassis), raisePiston(raisePiston),
       leftDrive(leftDrive), rightDrive(rightDrive), cascadeLeft(cascadeLeft),
       cascadeRight(cascadeRight) {}
 
 void CalibrationMode::run() {
-  scoringMech.resetCascade();
+  cascadeLeft.brake();
+  cascadeRight.brake();
   chassis.setMovementsEnabled(false);
   chassis.move(0);
   leftDrive.set_brake_mode(pros::MotorBrake::coast);
@@ -245,13 +246,14 @@ void CalibrationMode::cancelSpoolMovement() {
 
 void CalibrationMode::zeroCascade() {
   cancelSpoolMovement();
-  scoringMech.zeroCascade();
+  cascadeLeft.tare_position();
+  cascadeRight.tare_position();
 }
 
 void CalibrationMode::runLiftCycle() {
   cancelSpoolMovement();
   resultsVisible = false;
-  calibration_lift::runCycle(controller, scoringMech, cascadeLeft, cascadeRight,
+  calibration_lift::runCycle(controller, raisePiston, cascadeLeft, cascadeRight,
                              liftCycleNumber);
   resultsVisible = true;
 }

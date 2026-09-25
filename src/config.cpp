@@ -164,10 +164,9 @@ barc::Piston clawPiston{{CLAW_PISTON}};
 barc::Piston raisePiston{{RAISE_PISTON}};
 barc::Piston passiveRollerPiston{{PASSIVE_ROLLER_PISTON}};
 
-barc::ScoringMech scoringMech{cascadeLeft, cascadeRight, intakeMotor, clawPiston, raisePiston, passiveRollerPiston};
 
 #if CALIBRATION_BUILD
-barc::CalibrationMode calibrationMode{controller,  chassis,     scoringMech, leftMotors,
+barc::CalibrationMode calibrationMode{controller,  chassis,     raisePiston, leftMotors,
                                       rightMotors, cascadeLeft, cascadeRight};
 #endif
 
