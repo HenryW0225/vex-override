@@ -319,8 +319,11 @@ static void driverControl() {
 
   uint32_t last = pros::c::millis();
 
-  test::odomCheck(chassis.getOdometry(), verticalWheel, horizontalWheel, controller);
+  pros::delay(1000);
+  chassis.getOdometry().setPose({0, 0, 0}, false);
+  pros::delay(1000);
 
+  chassis.moveToPoint(24, 48, {.voltMax = 80, .voltMin = 5, .exitRange = 0.25f, .timeout = 5000}).waitUntilDone();
   while (true) {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
     int leftX = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_X);

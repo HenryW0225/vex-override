@@ -18,6 +18,7 @@
 using namespace barc;
 
 static constexpr uint32_t autonTelemetryPeriodMs = 100;
+static constexpr float jarSteeringCutoff = 1.5f;
 
 namespace {
 
@@ -262,9 +263,9 @@ void Chassis::runMovement(Movement movement) {
              startPose.theta, movement.x, movement.y, movement.theta);
   logMessage(TELEMETRY,
              "AUTON_MOVE_CONFIG,id=%d,forwards=%d,volt_max=%.1f,volt_min=%.1f,exit_range=%.3f,"
-             "angular_correction=%d,timeout_ms=%d\n",
+             "angular_correction=%d,steering=%d,timeout_ms=%d\n",
              id, movement.forwards ? 1 : 0, movement.voltMax, movement.voltMin, movement.exitRange,
-             movement.angularCorrection ? 1 : 0, movement.timeout);
+             movement.angularCorrection ? 1 : 0, static_cast<int>(movement.steering), movement.timeout);
 
   choosePID(movement);
 
@@ -455,8 +456,8 @@ void Chassis::moveToPoseInternal(Movement movement) {
     lateralOut = std::clamp(lateralOut, -movement.voltMax, movement.voltMax);
 
     // constrain lateral output by max accel
-    // if (!close)
-    //   lateralOut = slewValue(lateralOut, prevLateralOut, slew);
+    if (!close)
+      lateralOut = slewValue(lateralOut, prevLateralOut, slew);
 
     // constrain lateral output by the max speed it can travel at without
     // slipping
@@ -558,7 +559,14 @@ void Chassis::moveToPointInternal(Movement movement) {
 
     // calculate error
     const float adjustedRobotTheta = movement.forwards ? pose.theta : pose.theta + M_PI;
-    const float angularError = angleError(adjustedRobotTheta, pose.angle(target));
+    const bool jar = movement.steering == SteeringMode::JAR;
+    float angularError = angleError(adjustedRobotTheta, pose.angle(target));
+    if (jar && close) {
+      if (angularError > M_PI_2)
+        angularError -= M_PI;
+      else if (angularError < -M_PI_2)
+        angularError += M_PI;
+    }
     float lateralError = pose.distance(target) * cos(angleError(pose.theta, pose.angle(target)));
 
     // update exit conditions
@@ -570,14 +578,21 @@ void Chassis::moveToPointInternal(Movement movement) {
     float angularOut = movement.curvePID->update(radToDeg(angularError));
     logMessage(TRACE, "out-%f, %f", lateralOut, angularOut);
 
-    if (distTarget < 12) {
-      if (std::abs(angularOut) > std::abs(lateralOut / 5)) {
+    switch (movement.steering) {
+    case SteeringMode::BARC:
+      if (distTarget < 12 && std::abs(angularOut) > std::abs(lateralOut / 5))
         angularOut = std::abs(lateralOut / 5) * sgn(angularOut);
-      }
-    }
-
-    if (distTarget < 4) {
-      angularOut = 0;
+      if (distTarget < 4)
+        angularOut = 0;
+      break;
+    case SteeringMode::LEMLIB:
+      if (close)
+        angularOut = 0;
+      break;
+    case SteeringMode::JAR:
+      if (distTarget < jarSteeringCutoff)
+        angularOut = 0;
+      break;
     }
 
     // apply restrictions on angular speed
@@ -588,8 +603,8 @@ void Chassis::moveToPointInternal(Movement movement) {
     lateralOut = std::clamp(lateralOut, -movement.voltMax, movement.voltMax);
     // constrain lateral output by max accel
     // but not for decelerating, since that would interfere with settling
-    // if (!close)
-    //   lateralOut = slewValue(lateralOut, prevLateralOut, slew);
+    if (!close)
+      lateralOut = slewValue(lateralOut, prevLateralOut, slew);
 
     // prevent moving in the wrong direction
     if (movement.forwards && !close)
@@ -598,14 +613,15 @@ void Chassis::moveToPointInternal(Movement movement) {
       lateralOut = std::fmin(lateralOut, 0);
 
     // constrain lateral output by the minimum speed
-    if (movement.forwards && lateralOut < fabs(movement.voltMin) && lateralOut > 0)
-      lateralOut = fabs(movement.voltMin);
-    if (!movement.forwards && -lateralOut < fabs(movement.voltMin) && lateralOut < 0)
-      lateralOut = -fabs(movement.voltMin);
-
-    // if (distTarget < 12) {
-    //   lateralOut = std::clamp(lateralOut, -6.0f, 6.0f);
-    // }
+    if (jar && close) {
+      if (lateralOut != 0 && fabs(lateralOut) < fabs(movement.voltMin))
+        lateralOut = sgn(lateralOut) * fabs(movement.voltMin);
+    } else {
+      if (movement.forwards && lateralOut < fabs(movement.voltMin) && lateralOut > 0)
+        lateralOut = fabs(movement.voltMin);
+      if (!movement.forwards && -lateralOut < fabs(movement.voltMin) && lateralOut < 0)
+        lateralOut = -fabs(movement.voltMin);
+    }
 
     // update previous output
     prevAngularOut = angularOut;
@@ -708,6 +724,9 @@ void Chassis::turnToPointInternal(Movement movement) {
     else if (motorPower < -movement.voltMax)
       motorPower = -movement.voltMax;
 
+    if (fabs(deltaTheta) > 20)
+      motorPower = slewValue(motorPower, prevMotorPower, slew);
+
     if (motorPower < 0 && motorPower > -movement.voltMin)
       motorPower = -movement.voltMin;
     else if (motorPower > 0 && motorPower < movement.voltMin)
@@ -745,7 +764,7 @@ void Chassis::turnToHeadingInternal(Movement movement) {
   std::optional<float> prevDeltaTheta = std::nullopt;
 
   float motorPower;
-  // float prevMotorPower = 0;
+  float prevMotorPower = 0;
 
   bool settling = false;
 
@@ -801,15 +820,15 @@ void Chassis::turnToHeadingInternal(Movement movement) {
     else if (motorPower < -movement.voltMax)
       motorPower = -movement.voltMax;
 
-    // if (fabs(deltaTheta) > 20)
-    //   motorPower = slewValue(motorPower, prevMotorPower, slew);
+    if (fabs(deltaTheta) > 20)
+      motorPower = slewValue(motorPower, prevMotorPower, slew);
 
     if (motorPower < 0 && motorPower > -movement.voltMin)
       motorPower = -movement.voltMin;
     else if (motorPower > 0 && motorPower < movement.voltMin)
       motorPower = movement.voltMin;
 
-    // prevMotorPower = motorPower;
+    prevMotorPower = motorPower;
 
     // move the drivetrain
     leftMotors.move(motorPower);
@@ -906,8 +925,8 @@ void Chassis::swingToHeadingInternal(Movement movement) {
       motorPower = movement.voltMax;
     else if (motorPower < -movement.voltMax)
       motorPower = -movement.voltMax;
-    // if (fabs(deltaTheta) > 20)
-    //   motorPower = slewValue(motorPower, prevMotorPower, slew);
+    if (fabs(deltaTheta) > 20)
+      motorPower = slewValue(motorPower, prevMotorPower, slew);
     if (motorPower < 0 && motorPower > -movement.voltMin)
       motorPower = -movement.voltMin;
     else if (motorPower > 0 && motorPower < movement.voltMin)

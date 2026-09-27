@@ -25,6 +25,13 @@ enum class DriveSide {
 
 enum MovementType { MOVE_TO_POINT = 0, TURN_TO_POINT, TURN_TO_HEADING, MOVE_TO_POSE, SWING_TO_HEADING, MOVE_DISTANCE };
 
+// how moveToPoint steers near the target
+enum class SteeringMode {
+  BARC,   /** cap steering to lateral/5 inside 12 in, none inside 4 in */
+  LEMLIB, /** no steering once close (7.5 in) */
+  JAR     /** steer until 1.5 in out; error folded to +-90 so an overshoot backs up instead of pivoting */
+};
+
 struct Movement {
   MovementType type;
   std::uint32_t queueId = 0;
@@ -48,6 +55,7 @@ struct Movement {
 
   // specifically used for lateral movements
   bool angularCorrection = true;
+  SteeringMode steering = SteeringMode::JAR;
 
   // timeout
   int timeout = 3000;
