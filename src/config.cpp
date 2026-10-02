@@ -164,6 +164,8 @@ barc::Piston clawPiston{{CLAW_PISTON}};
 barc::Piston raisePiston{{RAISE_PISTON}};
 barc::Piston passiveRollerPiston{{PASSIVE_ROLLER_PISTON}};
 
+barc::ScoringMech scoringMech{cascadeLeft, cascadeRight, intakeMotor, clawPiston, raisePiston, passiveRollerPiston};
+
 // distance resets
 
 pros::Distance front_sensor{100};

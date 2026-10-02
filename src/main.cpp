@@ -39,6 +39,8 @@ void initialize() {
 
   chassis.getOdometry().run();
   chassis.run();
+
+  scoringMech.initialize();
 }
 
 /**
@@ -189,6 +191,22 @@ void opcontrol() {
     int leftX = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_X);
 
     chassis.arcade(leftY, leftX);
+
+    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
+      scoringMech.moveIntake(12000);
+    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
+      scoringMech.moveIntake(-12000);
+    } else {
+      scoringMech.moveIntake(0);
+    }
+
+    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
+      scoringMech.moveCascadeUp();
+    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
+      scoringMech.moveCascadeDown();
+    } else {
+      scoringMech.cascadeRest();
+    }
 
     pros::c::task_delay_until(&last, 10);
   }

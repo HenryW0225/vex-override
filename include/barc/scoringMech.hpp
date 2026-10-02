@@ -1,7 +1,7 @@
 #pragma once
 
 #include "barc/piston.hpp"
-#include "pros/motors.h"
+#include "pros/motors.hpp"
 
 namespace barc {
 
@@ -10,11 +10,27 @@ public:
   ScoringMech(pros::Motor &cascadeLeft, pros::Motor &cascadeRight, pros::Motor &intakeMotor, barc::Piston &clawPiston,
               barc::Piston &raisePiston, barc::Piston &passiveRollerPiston);
 
-  void moveCascade(int voltage);
-  void moveIntake(int voltage);
-  void setClaw(bool open);
-  void setRaise(bool raised);
-  void setPassiveRoller(bool extended);
+  void initialize();
+
+  void moveIntake(float voltage);
+
+  void moveCascadeUp();
+  void moveCascadeDown();
+  void cascadeRest();
+
+private:
+  double cascadePosition();
+  void driveCascade(int voltage);
+  void holdCascade();
+
+  pros::Motor &cascadeLeft;
+  pros::Motor &cascadeRight;
+  pros::Motor &intakeMotor;
+  barc::Piston &clawPiston;
+  barc::Piston &raisePiston;
+  barc::Piston &passiveRollerPiston;
+
+  int cascadeDownRamp = 0;
 };
 
 }; // namespace barc

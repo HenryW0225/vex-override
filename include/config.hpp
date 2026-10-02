@@ -58,7 +58,7 @@ extern barc::Odometry twoWheelOdometry;
 extern barc::Odometry horizontalDrivetrainOdometry;
 
 // Scoring mechanism
-
+extern barc::ScoringMech scoringMech;
 
 // Distance resets
 extern barc::DistanceSensor distanceFront;
