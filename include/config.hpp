@@ -1,9 +1,6 @@
 #pragma once
 
 #include "barc/buildConfig.hpp"
-#if CALIBRATION_BUILD
-#include "barc/calibrationMode.hpp"
-#endif
 #include "barc/chassis.hpp"
 #include "barc/distanceReset.hpp"
 #include "barc/scoringMech.hpp"
@@ -62,10 +59,6 @@ extern barc::Odometry horizontalDrivetrainOdometry;
 
 // Scoring mechanism
 
-
-#if CALIBRATION_BUILD
-extern barc::CalibrationMode calibrationMode;
-#endif
 
 // Distance resets
 extern barc::DistanceSensor distanceFront;

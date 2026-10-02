@@ -43,25 +43,8 @@ TEMPLATE_FILES=$(INCDIR)/$(LIBNAME)/*.h $(INCDIR)/$(LIBNAME)/*.hpp
 
 # Normal PROS commands build the competition program. These targets build the
 # same source code with alternate modes enabled in separate output folders.
-.PHONY: calibration deploy-calibration clean-calibration skills deploy-skills clean-skills \
+.PHONY: skills deploy-skills clean-skills \
 	skills-v deploy-skills-v clean-skills-v aligner deploy-aligner clean-aligner
-
-calibration:
-	$(MAKE) USE_PACKAGE=1 BINDIR=$(ROOT)/bin/calibration DEPDIR=$(ROOT)/.d/calibration \
-		EXTRA_CXXFLAGS="$(EXTRA_CXXFLAGS) -DCALIBRATION_BUILD=1" quick
-	sed \
-		-e 's|"project_name": "Speedway"|"project_name": "Calibration"|' \
-		-e 's|"cold_output": "bin/cold.package.bin"|"cold_output": "$(abspath bin/calibration/cold.package.bin)"|' \
-		-e 's|"hot_output": "bin/hot.package.bin"|"hot_output": "$(abspath bin/calibration/hot.package.bin)"|' \
-		-e 's|"output": "bin/monolith.bin"|"output": "$(abspath bin/calibration/monolith.bin)"|' \
-		project.pros > bin/calibration/project.pros
-
-deploy-calibration: calibration
-	pros upload --project bin/calibration/project.pros \
-		--slot 8 --name "Calibration"
-
-clean-calibration:
-	rm -rf bin/calibration
 
 skills:
 	$(MAKE) USE_PACKAGE=1 BINDIR=$(ROOT)/bin/skills DEPDIR=$(ROOT)/.d/skills \

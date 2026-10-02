@@ -25,8 +25,8 @@ pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
 // left side of drivetrain motors (negative means reversed)
 
-#define LEFT_MOTOR_PORT_F -19
-#define LEFT_MOTOR_PORT_B -18
+#define LEFT_MOTOR_PORT_F -18
+#define LEFT_MOTOR_PORT_B -19
 #define LEFT_MOTOR_PORT_5W 20
 
 pros::MotorGroup leftMotors{
@@ -34,9 +34,9 @@ pros::MotorGroup leftMotors{
 
 // right side of drivetrain motors
 
-#define RIGHT_MOTOR_PORT_F 9
-#define RIGHT_MOTOR_PORT_B 8
-#define RIGHT_MOTOR_PORT_5W -10
+#define RIGHT_MOTOR_PORT_F 11
+#define RIGHT_MOTOR_PORT_B 12
+#define RIGHT_MOTOR_PORT_5W -13
 
 pros::MotorGroup rightMotors{
     {RIGHT_MOTOR_PORT_F, RIGHT_MOTOR_PORT_B, RIGHT_MOTOR_PORT_5W}, pros::MotorGears::blue, pros::MotorUnits::degrees};
@@ -59,7 +59,7 @@ TrackingWheel horizontalWheel{&horizontal, HORIZONTAL_WHEEL_DIAMETER, HORIZONTAL
 
 // inertial sensor (IMU_SCALE is how much the imu reports when the robot spins 360 deg)
 
-#define IMU_PORT 13
+#define IMU_PORT 17
 #define IMU_SCALE 358.515
 
 Inertial imu{IMU_PORT, IMU_SCALE};
@@ -144,10 +144,10 @@ Chassis chassis{
 
 // scoring mechanism configuration
 
-#define CASCADE_LEFT_PORT -16
-#define CASCADE_RIGHT_PORT 17
+#define CASCADE_LEFT_PORT 10
+#define CASCADE_RIGHT_PORT -9
 
-#define INTAKE_MOTOR 15
+#define INTAKE_MOTOR 8
 
 #define CLAW_PISTON 'G'
 
@@ -163,11 +163,6 @@ pros::Motor intakeMotor{INTAKE_MOTOR, pros::MotorGears::blue, pros::MotorUnits::
 barc::Piston clawPiston{{CLAW_PISTON}};
 barc::Piston raisePiston{{RAISE_PISTON}};
 barc::Piston passiveRollerPiston{{PASSIVE_ROLLER_PISTON}};
-
-#if CALIBRATION_BUILD
-barc::CalibrationMode calibrationMode{controller,  chassis,     raisePiston, leftMotors,
-                                      rightMotors, cascadeLeft, cascadeRight};
-#endif
 
 // distance resets
 

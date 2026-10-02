@@ -9,16 +9,6 @@
 
 Stopwatch overallStopwatch{"general"};
 
-#if SKILLS_V_BUILD
-constexpr auto CLAW_BUTTON = pros::E_CONTROLLER_DIGITAL_A;
-constexpr auto TILT_BUTTON = pros::E_CONTROLLER_DIGITAL_B;
-constexpr auto LIFT_280_BUTTON = pros::E_CONTROLLER_DIGITAL_X;
-#else
-constexpr auto CLAW_BUTTON = pros::E_CONTROLLER_DIGITAL_Y;
-constexpr auto TILT_BUTTON = pros::E_CONTROLLER_DIGITAL_X;
-constexpr auto LIFT_280_BUTTON = pros::E_CONTROLLER_DIGITAL_B;
-#endif
-
 /**
  * Runs initialization code. This occurs as soon as the program is started.
  *
@@ -29,46 +19,26 @@ constexpr auto LIFT_280_BUTTON = pros::E_CONTROLLER_DIGITAL_B;
 void initialize() {
   currentLevel = barc::DEBUG;
 
-#if !CALIBRATION_BUILD && !ALIGNER_BUILD
   // Draw the autonomous selector before any sensor initialization can block.
   lvgl_screen_init();
-#endif
 
   logMessage(INFO, "Initialize\n");
 
   logMessage(INFO, "Program start.\n");
 
-#if CALIBRATION_BUILD
-  logMessage(INFO, "PROGRAM_MODE,CALIBRATION\n");
-#elif ALIGNER_BUILD
-  logMessage(INFO, "PROGRAM_MODE,ALIGNER\n");
-#elif SKILLS_V_BUILD
-  logMessage(INFO, "PROGRAM_MODE,SKILLS-V\n");
-#elif SKILLS_BUILD
-  logMessage(INFO, "PROGRAM_MODE,SKILLS\n");
-#else
-  logMessage(INFO, "PROGRAM_MODE,COMPETITION\n");
-#endif
-
   leftMotors.set_gearing({pros::MotorGears::blue, pros::MotorGears::blue, pros::MotorGears::green});
   rightMotors.set_gearing({pros::MotorGears::blue, pros::MotorGears::blue, pros::MotorGears::green});
 
-#if CALIBRATION_BUILD
-  logMessage(INFO, "Inertial calibration skipped in calibration mode.\n");
-#else
   imu.reset();
   while (imu.is_calibrating()) {
     pros::delay(50);
   }
   logMessage(INFO, "Inertial calibrated.\n");
-#endif
 
   pros::delay(50);
 
-#if !CALIBRATION_BUILD
   chassis.getOdometry().run();
   chassis.run();
-#endif
 }
 
 /**
@@ -155,28 +125,21 @@ static void runAuton(barc::AutonType type) {
  * from where it left off.
  */
 void autonomous() {
-/*
-  constexpr float turnDegrees = 15;
-  PID *turnPID = &angularPID_15.pid;
+  /*
+    constexpr float turnDegrees = 15;
+    PID *turnPID = &angularPID_15.pid;
 
-chassis.getOdometry().setPose({0, 0, 0}, false);
+  chassis.getOdometry().setPose({0, 0, 0}, false);
 
-chassis
-    .turnToHeading(turnDegrees, {.angularPID = turnPID})
-    .waitUntilDone();
+  chassis
+      .turnToHeading(turnDegrees, {.angularPID = turnPID})
+      .waitUntilDone();
 
-const Pose finalPose = chassis.getOdometry().getPose();
-const float actualTurn = angleError(finalPose.theta, 0, false);
+  const Pose finalPose = chassis.getOdometry().getPose();
+  const float actualTurn = angleError(finalPose.theta, 0, false);
 
-controller.print(0, 0, "Turned:%6.1f  ", actualTurn);
-*/
-#if CALIBRATION_BUILD
-  logMessage(barc::INFO, "Calibration build: autonomous disabled.\n");
-  return;
-#elif ALIGNER_BUILD
-  logMessage(barc::INFO, "Aligner build: use controller X for left or A for right in opcontrol.\n");
-  return;
-#else
+  controller.print(0, 0, "Turned:%6.1f  ", actualTurn);
+  */
   logMessage(barc::INFO, "Autonomous\n");
 
   overallStopwatch.reset();
@@ -193,104 +156,7 @@ controller.print(0, 0, "Turned:%6.1f  ", actualTurn);
   chassis.move(0);
 
   logMessage(INFO, "Autonomous Duration: %.3lf seconds.\n", (overallStopwatch.get() / 1000.0));
-#endif
 }
-
-#if ALIGNER_BUILD
-static void alignerControl() {
-  // Use the same global field coordinate system as the match autons. The right
-  // path is the left path mirrored across the field's x=y diagonal.
-  const barc::Pose leftStartPose{-54.375f, -6.375f, 90.0f};
-  const barc::Pose rightStartPose{-6.375f, -54.375f, 0.0f};
-  const barc::Pose leftFinalPose{-60.0f, -13.75f, -47.0f};
-  const barc::Pose rightFinalPose{-13.75f, -60.0f, 137.0f};
-  constexpr float leftReverseDistance = -9.75f;
-  constexpr float rightReverseDistance = -9.75f;
-
-  chassis.setMovementsEnabled(true);
-  chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
-  controller.clear();
-  pros::delay(100);
-
-  const auto printAlignerInstructions = []() {
-    controller.print(0, 0, "Place on seams");
-    pros::delay(100);
-    controller.print(1, 0, "Press Y for LEFT");
-    pros::delay(100);
-    controller.print(2, 0, "Press A for RIGHT");
-  };
-
-  // Always show the instructions, even if a selection button was held while
-  // starting the slot.
-  printAlignerInstructions();
-  while (controller.get_digital(pros::E_CONTROLLER_DIGITAL_Y) || controller.get_digital(pros::E_CONTROLLER_DIGITAL_A)) {
-    pros::delay(10);
-  }
-
-  bool alignLeft = false;
-  uint32_t lastInstructionRefresh = pros::millis();
-  while (true) {
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
-      alignLeft = true;
-      break;
-    }
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
-      break;
-    }
-    if (pros::millis() - lastInstructionRefresh >= 1000) {
-      printAlignerInstructions();
-      lastInstructionRefresh = pros::millis();
-    }
-    pros::delay(10);
-  }
-
-  const barc::Pose startPose = alignLeft ? leftStartPose : rightStartPose;
-  const barc::Pose finalPose = alignLeft ? leftFinalPose : rightFinalPose;
-  const float reverseDistance = alignLeft ? leftReverseDistance : rightReverseDistance;
-  const float firstHeading = alignLeft ? 0.0f : 90.0f;
-  const auto turnDirection =
-      alignLeft ? barc::AngularDirection::CCW_COUNTERCLOCKWISE : barc::AngularDirection::CW_CLOCKWISE;
-
-  controller.clear();
-  controller.print(0, 0, alignLeft ? "Aligning LEFT" : "Aligning RIGHT");
-  chassis.getOdometry().setPose(startPose, false);
-  overallStopwatch.reset();
-  logMessage(INFO, "ALIGNER_SELECTED,side=%s,start_x=%.3f,start_y=%.3f,start_theta=%.3f\n",
-             alignLeft ? "LEFT" : "RIGHT", startPose.x, startPose.y, startPose.theta);
-
-  chassis
-      .turnToHeading(firstHeading,
-                     {.voltMax = 30, .voltMin = 5, .exitRange = 0.5f, .direction = turnDirection, .timeout = 1400})
-      .waitUntilDone();
-  chassis
-      .moveDistance(reverseDistance,
-                    {.forwards = false, .voltMax = 28, .voltMin = 5, .exitRange = 0.25f, .timeout = 1300})
-      .waitUntilDone();
-  chassis
-      .turnToHeading(finalPose.theta,
-                     {.voltMax = 28, .voltMin = 5, .exitRange = 0.5f, .direction = turnDirection, .timeout = 1200})
-      .waitUntilDone();
-  chassis
-      .moveToPose(finalPose.x, finalPose.y, finalPose.theta,
-                  {.voltMax = 35, .voltMin = 18, .exitRange = 0.2f, .lead = 0.25f, .timeout = 2500})
-      .waitUntilDone();
-  chassis.move(0);
-
-  const barc::Pose pose = chassis.getOdometry().getPose();
-  logMessage(INFO, "ALIGNER_DONE,t_ms=%u,x=%.3f,y=%.3f,theta=%.3f\n", overallStopwatch.get(), pose.x, pose.y,
-             pose.theta);
-
-  controller.clear();
-  pros::delay(100);
-
-  while (true) {
-    controller.print(0, 0, "DONE X%.1f Y%.1f", pose.x, pose.y);
-    pros::delay(100);
-    controller.print(1, 0, "T %.1f", pose.theta);
-    pros::delay(400);
-  }
-}
-#endif
 
 /**
  * Runs the operator control code. This function will be started in its own task
@@ -305,8 +171,7 @@ static void alignerControl() {
  * operator control task will be stopped. Re-enabling the robot will restart the
  * task, not resume it from where it left off.
  */
-#if !CALIBRATION_BUILD
-static void driverControl() {
+void opcontrol() {
   if (distanceReset.resetTask != nullptr) {
     distanceReset.resetTask->remove();
     distanceReset.resetTask = nullptr;
@@ -319,11 +184,6 @@ static void driverControl() {
 
   uint32_t last = pros::c::millis();
 
-  pros::delay(1000);
-  chassis.getOdometry().setPose({0, 0, 0}, false);
-  pros::delay(1000);
-
-  chassis.moveToPoint(24, 48, {.voltMax = 80, .voltMin = 5, .exitRange = 0.25f, .timeout = 5000}).waitUntilDone();
   while (true) {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
     int leftX = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_X);
@@ -332,15 +192,4 @@ static void driverControl() {
 
     pros::c::task_delay_until(&last, 10);
   }
-}
-#endif
-
-void opcontrol() {
-#if CALIBRATION_BUILD
-  calibrationMode.run();
-#elif ALIGNER_BUILD
-  alignerControl();
-#else
-  driverControl();
-#endif
 }
