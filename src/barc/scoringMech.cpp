@@ -79,6 +79,18 @@ void ScoringMech::moveCascadeTo(int position) {
   cascadePositionMode = true;
 }
 
+void ScoringMech::toggleClaw() { clawPiston.toggle(); }
+
+void ScoringMech::setClaw(bool open) { clawPiston.setValue(open); }
+
+void ScoringMech::toggleRaise() { raisePiston.toggle(); }
+
+void ScoringMech::setRaise(bool raised) { raisePiston.setValue(raised); }
+
+void ScoringMech::toggleRollers() { passiveRollerPiston.toggle(); }
+
+void ScoringMech::setRollers(bool extended) { passiveRollerPiston.setValue(extended); }
+
 void ScoringMech::cascadeTask() {
   while (true) {
     if (cascadePositionMode) {

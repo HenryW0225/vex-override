@@ -22,6 +22,13 @@ public:
   void cascadeRest();
   void moveCascadeTo(int positions);
 
+  void toggleClaw();
+  void setClaw(bool open);
+  void toggleRaise();
+  void setRaise(bool raised);
+  void toggleRollers();
+  void setRollers(bool extended);
+
 private:
   double cascadePosition();
   void driveCascade(int voltage);
