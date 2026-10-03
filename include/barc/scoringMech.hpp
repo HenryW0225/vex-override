@@ -2,6 +2,9 @@
 
 #include "barc/piston.hpp"
 #include "pros/motors.hpp"
+#include "pros/rtos.hpp"
+
+#include <atomic>
 
 namespace barc {
 
@@ -17,11 +20,13 @@ public:
   void moveCascadeUp();
   void moveCascadeDown();
   void cascadeRest();
+  void moveCascadeTo(int positions);
 
 private:
   double cascadePosition();
   void driveCascade(int voltage);
   void holdCascade();
+  void cascadeTask();
 
   pros::Motor &cascadeLeft;
   pros::Motor &cascadeRight;
@@ -30,6 +35,9 @@ private:
   barc::Piston &raisePiston;
   barc::Piston &passiveRollerPiston;
 
+  pros::Task *cascadeTaskHandle = nullptr;
+  std::atomic<bool> cascadePositionMode{false};
+  std::atomic<int> cascadeTarget{0};
   int cascadeDownRamp = 0;
 };
 

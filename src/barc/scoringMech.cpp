@@ -1,9 +1,11 @@
 #include "barc/scoringMech.hpp"
 
 #include <algorithm>
+#include <cmath>
 
 namespace {
-constexpr double kCascadeMaxPosition = 4000;
+constexpr double kCascadeMaxPosition = 1400;
+constexpr double kCascadeTolerance = 20;
 constexpr int kCascadeUpVoltage = 12000;
 constexpr int kCascadeDownVoltage = 9000;
 constexpr int kCascadeDownRampStep = 300;
@@ -22,6 +24,10 @@ void ScoringMech::initialize() {
   cascadeRight.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
   cascadeRight.tare_position();
   intakeMotor.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
+
+  if (cascadeTaskHandle == nullptr) {
+    cascadeTaskHandle = new pros::Task([this] { cascadeTask(); });
+  }
 }
 
 void ScoringMech::moveIntake(float voltage) { intakeMotor.move_voltage(voltage); }
@@ -44,6 +50,7 @@ void ScoringMech::holdCascade() {
 }
 
 void ScoringMech::moveCascadeUp() {
+  cascadePositionMode = false;
   if (cascadePosition() >= kCascadeMaxPosition) {
     holdCascade();
     return;
@@ -53,6 +60,7 @@ void ScoringMech::moveCascadeUp() {
 }
 
 void ScoringMech::moveCascadeDown() {
+  cascadePositionMode = false;
   if (cascadePosition() <= 0) {
     holdCascade();
     return;
@@ -61,6 +69,32 @@ void ScoringMech::moveCascadeDown() {
   driveCascade(-cascadeDownRamp);
 }
 
-void ScoringMech::cascadeRest() { holdCascade(); }
+void ScoringMech::cascadeRest() {
+  cascadePositionMode = false;
+  holdCascade();
+}
+
+void ScoringMech::moveCascadeTo(int position) {
+  cascadeTarget = std::clamp(position, 0, static_cast<int>(kCascadeMaxPosition));
+  cascadePositionMode = true;
+}
+
+void ScoringMech::cascadeTask() {
+  while (true) {
+    if (cascadePositionMode) {
+      double error = cascadeTarget - cascadePosition();
+      if (std::fabs(error) <= kCascadeTolerance) {
+        holdCascade();
+      } else if (error > 0) {
+        cascadeDownRamp = 0;
+        driveCascade(kCascadeUpVoltage);
+      } else {
+        cascadeDownRamp = std::min(cascadeDownRamp + kCascadeDownRampStep, kCascadeDownVoltage);
+        driveCascade(-cascadeDownRamp);
+      }
+    }
+    pros::delay(10);
+  }
+}
 
 } // namespace barc
