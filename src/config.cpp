@@ -43,14 +43,14 @@ pros::MotorGroup rightMotors{
 
 // vertical odometry wheel port, diameter, and distance
 
-#define VERTICAL_PORT 12
+#define VERTICAL_PORT 14
 #define VERTICAL_WHEEL_DIAMETER 2
 #define VERTICAL_DISTANCE -0.094
 
 pros::Rotation vertical{VERTICAL_PORT};
 TrackingWheel verticalWheel{&vertical, VERTICAL_WHEEL_DIAMETER, VERTICAL_DISTANCE};
 
-#define HORIZONTAL_PORT -11
+#define HORIZONTAL_PORT -15
 #define HORIZONTAL_WHEEL_DIAMETER 2
 #define HORIZONTAL_DISTANCE -2.625
 
@@ -144,8 +144,8 @@ Chassis chassis{
 
 // scoring mechanism configuration
 
-#define CASCADE_LEFT_PORT 10
-#define CASCADE_RIGHT_PORT -9
+#define CASCADE_LEFT_PORT -10
+#define CASCADE_RIGHT_PORT 9
 
 #define INTAKE_MOTOR 8
 
@@ -153,18 +153,15 @@ Chassis chassis{
 
 #define RAISE_PISTON 'H'
 
-#define PASSIVE_ROLLER_PISTON 'F'
-
-pros::Motor cascadeLeft{CASCADE_LEFT_PORT, pros::MotorGears::blue, pros::MotorUnits::degrees};
-pros::Motor cascadeRight{CASCADE_RIGHT_PORT, pros::MotorGears::blue, pros::MotorUnits::degrees};
+pros::Motor cascadeLeft{CASCADE_LEFT_PORT, pros::MotorGears::green, pros::MotorUnits::degrees};
+pros::Motor cascadeRight{CASCADE_RIGHT_PORT, pros::MotorGears::green, pros::MotorUnits::degrees};
 
 pros::Motor intakeMotor{INTAKE_MOTOR, pros::MotorGears::blue, pros::MotorUnits::degrees};
 
 barc::Piston clawPiston{{CLAW_PISTON}};
 barc::Piston raisePiston{{RAISE_PISTON}};
-barc::Piston passiveRollerPiston{{PASSIVE_ROLLER_PISTON}};
 
-barc::ScoringMech scoringMech{cascadeLeft, cascadeRight, intakeMotor, clawPiston, raisePiston, passiveRollerPiston};
+barc::ScoringMech scoringMech{cascadeLeft, cascadeRight, intakeMotor, clawPiston, raisePiston};
 
 // distance resets
 

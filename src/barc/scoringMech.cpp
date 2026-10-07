@@ -6,17 +6,18 @@
 namespace {
 constexpr double kCascadeMaxPosition = 1400;
 constexpr double kCascadeTolerance = 20;
-constexpr int kCascadeUpVoltage = 12000;
-constexpr int kCascadeDownVoltage = 9000;
-constexpr int kCascadeDownRampStep = 300;
+constexpr double kCascadeBottomPosition = 10;
+constexpr int kCascadeUpVoltage = 12700;
+constexpr int kCascadeDownVoltage = 9500;
+constexpr int kCascadeDownRampStep = 200;
 } // namespace
 
 namespace barc {
 
 ScoringMech::ScoringMech(pros::Motor &cascadeLeft, pros::Motor &cascadeRight, pros::Motor &intakeMotor,
-                         barc::Piston &clawPiston, barc::Piston &raisePiston, barc::Piston &passiveRollerPiston)
+                         barc::Piston &clawPiston, barc::Piston &raisePiston)
     : cascadeLeft(cascadeLeft), cascadeRight(cascadeRight), intakeMotor(intakeMotor), clawPiston(clawPiston),
-      raisePiston(raisePiston), passiveRollerPiston(passiveRollerPiston) {}
+      raisePiston(raisePiston) {}
 
 void ScoringMech::initialize() {
   cascadeLeft.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
@@ -61,7 +62,7 @@ void ScoringMech::moveCascadeUp() {
 
 void ScoringMech::moveCascadeDown() {
   cascadePositionMode = false;
-  if (cascadePosition() <= 0) {
+  if (cascadeLeft.get_position() <= kCascadeBottomPosition) {
     holdCascade();
     return;
   }
@@ -87,15 +88,13 @@ void ScoringMech::toggleRaise() { raisePiston.toggle(); }
 
 void ScoringMech::setRaise(bool raised) { raisePiston.setValue(raised); }
 
-void ScoringMech::toggleRollers() { passiveRollerPiston.toggle(); }
-
-void ScoringMech::setRollers(bool extended) { passiveRollerPiston.setValue(extended); }
-
 void ScoringMech::cascadeTask() {
   while (true) {
     if (cascadePositionMode) {
-      double error = cascadeTarget - cascadePosition();
-      if (std::fabs(error) <= kCascadeTolerance) {
+      const double error = cascadeTarget - cascadePosition();
+      const bool targetingBottom = cascadeTarget <= kCascadeBottomPosition;
+      if ((targetingBottom && cascadeLeft.get_position() <= kCascadeBottomPosition) ||
+          (!targetingBottom && std::fabs(error) <= kCascadeTolerance)) {
         holdCascade();
       } else if (error > 0) {
         cascadeDownRamp = 0;
