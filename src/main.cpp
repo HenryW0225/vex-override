@@ -192,7 +192,7 @@ void opcontrol() {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
     int leftX = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_X);
 
-    // chassis.arcade(leftY, leftX);
+    chassis.arcade(leftY, leftX);
 
     if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
       scoringMech.moveIntake(12000);
@@ -223,10 +223,6 @@ void opcontrol() {
 
     if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
       scoringMech.toggleRaise();
-    }
-
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)) {
-      scoringMech.toggleRollers();
     }
 
     pros::c::task_delay_until(&last, 10);

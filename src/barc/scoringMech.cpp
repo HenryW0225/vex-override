@@ -25,9 +25,9 @@ constexpr int CascadeDownRampStep = 300;
 namespace barc {
 
 ScoringMech::ScoringMech(pros::Motor &cascadeLeft, pros::Motor &cascadeRight, pros::Motor &intakeMotor,
-                         barc::Piston &clawPiston, barc::Piston &raisePiston, barc::Piston &passiveRollerPiston)
+                         barc::Piston &clawPiston, barc::Piston &raisePiston)
     : cascadeLeft(cascadeLeft), cascadeRight(cascadeRight), intakeMotor(intakeMotor), clawPiston(clawPiston),
-      raisePiston(raisePiston), passiveRollerPiston(passiveRollerPiston) {}
+      raisePiston(raisePiston) {}
 
 void ScoringMech::initialize() {
   cascadeLeft.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
@@ -119,10 +119,6 @@ void ScoringMech::setClaw(bool open) { clawPiston.setValue(open); }
 void ScoringMech::toggleRaise() { raisePiston.toggle(); }
 
 void ScoringMech::setRaise(bool raised) { raisePiston.setValue(raised); }
-
-void ScoringMech::toggleRollers() { passiveRollerPiston.toggle(); }
-
-void ScoringMech::setRollers(bool extended) { passiveRollerPiston.setValue(extended); }
 
 void ScoringMech::cascadeTask() {
   while (true) {
