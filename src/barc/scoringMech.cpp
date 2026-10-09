@@ -4,11 +4,22 @@
 #include <cmath>
 
 namespace {
-constexpr double kCascadeMaxPosition = 1400;
-constexpr double kCascadeTolerance = 20;
-constexpr int kCascadeUpVoltage = 12000;
-constexpr int kCascadeDownVoltage = 9000;
-constexpr int kCascadeDownRampStep = 300;
+
+// positions
+constexpr double CascadeMaxPosition = 4000;
+constexpr double CascadeDriverMinPosition = 400; // fully down is 0
+constexpr double CascadeIntakePosition = 625;
+
+// constants
+constexpr double CascadeTolerance = 20;
+
+// moving up
+constexpr int CascadeUpVoltage = 12000;
+
+// moving down
+constexpr int CascadeDownVoltage = 9000;
+constexpr int CascadeDownRampStep = 300;
+
 } // namespace
 
 namespace barc {
@@ -51,12 +62,12 @@ void ScoringMech::holdCascade() {
 
 void ScoringMech::moveCascadeUp() {
   cascadePositionMode = false;
-  if (cascadePosition() >= kCascadeMaxPosition) {
+  if (cascadePosition() >= CascadeMaxPosition) {
     holdCascade();
     return;
   }
   cascadeDownRamp = 0;
-  driveCascade(kCascadeUpVoltage);
+  driveCascade(CascadeUpVoltage);
 }
 
 void ScoringMech::moveCascadeDown() {
@@ -65,7 +76,17 @@ void ScoringMech::moveCascadeDown() {
     holdCascade();
     return;
   }
-  cascadeDownRamp = std::min(cascadeDownRamp + kCascadeDownRampStep, kCascadeDownVoltage);
+  cascadeDownRamp = std::min(cascadeDownRamp + CascadeDownRampStep, CascadeDownVoltage);
+  driveCascade(-cascadeDownRamp);
+}
+
+void ScoringMech::driverMoveCascadeDown() {
+  cascadePositionMode = false;
+  if (cascadePosition() <= CascadeDriverMinPosition) {
+    holdCascade();
+    return;
+  }
+  cascadeDownRamp = std::min(cascadeDownRamp + CascadeDownRampStep, CascadeDownVoltage);
   driveCascade(-cascadeDownRamp);
 }
 
@@ -75,8 +96,20 @@ void ScoringMech::cascadeRest() {
 }
 
 void ScoringMech::moveCascadeTo(int position) {
-  cascadeTarget = std::clamp(position, 0, static_cast<int>(kCascadeMaxPosition));
+  cascadeTarget = std::clamp(position, 0, static_cast<int>(CascadeMaxPosition));
   cascadePositionMode = true;
+}
+
+void ScoringMech::toggleCascadeIntakeMacro() {
+  if (atIntakePosition == false) {
+    raisePiston.setValue(false);
+    moveCascadeTo(CascadeIntakePosition);
+    atIntakePosition = true;
+  } else {
+    raisePiston.setValue(true);
+    moveCascadeTo(cascadePosition() + 350);
+    atIntakePosition = false;
+  }
 }
 
 void ScoringMech::toggleClaw() { clawPiston.toggle(); }
@@ -95,13 +128,14 @@ void ScoringMech::cascadeTask() {
   while (true) {
     if (cascadePositionMode) {
       double error = cascadeTarget - cascadePosition();
-      if (std::fabs(error) <= kCascadeTolerance) {
+      if (std::fabs(error) <= CascadeTolerance) {
         holdCascade();
+        cascadeIntakeMacroActive = false;
       } else if (error > 0) {
         cascadeDownRamp = 0;
-        driveCascade(kCascadeUpVoltage);
+        driveCascade(CascadeUpVoltage);
       } else {
-        cascadeDownRamp = std::min(cascadeDownRamp + kCascadeDownRampStep, kCascadeDownVoltage);
+        cascadeDownRamp = std::min(cascadeDownRamp + CascadeDownRampStep, CascadeDownVoltage);
         driveCascade(-cascadeDownRamp);
       }
     }

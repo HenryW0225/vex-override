@@ -186,6 +186,8 @@ void opcontrol() {
 
   uint32_t last = pros::c::millis();
 
+  // test::trackDistanceDriverControl(chassis, chassis.getOdometry(), controller);
+
   while (true) {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
     int leftX = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_X);
@@ -200,12 +202,19 @@ void opcontrol() {
       scoringMech.moveIntake(0);
     }
 
-    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
-      scoringMech.moveCascadeUp();
-    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
-      scoringMech.moveCascadeDown();
-    } else {
-      scoringMech.cascadeRest();
+    if (!scoringMech.cascadeIntakeMacroActive) {
+      if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
+        scoringMech.cascadeIntakeMacroActive = true;
+        scoringMech.toggleCascadeIntakeMacro();
+      } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
+        scoringMech.moveCascadeUp();
+      } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
+        scoringMech.driverMoveCascadeDown();
+      } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN)) {
+        scoringMech.moveCascadeDown();
+      } else {
+        scoringMech.cascadeRest();
+      }
     }
 
     if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
@@ -216,7 +225,7 @@ void opcontrol() {
       scoringMech.toggleRaise();
     }
 
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_DOWN)) {
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)) {
       scoringMech.toggleRollers();
     }
 

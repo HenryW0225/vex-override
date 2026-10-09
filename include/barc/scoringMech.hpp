@@ -19,8 +19,13 @@ public:
 
   void moveCascadeUp();
   void moveCascadeDown();
+  void driverMoveCascadeDown();
   void cascadeRest();
   void moveCascadeTo(int positions);
+
+  bool atIntakePosition = false;
+  bool cascadeIntakeMacroActive = false;
+  void toggleCascadeIntakeMacro();
 
   void toggleClaw();
   void setClaw(bool open);

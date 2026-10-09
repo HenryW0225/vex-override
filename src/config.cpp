@@ -18,7 +18,7 @@ AllianceColor color = barc::RED;
 #if SKILLS_BUILD || SKILLS_V_BUILD
 AutonType autonType = barc::SKILLS;
 #else
-AutonType autonType = barc::DRIVE_TEST;
+AutonType autonType = barc::LEFT_3PIN;
 #endif
 
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
@@ -43,16 +43,16 @@ pros::MotorGroup rightMotors{
 
 // vertical odometry wheel port, diameter, and distance
 
-#define VERTICAL_PORT 12
+#define VERTICAL_PORT -15
 #define VERTICAL_WHEEL_DIAMETER 2
-#define VERTICAL_DISTANCE -0.094
+#define VERTICAL_DISTANCE -0.55
 
 pros::Rotation vertical{VERTICAL_PORT};
 TrackingWheel verticalWheel{&vertical, VERTICAL_WHEEL_DIAMETER, VERTICAL_DISTANCE};
 
-#define HORIZONTAL_PORT -11
+#define HORIZONTAL_PORT 16
 #define HORIZONTAL_WHEEL_DIAMETER 2
-#define HORIZONTAL_DISTANCE -2.625
+#define HORIZONTAL_DISTANCE -2.5
 
 pros::Rotation horizontal{HORIZONTAL_PORT};
 TrackingWheel horizontalWheel{&horizontal, HORIZONTAL_WHEEL_DIAMETER, HORIZONTAL_DISTANCE};
@@ -109,7 +109,7 @@ ExitCondition swingLargeExit{5, 300};
 
 // physical configuration of drivetrain
 
-const float trackWidth = 11.3125;
+const float trackWidth = 11.4;
 const float wheelDiameter = 2.75;
 const float rpm = 450;
 const float slew = 10;
@@ -149,9 +149,9 @@ Chassis chassis{
 
 #define INTAKE_MOTOR 8
 
-#define CLAW_PISTON 'G'
+#define CLAW_PISTON 'H'
 
-#define RAISE_PISTON 'H'
+#define RAISE_PISTON 'G'
 
 #define PASSIVE_ROLLER_PISTON 'F'
 
