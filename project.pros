@@ -1,7 +1,7 @@
 {
   "py/object": "pros.conductor.project.Project",
   "py/state": {
-    "project_name": "Saratoga #2",
+    "project_name": "Saratoga",
     "target": "v5",
     "templates": {
       "kernel": {
