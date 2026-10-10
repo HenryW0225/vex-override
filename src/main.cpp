@@ -217,11 +217,11 @@ void opcontrol() {
       }
     }
 
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
       scoringMech.toggleClaw();
     }
 
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
       scoringMech.toggleRaise();
     }
 

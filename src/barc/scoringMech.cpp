@@ -7,14 +7,14 @@ namespace {
 
 // positions
 constexpr double CascadeMaxPosition = 4000;
-constexpr double CascadeDriverMinPosition = 400; // fully down is 0
+constexpr double CascadeDriverMinPosition = 105; // fully down is 0
 constexpr double CascadeIntakePosition = 625;
 
 // constants
 constexpr double CascadeTolerance = 20;
 
 // moving up
-constexpr int CascadeUpVoltage = 12000;
+constexpr int CascadeUpVoltage = 12700;
 
 // moving down
 constexpr int CascadeDownVoltage = 9000;

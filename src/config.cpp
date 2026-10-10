@@ -144,8 +144,8 @@ Chassis chassis{
 
 // scoring mechanism configuration
 
-#define CASCADE_LEFT_PORT -10
-#define CASCADE_RIGHT_PORT 9
+#define CASCADE_LEFT_PORT 10
+#define CASCADE_RIGHT_PORT -9
 
 #define INTAKE_MOTOR 8
 
