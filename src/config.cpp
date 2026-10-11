@@ -18,7 +18,7 @@ AllianceColor color = barc::RED;
 #if SKILLS_BUILD || SKILLS_V_BUILD
 AutonType autonType = barc::SKILLS;
 #else
-AutonType autonType = barc::LEFT_3PIN;
+AutonType autonType = barc::DRIVE_TEST;
 #endif
 
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
@@ -71,13 +71,15 @@ Odometry twoWheelOdometry{&verticalWheel, &horizontalWheel, imu, barc::OdometryT
 DynamicPID lateralPID_2ft{.pid = PID{11.25, 0, 85}, .minThreshold = 0, .maxThreshold = 30};
 DynamicPID lateralPID_4ft{.pid = PID{9.5, 0, 75}, .minThreshold = 30, .maxThreshold = 200};
 
-DynamicPID angularPID_15{.pid = PID{9.9, 0, 60}, .minThreshold = 0, .maxThreshold = 23};
-DynamicPID angularPID_30{.pid = PID{8.5, 0, 60}, .minThreshold = 23, .maxThreshold = 37};
-DynamicPID angularPID_45{.pid = PID{8.62, 0, 60}, .minThreshold = 37, .maxThreshold = 55};
-DynamicPID angularPID_60{.pid = PID{8, 0, 60}, .minThreshold = 55, .maxThreshold = 75};
-DynamicPID angularPID_90{.pid = PID{7.37, 0, 60}, .minThreshold = 75, .maxThreshold = 110};
-DynamicPID angularPID_120{.pid = PID{6.25, 0, 57}, .minThreshold = 110, .maxThreshold = 140};
-DynamicPID angularPID_180{.pid = PID{6, 0, 57}, .minThreshold = 140, .maxThreshold = 360};
+// PID{kP, kI, kD, windupRange}: integral only acts within windupRange deg of the
+// target to clean up the last bit without winding up on the approach.
+DynamicPID angularPID_15{.pid = PID{12.5, 0.3, 55, 10}, .minThreshold = 0, .maxThreshold = 23};
+DynamicPID angularPID_30{.pid = PID{11.5, 0.3, 55, 10}, .minThreshold = 23, .maxThreshold = 37};
+DynamicPID angularPID_45{.pid = PID{10, 0.3, 56, 10}, .minThreshold = 37, .maxThreshold = 55};
+DynamicPID angularPID_60{.pid = PID{8.25, 0.3, 58, 12}, .minThreshold = 55, .maxThreshold = 75};
+DynamicPID angularPID_90{.pid = PID{6, 0.3, 61, 12}, .minThreshold = 75, .maxThreshold = 110};
+DynamicPID angularPID_120{.pid = PID{5.75, 0.35, 64, 15}, .minThreshold = 110, .maxThreshold = 140};
+DynamicPID angularPID_180{.pid = PID{5, 0.35, 66, 15}, .minThreshold = 140, .maxThreshold = 360};
 
 PID curvePID{9, 0, 25};
 PID swingPID{3.0, 0, 10};
@@ -94,7 +96,7 @@ ExitCondition angularLargeExit{
 };
 ExitCondition angularVeryLargeExit{
     3,  // large error range, in degrees was 5
-    200 // large error range timeout, in milliseconds
+    500 // large error range timeout, in milliseconds
 };
 
 // when to exit in forward/backward/curve movements

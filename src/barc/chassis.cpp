@@ -829,6 +829,9 @@ void Chassis::turnToHeadingInternal(Movement movement) {
       motorPower = movement.voltMin;
 
     prevMotorPower = motorPower;
+    // track the previous tick's error so the sign-flip break above detects an actual
+    // crossing between consecutive ticks, not a difference from the very first error.
+    prevDeltaTheta = deltaTheta;
 
     // move the drivetrain
     leftMotors.move(motorPower);

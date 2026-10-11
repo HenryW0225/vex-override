@@ -153,7 +153,7 @@ void barc::test::turnToHeading(Chassis &chassis, Odometry &odometry) {
       odometry.setPose({0, 0, 0}, false);
 
       const uint32_t start = pros::c::millis();
-      chassis.turnToHeading(target).waitUntilDone();
+      chassis.turnToHeading(target, {}).waitUntilDone();
       const uint32_t elapsed = pros::c::millis() - start;
 
       pros::delay(settleMs);

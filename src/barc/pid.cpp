@@ -3,14 +3,19 @@
 
 using namespace barc;
 
-PID::PID(float kP, float kI, float kD) : kP(kP), kI(kI), kD(kD) {}
+PID::PID(float kP, float kI, float kD, float windupRange) : kP(kP), kI(kI), kD(kD), windupRange(windupRange) {}
 
 float PID::update(const float error) {
   // drop the accumulator when the error crosses zero, so windup from the approach
   // cannot cancel the correction on the way back
   if (error * prevError < 0)
     integral = 0;
-  integral += error;
+  // only integrate inside the windup zone so the long approach can't build the
+  // accumulator; outside the zone keep it cleared
+  if (windupRange != 0 && std::fabs(error) > windupRange)
+    integral = 0;
+  else
+    integral += error;
 
   // calculate derivative
   const float derivative = error - prevError;

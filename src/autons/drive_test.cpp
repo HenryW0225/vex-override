@@ -1,4 +1,5 @@
 #include "autons.h"
+#include "barc/test.hpp"
 #include "config.hpp"
 
-void auton::driveTest() { scoringMech.moveCascadeTo(2000); }
+void auton::driveTest() { barc::test::turnToHeading(chassis, chassis.getOdometry()); }

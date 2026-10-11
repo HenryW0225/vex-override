@@ -7,7 +7,10 @@ namespace barc {
 
 class PID {
 public:
-  PID(float kP, float kI, float kD);
+  // windupRange: only accumulate the integral when |error| <= windupRange, so it
+  // cleans up the last bit near the target instead of winding up on the approach.
+  // 0 disables the zone (integrate always), matching the old behavior.
+  PID(float kP, float kI, float kD, float windupRange = 0);
   float update(float error);
   void reset();
   std::string toString() const;
@@ -18,6 +21,7 @@ private:
   float kP;
   float kI;
   float kD;
+  float windupRange;
 
   float integral = 0;
   float prevError = 0;
