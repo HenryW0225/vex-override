@@ -68,8 +68,8 @@ Odometry twoWheelOdometry{&verticalWheel, &horizontalWheel, imu, barc::OdometryT
 
 // PID constants
 
-DynamicPID lateralPID_2ft{.pid = PID{11.25, 0, 85}, .minThreshold = 0, .maxThreshold = 30};
-DynamicPID lateralPID_4ft{.pid = PID{9.5, 0, 75}, .minThreshold = 30, .maxThreshold = 200};
+DynamicPID lateralPID_2ft{.pid = PID{12, 0.2, 55, 5}, .minThreshold = 0, .maxThreshold = 30};
+DynamicPID lateralPID_4ft{.pid = PID{9.5, 0.2, 55, 5}, .minThreshold = 30, .maxThreshold = 200};
 
 // PID{kP, kI, kD, windupRange}: integral only acts within windupRange deg of the
 // target to clean up the last bit without winding up on the approach.
@@ -102,7 +102,7 @@ ExitCondition angularVeryLargeExit{
 // when to exit in forward/backward/curve movements
 
 ExitCondition lateralSmallExit{0.5, 20};
-ExitCondition lateralLargeExit{2, 300};
+ExitCondition lateralLargeExit{2, 400};
 
 // when to exit in swing movements
 

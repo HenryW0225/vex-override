@@ -165,6 +165,38 @@ void barc::test::turnToHeading(Chassis &chassis, Odometry &odometry) {
   }
 }
 
+void barc::test::driveDistance(Chassis &chassis, Odometry &odometry) {
+  // one entry per lateral PID band; trim to a single value to focus on one band
+  const std::vector<int> bands = {6, 12, 24, 36, 48}; // inches
+  const int settleMs = 1000;
+
+  // dir: +1 forward then -1 back, so the robot drives x out and x back for each x and
+  // ends near where it started. heading 0 means forward is +y, so travel is the change
+  // in pose.y and pose.x is lateral drift. moveDistance picks direction from .forwards
+  // (it takes |distance|), not the sign.
+  printf("DIST_HEADER,index,size_in,dir,traveled_in,error_in,drift_in,elapsed_ms\n");
+
+  int index = 0;
+  for (int size : bands) {
+    odometry.setPose({0, 0, 0}, false);
+
+    for (int dir = 1; dir >= -1; dir -= 2) {
+      const Pose before = odometry.getPose();
+
+      const uint32_t start = pros::c::millis();
+      chassis.moveDistance(size, {.forwards = dir > 0, .angularCorrection = false}).waitUntilDone();
+      const uint32_t elapsed = pros::c::millis() - start;
+
+      pros::delay(settleMs);
+
+      const Pose after = odometry.getPose();
+      const float traveled = after.y - before.y; // signed: +forward, -back
+      printf("DIST,%d,%d,%d,%.2f,%.2f,%.2f,%u\n", index++, size, dir, traveled, dir * size - traveled, after.x,
+             elapsed);
+    }
+  }
+}
+
 void barc::test::pistonTest(Piston &piston, pros::Controller &controller, int numberOfActuations, int breakInterval,
                             int delayTime) {
   for (int i = 1; i <= numberOfActuations; i++) {
