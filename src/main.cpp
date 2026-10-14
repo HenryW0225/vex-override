@@ -197,7 +197,7 @@ void opcontrol() {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
     int leftX = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_X);
 
-    chassis.arcade(leftY, 0);
+    chassis.arcade(leftY, leftX);
 
     if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
       scoringMech.moveIntake(12000);
