@@ -6,8 +6,8 @@
 namespace {
 
 // positions
-constexpr double CascadeMaxPosition = 4000;
-constexpr double CascadeDriverMinPosition = 105; // fully down is 0
+constexpr double CascadeMaxPosition = 1500;
+constexpr double CascadeDriverMinPosition = 80; // fully down is 0
 constexpr double CascadeIntakePosition = 625;
 
 // constants

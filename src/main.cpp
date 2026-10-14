@@ -78,6 +78,8 @@ static const char *autonName(barc::AutonType type) {
     return "Skills";
   case DRIVE_TEST:
     return "Cascade Test";
+  case MOTOR_TEST:
+    return "Motor Test";
   case LEFT_SWP:
     return "Left SWP";
   case RIGHT_SWP:
@@ -105,6 +107,9 @@ static void runAuton(barc::AutonType type) {
     break;
   case DRIVE_TEST:
     auton::driveTest();
+    break;
+  case MOTOR_TEST:
+    auton::motorTest();
     break;
   case LEFT_SWP:
     auton::leftSwp();
@@ -192,7 +197,7 @@ void opcontrol() {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
     int leftX = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_X);
 
-    chassis.arcade(leftY, leftX);
+    chassis.arcade(leftY, 0);
 
     if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
       scoringMech.moveIntake(12000);

@@ -94,6 +94,7 @@ void lvgl_screen_init() {
   create_button("Right SWP", 110, 40, 120, 92);
   create_button("Skills", 110, 40, 235, 92);
   create_button("Cascade Test", 110, 40, 350, 92);
+  create_button("Motor Test", 110, 32, 350, 5);
 
   lv_obj_t *pose_label = lv_label_create(lv_screen_active());
   lv_obj_set_width(pose_label, 470);
