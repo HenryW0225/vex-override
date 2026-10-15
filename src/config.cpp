@@ -45,7 +45,7 @@ pros::MotorGroup rightMotors{
 
 #define VERTICAL_PORT -15
 #define VERTICAL_WHEEL_DIAMETER 2
-#define VERTICAL_DISTANCE -0.55
+#define VERTICAL_DISTANCE -0.1875
 
 pros::Rotation vertical{VERTICAL_PORT};
 TrackingWheel verticalWheel{&vertical, VERTICAL_WHEEL_DIAMETER, VERTICAL_DISTANCE};
