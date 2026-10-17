@@ -506,6 +506,15 @@ void Chassis::moveToPoseInternal(Movement movement) {
 }
 
 void Chassis::moveToPointInternal(Movement movement) {
+  // Only Drive Test records samples; print after stopping so serial output cannot disturb the PID loop.
+  struct DriveSample {
+    uint32_t ms;
+    float x, y, theta, lateralError, angularError, lateralPid, angularPid, left, right;
+  };
+  static DriveSample samples[400]; // static storage keeps the movement task's stack small
+  unsigned sampleCount = 0;
+  const bool capture = autonType == DRIVE_TEST;
+
   // reset PIDs and exit conditions
   movement.lateralPID->reset();
   lateralLargeExit.reset();
@@ -576,6 +585,7 @@ void Chassis::moveToPointInternal(Movement movement) {
     // get output from PIDs
     float lateralOut = movement.lateralPID->update(lateralError);
     float angularOut = movement.curvePID->update(radToDeg(angularError));
+    const float lateralPidOut = lateralOut, angularPidOut = angularOut;
     logMessage(TRACE, "out-%f, %f", lateralOut, angularOut);
 
     switch (movement.steering) {
@@ -649,11 +659,32 @@ void Chassis::moveToPointInternal(Movement movement) {
     // move the drivetrain
     leftMotors.move(leftPower);
     rightMotors.move(rightPower);
+    if (capture && sampleCount < 400) {
+      samples[sampleCount++] = {timer.getTimePassed(), pose.x, pose.y, radToDeg(M_PI_2 - pose.theta),
+                               lateralError, radToDeg(angularError), lateralPidOut, angularPidOut,
+                               leftPower, rightPower};
+    }
 
     // delay to save resources
     pros::delay(10);
   }
 
+  if (capture) {
+    leftMotors.move(0);
+    rightMotors.move(0);
+    logMessage(DEBUG, "DRIVE_END,id=%u,movement_ms=%u,samples=%u,truncated=%d,battery_mV=%d\n",
+               movement.queueId, timer.getTimePassed(), sampleCount, sampleCount == 400,
+               pros::battery::get_voltage());
+    logMessage(DEBUG, "DRIVE_HEADER,id,t_ms,x,y,theta,lateral_error,angular_error,lateral_pid,angular_pid,left_cmd,right_cmd\n");
+    for (unsigned i = 0; i < sampleCount; ++i) {
+      const auto &s = samples[i];
+      logMessage(DEBUG, "DRIVE_SAMPLE,%u,%u,%.3f,%.3f,%.3f,%.3f,%.3f,%.2f,%.2f,%.2f,%.2f\n",
+                 movement.queueId, s.ms, s.x, s.y, s.theta, s.lateralError, s.angularError,
+                 s.lateralPid, s.angularPid, s.left, s.right);
+      if (i % 32 == 31)
+        pros::delay(1);
+    }
+  }
   logMessage(DEBUG, "Finished movement to %f, %f\n", movement.x, movement.y);
   Pose currentPose = odometry.getPose();
   logMessage(DEBUG, "Actual location: %f, %f, %f\n", currentPose.x, currentPose.y, currentPose.theta);
@@ -984,8 +1015,8 @@ void Chassis::choosePID(Movement &movement) {
     movement.swingPID = &swingPID;
   }
 
-  logMessage(DEBUG, "PID Lateral: %s, Angular: %s\n", movement.lateralPID->toString().c_str(),
-             movement.angularPID->toString().c_str());
+  logMessage(DEBUG, "PID Lateral: %s, Angular: %s, Curve: %s\n", movement.lateralPID->toString().c_str(),
+             movement.angularPID->toString().c_str(), movement.curvePID->toString().c_str());
 }
 
 void Chassis::chooseLateralPID(Movement &movement) {

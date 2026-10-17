@@ -77,7 +77,7 @@ static const char *autonName(barc::AutonType type) {
   case SKILLS:
     return "Skills";
   case DRIVE_TEST:
-    return "Cascade Test";
+    return "Drive Test";
   case MOTOR_TEST:
     return "Motor Test";
   case LEFT_SWP:
