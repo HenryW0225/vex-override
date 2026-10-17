@@ -172,7 +172,7 @@ void barc::test::turnToHeading(Chassis &chassis, Odometry &odometry) {
 
 void barc::test::driveDistance(Chassis &chassis, Odometry &odometry) {
   // one entry per lateral PID band; trim to a single value to focus on one band
-  const std::vector<int> bands = {6, 24}; // start with the short-distance PID; use {36, 48} next
+  const std::vector<int> bands = {6, 24, 36, 48}; // Check both lateral PID bands, forward and backward.
   const int settleMs = 300;
 
   // dir: +1 forward then -1 back, so the robot drives x out and x back for each x and
@@ -180,7 +180,7 @@ void barc::test::driveDistance(Chassis &chassis, Odometry &odometry) {
   // in pose.y and pose.x is lateral drift. moveDistance picks direction from .forwards
   // (it takes |distance|), not the sign.
   printf("DIST_HEADER,index,size_in,dir,traveled_in,error_in,drift_in,elapsed_ms\n");
-  printf("DIST_SETTINGS,volt_max=80,volt_min=0,angular_correction=0,timeout_ms=2500\n");
+  printf("DIST_SETTINGS,volt_max=80,volt_min=0,angular_correction=1,heading_hold=1,steering=JAR,timeout_ms=2500\n");
 
   int index = 0;
   for (int size : bands) {
@@ -190,7 +190,8 @@ void barc::test::driveDistance(Chassis &chassis, Odometry &odometry) {
       const Pose before = odometry.getPose();
 
       const uint32_t start = pros::c::millis();
-      chassis.moveDistance(size, {.forwards = dir > 0, .voltMax = 80, .angularCorrection = false, .timeout = 2500})
+      chassis.moveDistance(size, {.forwards = dir > 0, .voltMax = 80, .angularCorrection = true,
+                                  .steering = SteeringMode::JAR, .timeout = 2500})
           .waitUntilDone();
       const uint32_t elapsed = pros::c::millis() - start;
 

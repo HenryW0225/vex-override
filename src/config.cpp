@@ -18,7 +18,7 @@ AllianceColor color = barc::RED;
 #if SKILLS_BUILD || SKILLS_V_BUILD
 AutonType autonType = barc::SKILLS;
 #else
-AutonType autonType = barc::RIGHT_3PIN;
+AutonType autonType = barc::DRIVE_TEST;
 #endif
 
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
@@ -68,8 +68,8 @@ Odometry twoWheelOdometry{&verticalWheel, &horizontalWheel, imu, barc::OdometryT
 
 // PID constants
 
-DynamicPID lateralPID_2ft{.pid = PID{11.25, 0.2, 50, 5}, .minThreshold = 0, .maxThreshold = 30};
-DynamicPID lateralPID_4ft{.pid = PID{9.5, 0.2, 50, 5}, .minThreshold = 30, .maxThreshold = 200};
+DynamicPID lateralPID_2ft{.pid = PID{9.5, 0.1, 40, 1}, .minThreshold = 0, .maxThreshold = 30};
+DynamicPID lateralPID_4ft{.pid = PID{9.5, 0.1, 40, 1}, .minThreshold = 30, .maxThreshold = 200};
 
 // PID{kP, kI, kD, windupRange}: integral only acts within windupRange deg of the
 // target to clean up the last bit without winding up on the approach.
@@ -81,7 +81,7 @@ DynamicPID angularPID_90{.pid = PID{6, 0.3, 61, 12}, .minThreshold = 75, .maxThr
 DynamicPID angularPID_120{.pid = PID{5.75, 0.35, 64, 15}, .minThreshold = 110, .maxThreshold = 140};
 DynamicPID angularPID_180{.pid = PID{5, 0.35, 66, 15}, .minThreshold = 140, .maxThreshold = 360};
 
-PID curvePID{9, 0, 40};
+PID curvePID{4.5, 0, 40};
 PID swingPID{3.0, 0, 10};
 
 // Exit conditions - when to exit in turning movements
