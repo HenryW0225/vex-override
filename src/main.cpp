@@ -229,6 +229,9 @@ void opcontrol() {
     if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
       scoringMech.toggleRaise();
     }
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
+      scoringMech.toggleRoller();
+    }
 
     pros::c::task_delay_until(&last, 10);
   }

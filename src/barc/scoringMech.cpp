@@ -25,9 +25,9 @@ constexpr int CascadeDownRampStep = 300;
 namespace barc {
 
 ScoringMech::ScoringMech(pros::Motor &cascadeLeft, pros::Motor &cascadeRight, pros::Motor &intakeMotor,
-                         barc::Piston &clawPiston, barc::Piston &raisePiston)
+                         barc::Piston &clawPiston, barc::Piston &raisePiston, barc::Piston &rollerPiston)
     : cascadeLeft(cascadeLeft), cascadeRight(cascadeRight), intakeMotor(intakeMotor), clawPiston(clawPiston),
-      raisePiston(raisePiston) {}
+      raisePiston(raisePiston), rollerPiston(rollerPiston) {}
 
 void ScoringMech::initialize() {
   cascadeLeft.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
@@ -39,6 +39,8 @@ void ScoringMech::initialize() {
   if (cascadeTaskHandle == nullptr) {
     cascadeTaskHandle = new pros::Task([this] { cascadeTask(); });
   }
+
+  setRoller(true);
 }
 
 void ScoringMech::moveIntake(float voltage) { intakeMotor.move_voltage(voltage); }
@@ -119,6 +121,10 @@ void ScoringMech::setClaw(bool open) { clawPiston.setValue(open); }
 void ScoringMech::toggleRaise() { raisePiston.toggle(); }
 
 void ScoringMech::setRaise(bool raised) { raisePiston.setValue(raised); }
+
+void ScoringMech::toggleRoller() { rollerPiston.toggle(); }
+
+void ScoringMech::setRoller(bool rollerUp) { rollerPiston.setValue(rollerUp); }
 
 void ScoringMech::cascadeTask() {
   while (true) {
