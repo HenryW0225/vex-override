@@ -208,28 +208,26 @@ void opcontrol() {
     }
 
     if (!scoringMech.cascadeIntakeMacroActive) {
-      if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
+      if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)) {
         scoringMech.cascadeIntakeMacroActive = true;
         scoringMech.toggleCascadeIntakeMacro();
       } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
         scoringMech.moveCascadeUp();
       } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
-        scoringMech.driverMoveCascadeDown();
-      } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN)) {
         scoringMech.moveCascadeDown();
       } else {
         scoringMech.cascadeRest();
       }
     }
 
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
       scoringMech.toggleClaw();
     }
 
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
       scoringMech.toggleRaise();
     }
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
       scoringMech.toggleRoller();
     }
 
