@@ -69,9 +69,7 @@ void auton::left3Pin() {
   pros::delay(250);
   scoringMech.toggleClaw();
   pros::delay(100);
-  logLeft3PinStep("FIRST_SCORED");
-
-  
+  logLeft3PinStep("FIRST_SCORED");  
 
   // grab second pin + cup
   //   // grab second pin + cup
@@ -92,8 +90,6 @@ void auton::left3Pin() {
   scoringMech.toggleClaw();
   pros::delay(150);
   logLeft3PinStep("SECOND_GRABBED");
-
-  
 
   scoringMech.moveCascadeTo(425);
   pros::delay(150);
