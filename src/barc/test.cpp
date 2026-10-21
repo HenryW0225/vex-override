@@ -172,7 +172,7 @@ void barc::test::turnToHeading(Chassis &chassis, Odometry &odometry) {
 
 void barc::test::driveDistance(Chassis &chassis, Odometry &odometry) {
   // one entry per lateral PID band; trim to a single value to focus on one band
-  const std::vector<int> bands = {6, 24}; // start with the short-distance PID; use {36, 48} next
+  const std::vector<int> bands = {36, 48}; // start with the short-distance PID; use {36, 48} next
   const int settleMs = 300;
 
   // dir: +1 forward then -1 back, so the robot drives x out and x back for each x and
