@@ -180,7 +180,7 @@ void barc::test::driveDistance(Chassis &chassis, Odometry &odometry) {
   // in pose.y and pose.x is lateral drift. moveDistance picks direction from .forwards
   // (it takes |distance|), not the sign.
   printf("DIST_HEADER,index,size_in,dir,traveled_in,error_in,drift_in,elapsed_ms\n");
-  printf("DIST_SETTINGS,volt_max=80,volt_min=0,angular_correction=0,timeout_ms=2500\n");
+  printf("DIST_SETTINGS,volt_max=80,volt_min=0,angular_correction=1,timeout_ms=2500\n");
 
   int index = 0;
   for (int size : bands) {
@@ -190,8 +190,7 @@ void barc::test::driveDistance(Chassis &chassis, Odometry &odometry) {
       const Pose before = odometry.getPose();
 
       const uint32_t start = pros::c::millis();
-      chassis.moveDistance(size, {.forwards = dir > 0, .voltMax = 80, .angularCorrection = false, .timeout = 2500})
-          .waitUntilDone();
+      chassis.moveDistance(size, {.forwards = dir > 0, .angularCorrection = true, .timeout = 2500}).waitUntilDone();
       const uint32_t elapsed = pros::c::millis() - start;
 
       pros::delay(settleMs);
