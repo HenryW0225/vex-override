@@ -28,7 +28,6 @@ void auton::right4Pin() {
   // scoringMech.moveIntake(-12000);
   // scoringMech.toggleRaise();
   chassis.moveDistance(3, {.voltMin = 5, .timeout = 225}).waitUntilDone();
-  // scoringMech.moveIntake(0);
   logRight4PinStep("TOGGLE_FLIPPED");
 
   // score preload
@@ -109,5 +108,4 @@ void auton::right4Pin() {
   pros::delay(300);
   // scoringMech.toggleClaw();
   logRight4PinStep("DONE");
-
 }
