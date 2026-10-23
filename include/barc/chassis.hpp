@@ -71,6 +71,7 @@ class Chassis {
 public:
   Chassis(pros::MotorGroup &leftMotors, pros::MotorGroup &rightMotors, float trackWidth, float wheelDiameter, float rpm,
           Odometry &odometry, const std::initializer_list<DynamicPID> lateralPIDList,
+          const std::initializer_list<DynamicPID> lateralPIDListBackward,
           const std::initializer_list<DynamicPID> angularPIDList, PID &curvePID, PID &swingPID,
           ExitCondition &lateralLargeExit, ExitCondition &lateralSmallExit, ExitCondition &angularVeryLargeExit,
           ExitCondition &angularLargeExit, ExitCondition &angularSmallExit, ExitCondition &swingLargeExit,
@@ -118,6 +119,7 @@ private:
   Odometry &odometry;
 
   std::vector<DynamicPID> lateralPIDList;
+  std::vector<DynamicPID> lateralPIDListBackward;
   std::vector<DynamicPID> angularPIDList;
   PID &curvePID;
   PID &swingPID;

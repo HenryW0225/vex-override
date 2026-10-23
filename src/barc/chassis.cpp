@@ -95,12 +95,14 @@ DriveSideTelemetry readDriveSide(const pros::MotorGroup &motors, float drivetrai
 
 Chassis::Chassis(pros::MotorGroup &leftMotors, pros::MotorGroup &rightMotors, float trackWidth, float wheelDiameter,
                  float rpm, Odometry &odometry, const std::initializer_list<DynamicPID> lateralPIDList,
+                 const std::initializer_list<DynamicPID> lateralPIDListBackward,
                  const std::initializer_list<DynamicPID> angularPIDList, PID &curvePID, PID &swingPID,
                  ExitCondition &lateralLargeExit, ExitCondition &lateralSmallExit, ExitCondition &angularVeryLargeExit,
                  ExitCondition &angularLargeExit, ExitCondition &angularSmallExit, ExitCondition &swingLargeExit,
                  ExitCondition &swingSmallExit, float slew)
     : leftMotors(leftMotors), rightMotors(rightMotors), trackWidth(trackWidth), wheelDiameter(wheelDiameter), rpm(rpm),
-      odometry{odometry}, lateralPIDList(lateralPIDList), angularPIDList(angularPIDList), curvePID(curvePID),
+      odometry{odometry}, lateralPIDList(lateralPIDList), lateralPIDListBackward(lateralPIDListBackward),
+      angularPIDList(angularPIDList), curvePID(curvePID),
       swingPID(swingPID), lateralLargeExit(lateralLargeExit), lateralSmallExit(lateralSmallExit),
       angularVeryLargeExit(angularVeryLargeExit), angularLargeExit(angularLargeExit),
       angularSmallExit(angularSmallExit), swingLargeExit(swingLargeExit), swingSmallExit(swingSmallExit), slew(slew) {};
@@ -1062,14 +1064,18 @@ void Chassis::choosePID(Movement &movement) {
 
 void Chassis::chooseLateralPID(Movement &movement) {
   if (movement.lateralPID == &placeholderPID) {
-    movement.lateralPID = &lateralPIDList[0].pid; // default to the first lateral PID
+    // backward moves use the backward list, falling back to forward if it is empty
+    std::vector<DynamicPID> &list =
+        (!movement.forwards && !lateralPIDListBackward.empty()) ? lateralPIDListBackward : lateralPIDList;
+
+    movement.lateralPID = &list[0].pid; // default to the first lateral PID
 
     Pose target(movement.x, movement.y);
     Pose pose = odometry.getPose(true, true);
 
     float distToTarget = pose.distance(target);
 
-    for (DynamicPID &dynamicPID : lateralPIDList) {
+    for (DynamicPID &dynamicPID : list) {
       if (dynamicPID.minThreshold <= distToTarget && dynamicPID.maxThreshold >= distToTarget) {
         movement.lateralPID = &dynamicPID.pid;
         break;

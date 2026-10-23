@@ -68,8 +68,10 @@ Odometry twoWheelOdometry{&verticalWheel, &horizontalWheel, imu, barc::OdometryT
 
 // PID constants
 
-DynamicPID lateralPID_2ft{.pid = PID{17.5, 0.1, 40, 1}, .minThreshold = 0, .maxThreshold = 15};
-DynamicPID lateralPID_4ft{.pid = PID{8.75, 0.1, 50, 1}, .minThreshold = 15, .maxThreshold = 200};
+DynamicPID lateralPID_2ft_front{.pid = PID{16, 0.1, 40, 1}, .minThreshold = 0, .maxThreshold = 15};
+DynamicPID lateralPID_4ft_front{.pid = PID{7.5, 0.1, 55, 1}, .minThreshold = 15, .maxThreshold = 200};
+DynamicPID lateralPID_2ft_back{.pid = PID{22.5, 0.1, 45, 1}, .minThreshold = 0, .maxThreshold = 15};
+DynamicPID lateralPID_4ft_back{.pid = PID{11, 0.1, 60, 1}, .minThreshold = 15, .maxThreshold = 200};
 
 // PID{kP, kI, kD, windupRange}: integral only acts within windupRange deg of the
 // target to clean up the last bit without winding up on the approach.
@@ -131,7 +133,8 @@ Chassis chassis{
     wheelDiameter,
     rpm,
     twoWheelOdometry,
-    {lateralPID_2ft, lateralPID_4ft},
+    {lateralPID_2ft_front, lateralPID_4ft_front},
+    {lateralPID_2ft_back, lateralPID_4ft_back},
     {angularPID_15, angularPID_30, angularPID_45, angularPID_60, angularPID_90, angularPID_120, angularPID_180},
     curvePID,
     swingPID,
