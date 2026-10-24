@@ -18,7 +18,7 @@
 using namespace barc;
 
 static constexpr uint32_t autonTelemetryPeriodMs = 100;
-static constexpr float jarSteeringCutoff = 1.5f;
+static constexpr float steeringCutoff = 1.5f;
 
 namespace {
 
@@ -265,9 +265,9 @@ void Chassis::runMovement(Movement movement) {
              startPose.theta, movement.x, movement.y, movement.theta);
   logMessage(TELEMETRY,
              "AUTON_MOVE_CONFIG,id=%d,forwards=%d,volt_max=%.1f,volt_min=%.1f,exit_range=%.3f,"
-             "angular_correction=%d,steering=%d,timeout_ms=%d\n",
+             "angular_correction=%d,timeout_ms=%d\n",
              id, movement.forwards ? 1 : 0, movement.voltMax, movement.voltMin, movement.exitRange,
-             movement.angularCorrection ? 1 : 0, static_cast<int>(movement.steering), movement.timeout);
+             movement.angularCorrection ? 1 : 0, movement.timeout);
 
   choosePID(movement);
 
@@ -515,7 +515,7 @@ void Chassis::moveToPointInternal(Movement movement) {
   };
   static DriveSample samples[400]; // static storage keeps the movement task's stack small
   unsigned sampleCount = 0;
-  const bool capture = autonType == DRIVE_TEST;
+  const bool capture = autonType == DRIVE_TEST && currentLevel >= TELEMETRY;
   const bool holdHeading = movement.type == MOVE_DISTANCE;
   ExitCondition headingHoldExit{1, 100};
   std::optional<float> previousHeadingError;
@@ -577,14 +577,13 @@ void Chassis::moveToPointInternal(Movement movement) {
 
     // calculate error
     const float adjustedRobotTheta = movement.forwards ? pose.theta : pose.theta + M_PI;
-    const bool jar = movement.steering == SteeringMode::JAR;
     // Keep the final approach bearing stable as the robot reaches or passes the point.
-    if (jar && !holdHeading && !settleHeading && distTarget < 4)
+    if (!holdHeading && !settleHeading && distTarget < 4)
       settleHeading = pose.angle(target);
     // A distance move follows its starting heading, including while braking near the endpoint.
     float angularError = angleError(adjustedRobotTheta,
                                     holdHeading ? target.theta : settleHeading.value_or(pose.angle(target)));
-    if (jar && close) {
+    if (close) {
       if (angularError > M_PI_2)
         angularError -= M_PI;
       else if (angularError < -M_PI_2)
@@ -606,8 +605,8 @@ void Chassis::moveToPointInternal(Movement movement) {
       previousHeadingTime = now;
     }
 
-    // JAR point moves must be near the target, including error across the robot's heading.
-    const float settleError = jar && !holdHeading ? distTarget : lateralError;
+    // Point moves must be near the target, including error across the robot's heading.
+    const float settleError = !holdHeading ? distTarget : lateralError;
     lateralSmallExit.update(settleError);
     lateralLargeExit.update(settleError);
 
@@ -617,22 +616,9 @@ void Chassis::moveToPointInternal(Movement movement) {
     const float lateralPidOut = lateralOut, angularPidOut = angularOut;
     logMessage(TRACE, "out-%f, %f", lateralOut, angularOut);
 
-    switch (movement.steering) {
-    case SteeringMode::BARC:
-      if (distTarget < 12 && std::abs(angularOut) > std::abs(lateralOut / 5))
-        angularOut = std::abs(lateralOut / 5) * sgn(angularOut);
-      if (distTarget < 4)
-        angularOut = 0;
-      break;
-    case SteeringMode::LEMLIB:
-      if (close)
-        angularOut = 0;
-      break;
-    case SteeringMode::JAR:
-      if (!holdHeading && distTarget < jarSteeringCutoff)
-        angularOut = 0;
-      break;
-    }
+    // stop steering just before arrival so the robot settles straight onto the point
+    if (!holdHeading && distTarget < steeringCutoff)
+      angularOut = 0;
 
     // apply restrictions on angular speed
     angularOut = std::clamp(angularOut, -movement.voltMax, movement.voltMax);
@@ -652,7 +638,7 @@ void Chassis::moveToPointInternal(Movement movement) {
       lateralOut = std::fmin(lateralOut, 0);
 
     // constrain lateral output by the minimum speed
-    if (jar && close) {
+    if (close) {
       if (lateralOut != 0 && fabs(lateralOut) < fabs(movement.voltMin))
         lateralOut = sgn(lateralOut) * fabs(movement.voltMin);
     } else {
@@ -671,7 +657,7 @@ void Chassis::moveToPointInternal(Movement movement) {
     }
 
     // Near a point, keep steering from overpowering translation.
-    if (jar && close && !holdHeading)
+    if (close && !holdHeading)
       angularOut = std::clamp(angularOut, -std::fabs(lateralOut), std::fabs(lateralOut));
 
     // ratio the speeds to respect the max speed
@@ -697,7 +683,7 @@ void Chassis::moveToPointInternal(Movement movement) {
                                lateralError, radToDeg(angularError), lateralPidOut, angularPidOut,
                                leftPower, rightPower};
       if (sampleCount % 10 == 1)
-        logMessage(DEBUG, "DRIVE_HEADING,id=%u,t_ms=%u,y=%.3f,theta=%.3f,left_cmd=%.2f,right_cmd=%.2f\n",
+        logMessage(TELEMETRY, "DRIVE_HEADING,id=%u,t_ms=%u,y=%.3f,theta=%.3f,left_cmd=%.2f,right_cmd=%.2f\n",
                    movement.queueId, timer.getTimePassed(), pose.y, radToDeg(M_PI_2 - pose.theta),
                    leftPower, rightPower);
     }
@@ -709,20 +695,20 @@ void Chassis::moveToPointInternal(Movement movement) {
   if (capture) {
     leftMotors.move(0);
     rightMotors.move(0);
-    logMessage(DEBUG, "DRIVE_END,id=%u,movement_ms=%u,samples=%u,truncated=%d,battery_mV=%d\n",
+    logMessage(TELEMETRY, "DRIVE_END,id=%u,movement_ms=%u,samples=%u,truncated=%d,battery_mV=%d\n",
                movement.queueId, timer.getTimePassed(), sampleCount, sampleCount == 400,
                pros::battery::get_voltage());
     for (int i = 0; i <= 3; ++i) {
       const Pose settledPose = odometry.getPose();
-      logMessage(DEBUG, "DRIVE_SETTLE,id=%u,t_ms=%u,x=%.3f,y=%.3f,theta=%.3f\n",
+      logMessage(TELEMETRY, "DRIVE_SETTLE,id=%u,t_ms=%u,x=%.3f,y=%.3f,theta=%.3f\n",
                  movement.queueId, timer.getTimePassed(), settledPose.x, settledPose.y, settledPose.theta);
       if (i < 3)
         pros::delay(100);
     }
-    logMessage(DEBUG, "DRIVE_HEADER,id,t_ms,x,y,theta,lateral_error,angular_error,lateral_pid,angular_pid,left_cmd,right_cmd\n");
+    logMessage(TELEMETRY, "DRIVE_HEADER,id,t_ms,x,y,theta,lateral_error,angular_error,lateral_pid,angular_pid,left_cmd,right_cmd\n");
     for (unsigned i = 0; i < sampleCount; ++i) {
       const auto &s = samples[i];
-      logMessage(DEBUG, "DRIVE_SAMPLE,%u,%u,%.3f,%.3f,%.3f,%.3f,%.3f,%.2f,%.2f,%.2f,%.2f\n",
+      logMessage(TELEMETRY, "DRIVE_SAMPLE,%u,%u,%.3f,%.3f,%.3f,%.3f,%.3f,%.2f,%.2f,%.2f,%.2f\n",
                  movement.queueId, s.ms, s.x, s.y, s.theta, s.lateralError, s.angularError,
                  s.lateralPid, s.angularPid, s.left, s.right);
       pros::delay(30); // Pace the dump for the controller's wireless terminal; motors are already stopped.
