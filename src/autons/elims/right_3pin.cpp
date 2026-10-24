@@ -27,7 +27,7 @@ void auton::right3Pin() {
   //  flip toggle twice
   scoringMech.moveIntake(12000);
   scoringMech.moveCascadeTo(155);
-  scoringMech.toggleRaise();
+  // scoringMech.toggleRaise();  // claw is a motor now - re-sequence
   chassis.moveDistance(1.75, {.voltMin = 5, .timeout = 300}).waitUntilDone();
   pros::delay(200);
   scoringMech.moveIntake(0);
@@ -38,7 +38,7 @@ void auton::right3Pin() {
       .waitUntilDone();
   scoringMech.moveCascadeTo(0);
   pros::delay(300);
-  scoringMech.toggleClaw();
+  // scoringMech.toggleClaw();  // claw is a motor now - re-sequence
   pros::delay(200);
   scoringMech.moveCascadeTo(60);
   logRight3PinStep("PRELOAD_SCORED");
@@ -55,7 +55,7 @@ void auton::right3Pin() {
       .swingToHeading(
           0, {.voltMax = 120, .voltMin = 5, .exitRange = 0.25, .lockedSide = barc::DriveSide::RIGHT, .timeout = 750})
       .waitUntilDone();
-  scoringMech.toggleClaw();
+  // scoringMech.toggleClaw();  // claw is a motor now - re-sequence
   chassis.moveDistance(1, {.voltMax = 60, .voltMin = 5, .timeout = 300});
   pros::delay(250);
   logRight3PinStep("FIRST_GRABBED");
@@ -68,7 +68,7 @@ void auton::right3Pin() {
   chassis.moveToPoint(-17.5, -49, {.forwards = false, .voltMin = 5, .exitRange = 1, .timeout = 900}).waitUntilDone();
   scoringMech.moveCascadeTo(225);
   pros::delay(250);
-  scoringMech.toggleClaw();
+  // scoringMech.toggleClaw();  // claw is a motor now - re-sequence
   pros::delay(100);
   logRight3PinStep("FIRST_SCORED");
 
@@ -84,7 +84,7 @@ void auton::right3Pin() {
       .swingToHeading(
           0, {.voltMax = 75, .voltMin = 10, .exitRange = 0.25, .lockedSide = barc::DriveSide::LEFT, .timeout = 750})
       .waitUntilDone();
-  scoringMech.toggleClaw();
+  // scoringMech.toggleClaw();  // claw is a motor now - re-sequence
   pros::delay(150);
   logRight3PinStep("SECOND_GRABBED");
 
@@ -97,7 +97,7 @@ void auton::right3Pin() {
   chassis.moveToPoint(18.5, -48, {.forwards = false, .voltMin = 5, .exitRange = 1, .timeout = 850}).waitUntilDone();
   scoringMech.moveCascadeTo(225);
   pros::delay(250);
-  scoringMech.toggleClaw();
+  // scoringMech.toggleClaw();  // claw is a motor now - re-sequence
   pros::delay(100);
   logRight3PinStep("SECOND_SCORED");
 

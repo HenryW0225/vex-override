@@ -154,9 +154,7 @@ Chassis chassis{
 
 #define INTAKE_MOTOR 8
 
-#define CLAW_PISTON 'G'
-
-#define RAISE_PISTON 'H'
+#define CLAW_MOTOR 7
 
 #define ROLLER_PISTON 'F'
 
@@ -165,11 +163,11 @@ pros::Motor cascadeRight{CASCADE_RIGHT_PORT, pros::MotorGears::green, pros::Moto
 
 pros::Motor intakeMotor{INTAKE_MOTOR, pros::MotorGears::blue, pros::MotorUnits::degrees};
 
-barc::Piston clawPiston{{CLAW_PISTON}};
-barc::Piston raisePiston{{RAISE_PISTON}};
+pros::Motor claw{CLAW_MOTOR, pros::MotorGears::green, pros::MotorUnits::degrees};
+
 barc::Piston rollerPiston{{ROLLER_PISTON}};
 
-barc::ScoringMech scoringMech{cascadeLeft, cascadeRight, intakeMotor, clawPiston, raisePiston, rollerPiston};
+barc::ScoringMech scoringMech{cascadeLeft, cascadeRight, intakeMotor, claw, rollerPiston};
 
 // distance resets
 

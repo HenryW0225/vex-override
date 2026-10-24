@@ -10,8 +10,8 @@ namespace barc {
 
 class ScoringMech {
 public:
-  ScoringMech(pros::Motor &cascadeLeft, pros::Motor &cascadeRight, pros::Motor &intakeMotor, barc::Piston &clawPiston,
-              barc::Piston &raisePiston, barc::Piston &rollerPiston);
+  ScoringMech(pros::Motor &cascadeLeft, pros::Motor &cascadeRight, pros::Motor &intakeMotor, pros::Motor &clawMotor,
+              barc::Piston &rollerPiston);
 
   void initialize();
 
@@ -27,10 +27,7 @@ public:
   bool cascadeIntakeMacroActive = false;
   void toggleCascadeIntakeMacro();
 
-  void toggleClaw();
-  void setClaw(bool open);
-  void toggleRaise();
-  void setRaise(bool raised);
+  void moveClaw(float voltage);
   void toggleRoller();
   void setRoller(bool rollerUp);
 
@@ -43,8 +40,7 @@ private:
   pros::Motor &cascadeLeft;
   pros::Motor &cascadeRight;
   pros::Motor &intakeMotor;
-  barc::Piston &clawPiston;
-  barc::Piston &raisePiston;
+  pros::Motor &clawMotor;
   barc::Piston &rollerPiston;
 
   pros::Task *cascadeTaskHandle = nullptr;

@@ -27,7 +27,7 @@ void auton::left3Pin() {
   // flip toggle twice
   scoringMech.moveIntake(12000);
   scoringMech.moveCascadeTo(145);
-  scoringMech.toggleRaise();
+  // scoringMech.toggleRaise();  // claw is a motor now - re-sequence
   chassis.moveDistance(1.75, {.voltMin = 5, .timeout = 300}).waitUntilDone();
   pros::delay(225);
   scoringMech.moveIntake(0);
@@ -38,7 +38,7 @@ void auton::left3Pin() {
       .waitUntilDone();
   scoringMech.moveCascadeTo(0);
   pros::delay(300);
-  scoringMech.toggleClaw();
+  // scoringMech.toggleClaw();  // claw is a motor now - re-sequence
   pros::delay(200);
   scoringMech.moveCascadeTo(60);
   logLeft3PinStep("PRELOAD_SCORED");
@@ -56,7 +56,7 @@ void auton::left3Pin() {
       .swingToHeading(
           90, {.voltMax = 80, .voltMin = 5, .exitRange = 0.25, .lockedSide = barc::DriveSide::LEFT, .timeout = 650})
       .waitUntilDone();
-  scoringMech.toggleClaw();
+  // scoringMech.toggleClaw();  // claw is a motor now - re-sequence
   chassis.moveDistance(1, {.voltMax = 60, .voltMin = 5, .timeout = 300});
   pros::delay(150);
   logLeft3PinStep("FIRST_GRABBED");
@@ -70,7 +70,7 @@ void auton::left3Pin() {
       .waitUntilDone();
   scoringMech.moveCascadeTo(225);
   pros::delay(250);
-  scoringMech.toggleClaw();
+  // scoringMech.toggleClaw();  // claw is a motor now - re-sequence
   pros::delay(100);
   logLeft3PinStep("FIRST_SCORED");
 
@@ -87,7 +87,7 @@ void auton::left3Pin() {
       .swingToHeading(
           90, {.voltMax = 75, .voltMin = 10, .exitRange = 0.25, .lockedSide = barc::DriveSide::RIGHT, .timeout = 750})
       .waitUntilDone();
-  scoringMech.toggleClaw();
+  // scoringMech.toggleClaw();  // claw is a motor now - re-sequence
   pros::delay(150);
   logLeft3PinStep("SECOND_GRABBED");
 
@@ -101,7 +101,7 @@ void auton::left3Pin() {
       .waitUntilDone();
   scoringMech.moveCascadeTo(225);
   pros::delay(150);
-  scoringMech.toggleClaw();
+  // scoringMech.toggleClaw();  // claw is a motor now - re-sequence
   pros::delay(100);
   logLeft3PinStep("SECOND_SCORED");
 

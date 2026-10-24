@@ -25,9 +25,9 @@ constexpr int CascadeDownRampStep = 300;
 namespace barc {
 
 ScoringMech::ScoringMech(pros::Motor &cascadeLeft, pros::Motor &cascadeRight, pros::Motor &intakeMotor,
-                         barc::Piston &clawPiston, barc::Piston &raisePiston, barc::Piston &rollerPiston)
-    : cascadeLeft(cascadeLeft), cascadeRight(cascadeRight), intakeMotor(intakeMotor), clawPiston(clawPiston),
-      raisePiston(raisePiston), rollerPiston(rollerPiston) {}
+                         pros::Motor &clawMotor, barc::Piston &rollerPiston)
+    : cascadeLeft(cascadeLeft), cascadeRight(cascadeRight), intakeMotor(intakeMotor), clawMotor(clawMotor),
+      rollerPiston(rollerPiston) {}
 
 void ScoringMech::initialize() {
   cascadeLeft.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
@@ -35,6 +35,7 @@ void ScoringMech::initialize() {
   cascadeRight.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
   cascadeRight.tare_position();
   intakeMotor.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
+  clawMotor.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
 
   if (cascadeTaskHandle == nullptr) {
     cascadeTaskHandle = new pros::Task([this] { cascadeTask(); });
@@ -44,6 +45,14 @@ void ScoringMech::initialize() {
 }
 
 void ScoringMech::moveIntake(float voltage) { intakeMotor.move_voltage(voltage); }
+
+void ScoringMech::moveClaw(float voltage) {
+  if (voltage == 0) {
+    clawMotor.brake();
+  } else {
+    clawMotor.move_voltage(voltage);
+  }
+}
 
 double ScoringMech::cascadePosition() { return (cascadeLeft.get_position() + cascadeRight.get_position()) / 2.0; }
 
@@ -104,23 +113,13 @@ void ScoringMech::moveCascadeTo(int position) {
 
 void ScoringMech::toggleCascadeIntakeMacro() {
   if (atIntakePosition == false) {
-    raisePiston.setValue(false);
     moveCascadeTo(CascadeIntakePosition);
     atIntakePosition = true;
   } else {
-    raisePiston.setValue(true);
     moveCascadeTo(cascadePosition() + 350);
     atIntakePosition = false;
   }
 }
-
-void ScoringMech::toggleClaw() { clawPiston.toggle(); }
-
-void ScoringMech::setClaw(bool open) { clawPiston.setValue(open); }
-
-void ScoringMech::toggleRaise() { raisePiston.toggle(); }
-
-void ScoringMech::setRaise(bool raised) { raisePiston.setValue(raised); }
 
 void ScoringMech::toggleRoller() { rollerPiston.toggle(); }
 

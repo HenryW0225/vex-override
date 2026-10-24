@@ -220,13 +220,14 @@ void opcontrol() {
       }
     }
 
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
-      scoringMech.toggleClaw();
+    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_A)) {
+      scoringMech.moveClaw(12000);
+    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_B)) {
+      scoringMech.moveClaw(-12000);
+    } else {
+      scoringMech.moveClaw(0);
     }
 
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
-      scoringMech.toggleRaise();
-    }
     if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
       scoringMech.toggleRoller();
     }
