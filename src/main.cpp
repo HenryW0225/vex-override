@@ -190,6 +190,7 @@ void opcontrol() {
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
 
   uint32_t last = pros::c::millis();
+  bool prevClawIn = false;
 
   // test::trackDistanceDriverControl(chassis, chassis.getOdometry(), controller);
 
@@ -220,13 +221,19 @@ void opcontrol() {
       }
     }
 
-    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_A)) {
+    bool clawIn = controller.get_digital(pros::E_CONTROLLER_DIGITAL_A);
+    if (clawIn) {
       scoringMech.moveClaw(12000);
     } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_B)) {
       scoringMech.moveClaw(-12000);
     } else {
       scoringMech.moveClaw(0);
     }
+    // on releasing A, nudge the cascade up a touch
+    if (prevClawIn && !clawIn) {
+      scoringMech.bumpCascadeUp(65);
+    }
+    prevClawIn = clawIn;
 
     if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
       scoringMech.toggleRoller();

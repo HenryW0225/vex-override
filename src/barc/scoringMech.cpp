@@ -111,6 +111,13 @@ void ScoringMech::moveCascadeTo(int position) {
   cascadePositionMode = true;
 }
 
+void ScoringMech::bumpCascadeUp(int degrees) {
+  cascadePositionMode = false;
+  cascadeBumpTarget = static_cast<int>(std::min(cascadePosition() + degrees, CascadeMaxPosition));
+  cascadeIntakeMacroActive = true; // suppress manual cascade control until the bump finishes
+  cascadeBumpMode = true;
+}
+
 void ScoringMech::toggleCascadeIntakeMacro() {
   if (atIntakePosition == false) {
     moveCascadeTo(CascadeIntakePosition);
@@ -127,7 +134,16 @@ void ScoringMech::setRoller(bool rollerUp) { rollerPiston.setValue(rollerUp); }
 
 void ScoringMech::cascadeTask() {
   while (true) {
-    if (cascadePositionMode) {
+    if (cascadeBumpMode) {
+      if (cascadePosition() >= cascadeBumpTarget) {
+        holdCascade();
+        cascadeBumpMode = false;
+        cascadeIntakeMacroActive = false;
+      } else {
+        cascadeDownRamp = 0;
+        driveCascade(CascadeUpVoltage);
+      }
+    } else if (cascadePositionMode) {
       double error = cascadeTarget - cascadePosition();
       if (std::fabs(error) <= CascadeTolerance) {
         holdCascade();

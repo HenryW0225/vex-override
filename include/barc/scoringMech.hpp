@@ -22,6 +22,7 @@ public:
   void driverMoveCascadeDown();
   void cascadeRest();
   void moveCascadeTo(int positions);
+  void bumpCascadeUp(int degrees);
 
   bool atIntakePosition = false;
   bool cascadeIntakeMacroActive = false;
@@ -46,6 +47,8 @@ private:
   pros::Task *cascadeTaskHandle = nullptr;
   std::atomic<bool> cascadePositionMode{false};
   std::atomic<int> cascadeTarget{0};
+  std::atomic<bool> cascadeBumpMode{false};
+  std::atomic<int> cascadeBumpTarget{0};
   int cascadeDownRamp = 0;
 };
 
