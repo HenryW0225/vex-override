@@ -25,12 +25,12 @@ void auton::left4Pin() {
   logLeft4PinStep("START");
 
   // flip toggle twice
-  scoringMech.moveIntake(12000);
+  scoringMech.moveActiveToggle(12000);
   scoringMech.moveCascadeTo(140);
   // scoringMech.toggleRaise();  // claw is a motor now - re-sequence
   chassis.moveDistance(1.5, {.voltMin = 5, .timeout = 300}).waitUntilDone();
   pros::delay(150);
-  scoringMech.moveIntake(0);
+  scoringMech.moveActiveToggle(0);
   logLeft4PinStep("TOGGLE_FLIPPED");
 
   // score preload

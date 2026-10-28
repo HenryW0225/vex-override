@@ -25,7 +25,7 @@ void auton::right4Pin() {
   logRight4PinStep("START");
 
   // flip toggle twice
-  // scoringMech.moveIntake(-12000);
+  // scoringMech.moveActiveToggle(-12000);
   // scoringMech.toggleRaise();
   chassis.moveDistance(3, {.voltMin = 5, .timeout = 225}).waitUntilDone();
   logRight4PinStep("TOGGLE_FLIPPED");

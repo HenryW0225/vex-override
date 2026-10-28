@@ -25,8 +25,8 @@ pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
 // left side of drivetrain motors (negative means reversed)
 
-#define LEFT_MOTOR_PORT_F -18
-#define LEFT_MOTOR_PORT_B -19
+#define LEFT_MOTOR_PORT_F -19
+#define LEFT_MOTOR_PORT_B -18
 #define LEFT_MOTOR_PORT_5W 20
 
 pros::MotorGroup leftMotors{
@@ -34,32 +34,32 @@ pros::MotorGroup leftMotors{
 
 // right side of drivetrain motors
 
-#define RIGHT_MOTOR_PORT_F 11
-#define RIGHT_MOTOR_PORT_B 12
-#define RIGHT_MOTOR_PORT_5W -13
+#define RIGHT_MOTOR_PORT_F 12
+#define RIGHT_MOTOR_PORT_B 13
+#define RIGHT_MOTOR_PORT_5W -11
 
 pros::MotorGroup rightMotors{
     {RIGHT_MOTOR_PORT_F, RIGHT_MOTOR_PORT_B, RIGHT_MOTOR_PORT_5W}, pros::MotorGears::blue, pros::MotorUnits::degrees};
 
 // vertical odometry wheel port, diameter, and distance
 
-#define VERTICAL_PORT -15
+#define VERTICAL_PORT -16
 #define VERTICAL_WHEEL_DIAMETER 2
-#define VERTICAL_DISTANCE -0.1875
+#define VERTICAL_DISTANCE -0.156
 
 pros::Rotation vertical{VERTICAL_PORT};
 TrackingWheel verticalWheel{&vertical, VERTICAL_WHEEL_DIAMETER, VERTICAL_DISTANCE};
 
-#define HORIZONTAL_PORT 16
+#define HORIZONTAL_PORT 17
 #define HORIZONTAL_WHEEL_DIAMETER 2
-#define HORIZONTAL_DISTANCE -1.375
+#define HORIZONTAL_DISTANCE -1.500
 
 pros::Rotation horizontal{HORIZONTAL_PORT};
 TrackingWheel horizontalWheel{&horizontal, HORIZONTAL_WHEEL_DIAMETER, HORIZONTAL_DISTANCE};
 
 // inertial sensor (IMU_SCALE is how much the imu reports when the robot spins 360 deg)
 
-#define IMU_PORT 17
+#define IMU_PORT 14
 #define IMU_SCALE 358.515
 
 Inertial imu{IMU_PORT, IMU_SCALE};
@@ -150,9 +150,9 @@ Chassis chassis{
 // scoring mechanism configuration
 
 #define CASCADE_LEFT_PORT 10
-#define CASCADE_RIGHT_PORT -9
+#define CASCADE_RIGHT_PORT -1
 
-#define INTAKE_MOTOR 8
+#define ACTIVE_TOGGLE -3
 
 #define CLAW_MOTOR 7
 
@@ -161,13 +161,13 @@ Chassis chassis{
 pros::Motor cascadeLeft{CASCADE_LEFT_PORT, pros::MotorGears::green, pros::MotorUnits::degrees};
 pros::Motor cascadeRight{CASCADE_RIGHT_PORT, pros::MotorGears::green, pros::MotorUnits::degrees};
 
-pros::Motor intakeMotor{INTAKE_MOTOR, pros::MotorGears::blue, pros::MotorUnits::degrees};
+pros::Motor active_toggle{ACTIVE_TOGGLE, pros::MotorGears::green, pros::MotorUnits::degrees};
 
 pros::Motor claw{CLAW_MOTOR, pros::MotorGears::green, pros::MotorUnits::degrees};
 
 barc::Piston rollerPiston{{ROLLER_PISTON}};
 
-barc::ScoringMech scoringMech{cascadeLeft, cascadeRight, intakeMotor, claw, rollerPiston};
+barc::ScoringMech scoringMech{cascadeLeft, cascadeRight, active_toggle, claw, rollerPiston};
 
 // distance resets
 

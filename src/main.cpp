@@ -190,7 +190,8 @@ void opcontrol() {
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
 
   uint32_t last = pros::c::millis();
-  bool prevClawIn = false;
+  uint32_t clawStallStartMs = 0;
+  uint32_t lastClawBumpMs = 0;
 
   // test::trackDistanceDriverControl(chassis, chassis.getOdometry(), controller);
 
@@ -200,12 +201,10 @@ void opcontrol() {
 
     chassis.arcade(leftY, leftX);
 
-    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
-      scoringMech.moveIntake(12000);
-    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
-      scoringMech.moveIntake(-12000);
+    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) { // alex is X, vihaan is L1
+      scoringMech.moveActiveToggle(12000);
     } else {
-      scoringMech.moveIntake(0);
+      scoringMech.moveActiveToggle(0);
     }
 
     if (!scoringMech.cascadeIntakeMacroActive) {
@@ -221,21 +220,28 @@ void opcontrol() {
       }
     }
 
-    bool clawIn = controller.get_digital(pros::E_CONTROLLER_DIGITAL_A);
+    bool clawIn = controller.get_digital(pros::E_CONTROLLER_DIGITAL_A); // alex is L1, vihaan is A
     if (clawIn) {
       scoringMech.moveClaw(12000);
-    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_B)) {
+    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_B)) { // alex is L2, vihaan is B
       scoringMech.moveClaw(-12000);
     } else {
       scoringMech.moveClaw(0);
     }
-    // on releasing A, nudge the cascade up a touch
-    if (prevClawIn && !clawIn) {
-      scoringMech.bumpCascadeUp(65);
+    // bump the cascade only after the claw stays bogged down for 100ms (grabbed a pin/cup), at most once per 3s
+    const uint32_t now = pros::c::millis();
+    if (clawIn && scoringMech.clawStalled()) {
+      if (clawStallStartMs == 0)
+        clawStallStartMs = now;
+      if (now - clawStallStartMs >= 100 && now - lastClawBumpMs > 3000) {
+        scoringMech.bumpCascadeUp(60);
+        lastClawBumpMs = now;
+      }
+    } else {
+      clawStallStartMs = 0;
     }
-    prevClawIn = clawIn;
 
-    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
       scoringMech.toggleRoller();
     }
 

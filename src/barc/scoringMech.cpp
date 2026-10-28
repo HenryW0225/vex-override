@@ -12,6 +12,7 @@ constexpr double CascadeIntakePosition = 625;
 
 // constants
 constexpr double CascadeTolerance = 20;
+constexpr double ClawStallRpm = 50;
 
 // moving up
 constexpr int CascadeUpVoltage = 12700;
@@ -24,9 +25,9 @@ constexpr int CascadeDownRampStep = 300;
 
 namespace barc {
 
-ScoringMech::ScoringMech(pros::Motor &cascadeLeft, pros::Motor &cascadeRight, pros::Motor &intakeMotor,
+ScoringMech::ScoringMech(pros::Motor &cascadeLeft, pros::Motor &cascadeRight, pros::Motor &active_toggle,
                          pros::Motor &clawMotor, barc::Piston &rollerPiston)
-    : cascadeLeft(cascadeLeft), cascadeRight(cascadeRight), intakeMotor(intakeMotor), clawMotor(clawMotor),
+    : cascadeLeft(cascadeLeft), cascadeRight(cascadeRight), active_toggle(active_toggle), clawMotor(clawMotor),
       rollerPiston(rollerPiston) {}
 
 void ScoringMech::initialize() {
@@ -34,7 +35,7 @@ void ScoringMech::initialize() {
   cascadeLeft.tare_position();
   cascadeRight.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
   cascadeRight.tare_position();
-  intakeMotor.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
+  active_toggle.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
   clawMotor.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
 
   if (cascadeTaskHandle == nullptr) {
@@ -44,7 +45,7 @@ void ScoringMech::initialize() {
   setRoller(true);
 }
 
-void ScoringMech::moveIntake(float voltage) { intakeMotor.move_voltage(voltage); }
+void ScoringMech::moveActiveToggle(float voltage) { active_toggle.move_voltage(voltage); }
 
 void ScoringMech::moveClaw(float voltage) {
   if (voltage == 0) {
@@ -127,6 +128,8 @@ void ScoringMech::toggleCascadeIntakeMacro() {
     atIntakePosition = false;
   }
 }
+
+bool ScoringMech::clawStalled() { return std::fabs(clawMotor.get_actual_velocity()) < ClawStallRpm; }
 
 void ScoringMech::toggleRoller() { rollerPiston.toggle(); }
 

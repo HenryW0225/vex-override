@@ -25,11 +25,11 @@ void auton::leftSwp() {
   logLeftSwpStep("START");
 
   // Flip the toggle
-  // scoringMech.moveIntake(12000);
+  // scoringMech.moveActiveToggle(12000);
   // scoringMech.toggleRaise();
   chassis.moveDistance(2.75, {.voltMin = 5, .timeout = 350}).waitUntilDone();
   pros::delay(250);
-  // scoringMech.moveIntake(0);
+  // scoringMech.moveActiveToggle(0);
   logLeftSwpStep("PRELOAD_FLIPPED");
 
   // Score preload
