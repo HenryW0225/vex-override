@@ -69,9 +69,9 @@ Odometry twoWheelOdometry{&verticalWheel, &horizontalWheel, imu, barc::OdometryT
 // PID constants
 
 DynamicPID lateralPID_2ft_front{.pid = PID{16, 0.1, 40, 1}, .minThreshold = 0, .maxThreshold = 15};
-DynamicPID lateralPID_4ft_front{.pid = PID{7.5, 0.1, 55, 1}, .minThreshold = 15, .maxThreshold = 200};
-DynamicPID lateralPID_2ft_back{.pid = PID{22.5, 0.1, 45, 1}, .minThreshold = 0, .maxThreshold = 15};
-DynamicPID lateralPID_4ft_back{.pid = PID{11, 0.1, 60, 1}, .minThreshold = 15, .maxThreshold = 200};
+DynamicPID lateralPID_4ft_front{.pid = PID{9.75, 0.1, 50, 1}, .minThreshold = 15, .maxThreshold = 200};
+DynamicPID lateralPID_2ft_back{.pid = PID{18.5, 0.1, 40, 1}, .minThreshold = 0, .maxThreshold = 15};
+DynamicPID lateralPID_4ft_back{.pid = PID{10, 0.1, 55, 1}, .minThreshold = 15, .maxThreshold = 200};
 
 // PID{kP, kI, kD, windupRange}: integral only acts within windupRange deg of the
 // target to clean up the last bit without winding up on the approach.
