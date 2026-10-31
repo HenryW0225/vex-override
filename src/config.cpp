@@ -69,9 +69,9 @@ Odometry twoWheelOdometry{&verticalWheel, &horizontalWheel, imu, barc::OdometryT
 // PID constants
 
 DynamicPID lateralPID_2ft_front{.pid = PID{16, 0.1, 40, 1}, .minThreshold = 0, .maxThreshold = 15};
-DynamicPID lateralPID_4ft_front{.pid = PID{9.75, 0.1, 50, 1}, .minThreshold = 15, .maxThreshold = 200};
+DynamicPID lateralPID_4ft_front{.pid = PID{9, 0.1, 50, 1}, .minThreshold = 15, .maxThreshold = 200};
 DynamicPID lateralPID_2ft_back{.pid = PID{18.5, 0.1, 40, 1}, .minThreshold = 0, .maxThreshold = 15};
-DynamicPID lateralPID_4ft_back{.pid = PID{10, 0.1, 55, 1}, .minThreshold = 15, .maxThreshold = 200};
+DynamicPID lateralPID_4ft_back{.pid = PID{9.75, 0.1, 55, 1}, .minThreshold = 15, .maxThreshold = 200};
 
 // PID{kP, kI, kD, windupRange}: integral only acts within windupRange deg of the
 // target to clean up the last bit without winding up on the approach.
@@ -83,7 +83,7 @@ DynamicPID angularPID_90{.pid = PID{5.25, 0.3, 67.5, 12}, .minThreshold = 75, .m
 DynamicPID angularPID_120{.pid = PID{5, 0.1, 67.5, 10}, .minThreshold = 110, .maxThreshold = 140};
 DynamicPID angularPID_180{.pid = PID{4.75, 0.1, 67.5, 8}, .minThreshold = 140, .maxThreshold = 360};
 
-PID curvePID{5, 0, 50};
+PID curvePID{4, 0, 45};
 PID swingPID{3.0, 0, 10};
 
 // Exit conditions - when to exit in turning movements
