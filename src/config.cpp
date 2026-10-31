@@ -98,7 +98,7 @@ ExitCondition angularLargeExit{
 };
 ExitCondition angularVeryLargeExit{
     3,  // large error range, in degrees was 5
-    500 // large error range timeout, in milliseconds
+    400 // large error range timeout, in milliseconds
 };
 
 // when to exit in forward/backward/curve movements
@@ -108,8 +108,8 @@ ExitCondition lateralLargeExit{2, 400};
 
 // when to exit in swing movements
 
-ExitCondition swingSmallExit{2, 200};
-ExitCondition swingLargeExit{5, 300};
+ExitCondition swingSmallExit{0.5, 70};
+ExitCondition swingLargeExit{2, 300};
 
 // physical configuration of drivetrain
 
