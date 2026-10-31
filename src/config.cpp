@@ -75,13 +75,13 @@ DynamicPID lateralPID_4ft_back{.pid = PID{11, 0.1, 60, 1}, .minThreshold = 15, .
 
 // PID{kP, kI, kD, windupRange}: integral only acts within windupRange deg of the
 // target to clean up the last bit without winding up on the approach.
-DynamicPID angularPID_15{.pid = PID{10, 0.1, 56, 5}, .minThreshold = 0, .maxThreshold = 23};
-DynamicPID angularPID_30{.pid = PID{9.5, 0.1, 56, 5}, .minThreshold = 23, .maxThreshold = 37};
-DynamicPID angularPID_45{.pid = PID{8, 0.1, 58, 5}, .minThreshold = 37, .maxThreshold = 55};
-DynamicPID angularPID_60{.pid = PID{6.5, 0.1, 58, 5}, .minThreshold = 55, .maxThreshold = 75};
-DynamicPID angularPID_90{.pid = PID{6, 0.3, 66, 12}, .minThreshold = 75, .maxThreshold = 110};
-DynamicPID angularPID_120{.pid = PID{7, 0.1, 80, 10}, .minThreshold = 110, .maxThreshold = 140};
-DynamicPID angularPID_180{.pid = PID{6, 0.1, 82, 8}, .minThreshold = 140, .maxThreshold = 360};
+DynamicPID angularPID_15{.pid = PID{8.5, 0.1, 45, 5}, .minThreshold = 0, .maxThreshold = 23};
+DynamicPID angularPID_30{.pid = PID{8.5, 0.1, 50, 5}, .minThreshold = 23, .maxThreshold = 37};
+DynamicPID angularPID_45{.pid = PID{8, 0.1, 55, 5}, .minThreshold = 37, .maxThreshold = 55};
+DynamicPID angularPID_60{.pid = PID{6.25, 0.1, 60, 5}, .minThreshold = 55, .maxThreshold = 75};
+DynamicPID angularPID_90{.pid = PID{5.25, 0.3, 67.5, 12}, .minThreshold = 75, .maxThreshold = 110};
+DynamicPID angularPID_120{.pid = PID{5, 0.1, 67.5, 10}, .minThreshold = 110, .maxThreshold = 140};
+DynamicPID angularPID_180{.pid = PID{4.75, 0.1, 67.5, 8}, .minThreshold = 140, .maxThreshold = 360};
 
 PID curvePID{5, 0, 50};
 PID swingPID{3.0, 0, 10};
@@ -93,12 +93,12 @@ ExitCondition angularSmallExit{
     30,  // small error range timeout, in milliseconds
 };
 ExitCondition angularLargeExit{
-    0.5, // large error range, in degrees was 1
-    100  // large error range timeout, in milliseconds
+    1,  // large error range, in degrees was 1
+    100 // large error range timeout, in milliseconds
 };
 ExitCondition angularVeryLargeExit{
-    1.5, // large error range, in degrees was 5
-    500  // large error range timeout, in milliseconds
+    3,  // large error range, in degrees was 5
+    500 // large error range timeout, in milliseconds
 };
 
 // when to exit in forward/backward/curve movements

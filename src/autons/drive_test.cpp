@@ -2,4 +2,4 @@
 #include "barc/test.hpp"
 #include "config.hpp"
 
-void auton::driveTest() {}
+void auton::driveTest() { barc::test::turnToHeading(chassis, chassis.getOdometry()); }
