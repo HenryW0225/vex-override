@@ -193,7 +193,7 @@ void opcontrol() {
   uint32_t clawStallStartMs = 0;
   uint32_t lastClawBumpMs = 0;
 
-  // test::trackDistanceDriverControl(chassis, chassis.getOdometry(), controller);
+  test::trackDistanceDriverControl(chassis, chassis.getOdometry(), controller);
 
   while (true) {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
@@ -201,29 +201,25 @@ void opcontrol() {
 
     chassis.arcade(leftY, leftX);
 
-    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) { // alex is X, vihaan is L1
-      scoringMech.moveActiveToggle(12000);
-    } else {
-      scoringMech.moveActiveToggle(0);
-    }
-
-    if (!scoringMech.cascadeIntakeMacroActive) {
-      if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)) {
-        scoringMech.cascadeIntakeMacroActive = true;
-        scoringMech.toggleCascadeIntakeMacro();
-      } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
+    if (!scoringMech.cascadeMacroActive) {
+      if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
         scoringMech.moveCascadeUp();
       } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
         scoringMech.moveCascadeDown();
       } else {
         scoringMech.cascadeRest();
+        if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_X)) { // alex is X, vihaan is L1
+          scoringMech.moveActiveToggle(12000);
+        } else {
+          scoringMech.moveActiveToggle(0);
+        }
       }
     }
 
-    bool clawIn = controller.get_digital(pros::E_CONTROLLER_DIGITAL_A); // alex is L1, vihaan is A
+    bool clawIn = controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1); // alex is L1, vihaan is A
     if (clawIn) {
       scoringMech.moveClaw(12000);
-    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_B)) { // alex is L2, vihaan is B
+    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
       scoringMech.moveClaw(-12000);
     } else {
       scoringMech.moveClaw(0);
@@ -242,7 +238,7 @@ void opcontrol() {
     }
 
     if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
-      scoringMech.toggleRoller();
+      scoringMech.togglePassiveRoller();
     }
 
     pros::c::task_delay_until(&last, 10);

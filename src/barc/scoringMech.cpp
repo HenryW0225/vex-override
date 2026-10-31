@@ -6,9 +6,7 @@
 namespace {
 
 // positions
-constexpr double CascadeMaxPosition = 1500;
-constexpr double CascadeDriverMinPosition = 80; // fully down is 0
-constexpr double CascadeIntakePosition = 625;
+constexpr double CascadeMaxPosition = 1325;
 
 // constants
 constexpr double CascadeTolerance = 20;
@@ -25,27 +23,28 @@ constexpr int CascadeDownRampStep = 300;
 
 namespace barc {
 
-ScoringMech::ScoringMech(pros::Motor &cascadeLeft, pros::Motor &cascadeRight, pros::Motor &active_toggle,
-                         pros::Motor &clawMotor, barc::Piston &rollerPiston)
-    : cascadeLeft(cascadeLeft), cascadeRight(cascadeRight), active_toggle(active_toggle), clawMotor(clawMotor),
-      rollerPiston(rollerPiston) {}
+ScoringMech::ScoringMech(pros::Motor &cascadeLeft, pros::Motor &cascadeRight, pros::Motor &activeToggle,
+                         pros::Motor &clawMotor, barc::Piston &passiveRollerPiston)
+    : cascadeLeft(cascadeLeft), cascadeRight(cascadeRight), activeToggle(activeToggle), clawMotor(clawMotor),
+      passiveRollerPiston(passiveRollerPiston) {}
 
 void ScoringMech::initialize() {
   cascadeLeft.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
   cascadeLeft.tare_position();
   cascadeRight.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
   cascadeRight.tare_position();
-  active_toggle.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
+
+  activeToggle.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
   clawMotor.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
 
   if (cascadeTaskHandle == nullptr) {
     cascadeTaskHandle = new pros::Task([this] { cascadeTask(); });
   }
 
-  setRoller(true);
+  setPassiveRoller(true);
 }
 
-void ScoringMech::moveActiveToggle(float voltage) { active_toggle.move_voltage(voltage); }
+void ScoringMech::moveActiveToggle(float voltage) { activeToggle.move_voltage(voltage); }
 
 void ScoringMech::moveClaw(float voltage) {
   if (voltage == 0) {
@@ -76,10 +75,12 @@ void ScoringMech::moveCascadeUp() {
   cascadePositionMode = false;
   if (cascadePosition() >= CascadeMaxPosition) {
     holdCascade();
+    activeToggle.move_voltage(0);
     return;
   }
   cascadeDownRamp = 0;
   driveCascade(CascadeUpVoltage);
+  activeToggle.move_voltage(-CascadeUpVoltage);
 }
 
 void ScoringMech::moveCascadeDown() {
@@ -90,16 +91,7 @@ void ScoringMech::moveCascadeDown() {
   }
   cascadeDownRamp = std::min(cascadeDownRamp + CascadeDownRampStep, CascadeDownVoltage);
   driveCascade(-cascadeDownRamp);
-}
-
-void ScoringMech::driverMoveCascadeDown() {
-  cascadePositionMode = false;
-  if (cascadePosition() <= CascadeDriverMinPosition) {
-    holdCascade();
-    return;
-  }
-  cascadeDownRamp = std::min(cascadeDownRamp + CascadeDownRampStep, CascadeDownVoltage);
-  driveCascade(-cascadeDownRamp);
+  activeToggle.brake();
 }
 
 void ScoringMech::cascadeRest() {
@@ -115,25 +107,15 @@ void ScoringMech::moveCascadeTo(int position) {
 void ScoringMech::bumpCascadeUp(int degrees) {
   cascadePositionMode = false;
   cascadeBumpTarget = static_cast<int>(std::min(cascadePosition() + degrees, CascadeMaxPosition));
-  cascadeIntakeMacroActive = true; // suppress manual cascade control until the bump finishes
+  cascadeMacroActive = true;
   cascadeBumpMode = true;
-}
-
-void ScoringMech::toggleCascadeIntakeMacro() {
-  if (atIntakePosition == false) {
-    moveCascadeTo(CascadeIntakePosition);
-    atIntakePosition = true;
-  } else {
-    moveCascadeTo(cascadePosition() + 350);
-    atIntakePosition = false;
-  }
 }
 
 bool ScoringMech::clawStalled() { return std::fabs(clawMotor.get_actual_velocity()) < ClawStallRpm; }
 
-void ScoringMech::toggleRoller() { rollerPiston.toggle(); }
+void ScoringMech::togglePassiveRoller() { passiveRollerPiston.toggle(); }
 
-void ScoringMech::setRoller(bool rollerUp) { rollerPiston.setValue(rollerUp); }
+void ScoringMech::setPassiveRoller(bool value) { passiveRollerPiston.setValue(value); }
 
 void ScoringMech::cascadeTask() {
   while (true) {
@@ -141,7 +123,7 @@ void ScoringMech::cascadeTask() {
       if (cascadePosition() >= cascadeBumpTarget) {
         holdCascade();
         cascadeBumpMode = false;
-        cascadeIntakeMacroActive = false;
+        cascadeMacroActive = false;
       } else {
         cascadeDownRamp = 0;
         driveCascade(CascadeUpVoltage);
@@ -150,7 +132,7 @@ void ScoringMech::cascadeTask() {
       double error = cascadeTarget - cascadePosition();
       if (std::fabs(error) <= CascadeTolerance) {
         holdCascade();
-        cascadeIntakeMacroActive = false;
+        cascadeMacroActive = false;
       } else if (error > 0) {
         cascadeDownRamp = 0;
         driveCascade(CascadeUpVoltage);

@@ -10,8 +10,8 @@ namespace barc {
 
 class ScoringMech {
 public:
-  ScoringMech(pros::Motor &cascadeLeft, pros::Motor &cascadeRight, pros::Motor &active_toggle, pros::Motor &clawMotor,
-              barc::Piston &rollerPiston);
+  ScoringMech(pros::Motor &cascadeLeft, pros::Motor &cascadeRight, pros::Motor &activeToggle, pros::Motor &clawMotor,
+              barc::Piston &passiveRollerPiston);
 
   void initialize();
 
@@ -19,19 +19,16 @@ public:
 
   void moveCascadeUp();
   void moveCascadeDown();
-  void driverMoveCascadeDown();
   void cascadeRest();
   void moveCascadeTo(int positions);
   void bumpCascadeUp(int degrees);
 
-  bool atIntakePosition = false;
-  bool cascadeIntakeMacroActive = false;
-  void toggleCascadeIntakeMacro();
+  bool cascadeMacroActive = false;
 
   void moveClaw(float voltage);
   bool clawStalled();
-  void toggleRoller();
-  void setRoller(bool rollerUp);
+  void togglePassiveRoller();
+  void setPassiveRoller(bool value);
 
 private:
   double cascadePosition();
@@ -41,9 +38,9 @@ private:
 
   pros::Motor &cascadeLeft;
   pros::Motor &cascadeRight;
-  pros::Motor &active_toggle;
+  pros::Motor &activeToggle;
   pros::Motor &clawMotor;
-  barc::Piston &rollerPiston;
+  barc::Piston &passiveRollerPiston;
 
   pros::Task *cascadeTaskHandle = nullptr;
   std::atomic<bool> cascadePositionMode{false};

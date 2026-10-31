@@ -161,13 +161,13 @@ Chassis chassis{
 pros::Motor cascadeLeft{CASCADE_LEFT_PORT, pros::MotorGears::green, pros::MotorUnits::degrees};
 pros::Motor cascadeRight{CASCADE_RIGHT_PORT, pros::MotorGears::green, pros::MotorUnits::degrees};
 
-pros::Motor active_toggle{ACTIVE_TOGGLE, pros::MotorGears::green, pros::MotorUnits::degrees};
+pros::Motor activeToggle{ACTIVE_TOGGLE, pros::MotorGears::green, pros::MotorUnits::degrees};
 
 pros::Motor claw{CLAW_MOTOR, pros::MotorGears::green, pros::MotorUnits::degrees};
 
 barc::Piston rollerPiston{{ROLLER_PISTON}};
 
-barc::ScoringMech scoringMech{cascadeLeft, cascadeRight, active_toggle, claw, rollerPiston};
+barc::ScoringMech scoringMech{cascadeLeft, cascadeRight, activeToggle, claw, rollerPiston};
 
 // distance resets
 
