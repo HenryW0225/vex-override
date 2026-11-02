@@ -18,7 +18,7 @@ AllianceColor color = barc::RED;
 #if SKILLS_BUILD || SKILLS_V_BUILD
 AutonType autonType = barc::SKILLS;
 #else
-AutonType autonType = barc::DRIVE_TEST;
+AutonType autonType = barc::LEFT_SWP;
 #endif
 
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
@@ -83,8 +83,8 @@ DynamicPID angularPID_90{.pid = PID{5.25, 0.3, 67.5, 12}, .minThreshold = 75, .m
 DynamicPID angularPID_120{.pid = PID{5, 0.1, 67.5, 10}, .minThreshold = 110, .maxThreshold = 140};
 DynamicPID angularPID_180{.pid = PID{4.75, 0.1, 67.5, 8}, .minThreshold = 140, .maxThreshold = 360};
 
-PID curvePID{4, 0, 45};
-PID swingPID{3.0, 0, 10};
+PID curvePID{4.0, 0, 45};
+PID swingPID{6.0, 0, 10};
 
 // Exit conditions - when to exit in turning movements
 
@@ -104,7 +104,7 @@ ExitCondition angularVeryLargeExit{
 // when to exit in forward/backward/curve movements
 
 ExitCondition lateralSmallExit{0.5, 20};
-ExitCondition lateralLargeExit{2, 400};
+ExitCondition lateralLargeExit{2, 350};
 
 // when to exit in swing movements
 
