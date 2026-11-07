@@ -156,7 +156,7 @@ Chassis chassis{
 
 #define CLAW_MOTOR 7
 
-#define ROLLER_PISTON 'F'
+#define ROLLER_PISTON 'A'
 
 pros::Motor cascadeLeft{CASCADE_LEFT_PORT, pros::MotorGears::green, pros::MotorUnits::degrees};
 pros::Motor cascadeRight{CASCADE_RIGHT_PORT, pros::MotorGears::green, pros::MotorUnits::degrees};
