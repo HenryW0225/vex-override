@@ -46,6 +46,10 @@ void ScoringMech::initialize() {
 
 void ScoringMech::moveActiveToggle(float voltage) { activeToggle.move_voltage(voltage); }
 
+void ScoringMech::moveActiveToggleRotations(double rotations) {
+  activeToggle.move_relative(rotations * 360.0, 200);
+}
+
 void ScoringMech::moveClaw(float voltage) {
   if (voltage == 0) {
     clawMotor.brake();

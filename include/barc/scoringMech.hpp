@@ -16,6 +16,7 @@ public:
   void initialize();
 
   void moveActiveToggle(float voltage);
+  void moveActiveToggleRotations(double rotations);
 
   void moveCascadeUp();
   void moveCascadeDown();
