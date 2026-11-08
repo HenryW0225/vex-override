@@ -44,7 +44,7 @@ void auton::leftSwp() {
   // grab first pin + cup
   scoringMech.moveCascadeTo(10);
   chassis.moveDistance(4.5, {.timeout = 350}).waitUntilDone();
-  scoringMech.moveClaw(25);
+  scoringMech.moveClaw(0);
   chassis.turnToPoint(-59, -18.75, {.forwards = false, .timeout = 550}).waitUntilDone();
   scoringMech.moveClaw(12000);
   chassis.moveToPoint(-59, -18.75, {.forwards = false, .voltMax = 80, .timeout = 750}).waitUntilDone();
