@@ -6,7 +6,7 @@ namespace {
 
 void logSkillsStep(const char *step) {
   const barc::Pose pose = chassis.getOdometry().getPose();
-  logMessage(barc::TELEMETRY,
+  logMessage(barc::INFO,
              "AUTON_STEP,t_ms=%u,name=%s,x=%.3f,y=%.3f,theta=%.3f,imu_deg=%.3f,vertical_cdeg=%d,"
              "horizontal_cdeg=%d,battery_mV=%d\n",
              overallStopwatch.get(), step, pose.x, pose.y, pose.theta, imu.get_scaled_rotation(),
@@ -111,12 +111,27 @@ void auton::skills() {
   pros::delay(175);
   logSkillsStep("THIRD_SCORED");
 
-  scoringMech.moveCascadeTo(0); 
+  scoringMech.moveCascadeTo(60); 
   scoringMech.moveClaw(0);
-  chassis.moveToPoint(-48, -56, {.forwards = true, .timeout = 600}).waitUntilDone();
-  chassis.turnToPoint(-70, -60, {.forwards = false, .voltMax = 70, .timeout = 750}).waitUntilDone();
+  chassis.moveToPoint(-48, -58, {.forwards = true, .timeout = 1000}).waitUntilDone();
+  chassis.turnToPoint(-70, -60, {.forwards = false, .voltMax = 70, .timeout = 1000}).waitUntilDone();
   
+  scoringMech.moveClaw(12000);
+  chassis.moveToPoint(-60.25, -58.75, {.forwards = false, .timeout = 1100}).waitUntilDone();
+  pros::delay(250);
+  logSkillsStep("FIRST_MATCHLOAD_GRABBED");
   
+  scoringMech.moveCascadeTo(80); 
+  pros::delay(100);
+  chassis.moveDistance(12, {.voltMax = 80, .voltMin = 5, .timeout = 1000}).waitUntilDone();
+  chassis.turnToPoint(-47.5, -24, {.forwards = false, .voltMax = 70, .timeout = 1000}).waitUntilDone();
+  scoringMech.moveCascadeTo(1000); 
+  pros::delay(250);
+  chassis.moveToPoint(-48, -32.25, {.forwards = false, .voltMax = 70, .timeout = 1000}).waitUntilDone();
+
+  logSkillsStep("FIRST_MATCHLOAD_SCORED");
+  logSkillsStep("DONE");
+
 }
 
 

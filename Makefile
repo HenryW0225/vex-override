@@ -58,7 +58,7 @@ skills:
 
 deploy-skills: skills
 	pros upload --project bin/skills/project.pros \
-		--slot 2 --name "Skills"
+		--slot 5 --name "Skills"
 
 clean-skills:
 	rm -rf bin/skills
