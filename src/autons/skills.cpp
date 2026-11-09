@@ -111,11 +111,12 @@ void auton::skills() {
   pros::delay(175);
   logSkillsStep("THIRD_SCORED");
 
-  chassis.moveDistance(4, {.voltMin = 5, .timeout = 450}).waitUntilDone();
+  scoringMech.moveCascadeTo(0); 
   scoringMech.moveClaw(0);
-  pros::delay(150);
-  scoringMech.moveCascadeTo(0);
-  logSkillsStep("DONE");
+  chassis.moveToPoint(-48, -56, {.forwards = true, .timeout = 600}).waitUntilDone();
+  chassis.turnToPoint(-70, -60, {.forwards = false, .voltMax = 70, .timeout = 750}).waitUntilDone();
+  
+  
 }
 
 
