@@ -16,4 +16,8 @@ void logSkillsStep(const char *step) {
 
 } // namespace
 
-void auton::skills() {}
+void auton::skills() {
+ 
+}
+
+

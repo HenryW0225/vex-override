@@ -106,13 +106,13 @@ void auton::left4Pin() {
   scoringMech.moveCascadeTo(800);
   chassis.turnToPoint(-47.5, -24, {.forwards = false, .voltMax = 70, .timeout = 750}).waitUntilDone();
   chassis.moveToPoint(-46.75, -32.5, {.forwards = false, .timeout = 600}).waitUntilDone();
-  pros::delay(200);
   scoringMech.moveCascadeTo(600);
+  pros::delay(175);
   scoringMech.moveClaw(-12000);
-
+  pros::delay(175);
   logLeft4PinStep("THIRD_SCORED");
 
-  chassis.moveDistance(3, {.voltMin = 5, .timeout = 350}).waitUntilDone();
+  chassis.moveDistance(4, {.voltMin = 5, .timeout = 450}).waitUntilDone();
   scoringMech.moveClaw(0);
   pros::delay(150);
   scoringMech.moveCascadeTo(0);
