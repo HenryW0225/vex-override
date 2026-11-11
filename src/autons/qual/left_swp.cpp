@@ -42,7 +42,7 @@ void auton::leftSwp() {
   logLeftSWPStep("PRELOAD_SCORED");
 
   // grab first pin + cup
-  scoringMech.moveCascadeTo(10);
+  scoringMech.moveCascadeTo(30);
   chassis.moveDistance(4.5, {.timeout = 350}).waitUntilDone();
   scoringMech.moveClaw(0);
   chassis.turnToPoint(-59, -18.75, {.forwards = false, .timeout = 550}).waitUntilDone();
@@ -52,10 +52,9 @@ void auton::leftSwp() {
   pros::delay(150);
   logLeftSWPStep("FIRST_GRABBED");
 
-  
   // Score first pin + cup
   scoringMech.moveCascadeTo(250);
-  
+
   chassis.moveToPoint(-47, -9.5, {.voltMin = 5, .timeout = 750}).waitUntilDone();
   chassis.turnToPoint(-46.5, 16, {.forwards = false, .timeout = 650}).waitUntilDone();
   scoringMech.moveCascadeTo(425);
@@ -65,7 +64,6 @@ void auton::leftSwp() {
   scoringMech.moveClaw(-12000);
   pros::delay(100);
   logLeftSWPStep("FIRST_SCORED");
-
 
   // Grab second pin + cup
   chassis.moveDistance(6, {.voltMin = 5, .timeout = 350}).waitUntilDone();
@@ -83,7 +81,7 @@ void auton::leftSwp() {
 
   // Immediately begin the second movement.
   // The matching heading minimizes the direction change.
-  
+
   // Score second pin + cup
   scoringMech.moveCascadeTo(300);
   chassis.turnToPoint(-24, -48, {.forwards = false, .timeout = 350}).waitUntilDone();
@@ -95,7 +93,6 @@ void auton::leftSwp() {
 
   logLeftSWPStep("SECOND_SCORED");
 
-  
   // Grab third pin + cup
   chassis.moveDistance(4.75, {.voltMin = 5, .timeout = 350}).waitUntilDone();
   scoringMech.moveCascadeTo(25);
@@ -109,14 +106,14 @@ void auton::leftSwp() {
   scoringMech.moveCascadeTo(300);
   chassis.turnToPoint(-46.75, -31, {.forwards = false, .voltMax = 70, .timeout = 750}).waitUntilDone();
   chassis.moveToPoint(-46.75, -32.5, {.forwards = false, .timeout = 750}).waitUntilDone();
-  scoringMech.moveCascadeTo(175);
+  scoringMech.moveCascadeTo(150);
+  pros::delay(250);
   scoringMech.moveClaw(-12000);
 
   logLeftSWPStep("THIRD_SCORED");
 
-  chassis.moveDistance(3, {.voltMin = 5, .timeout = 350}).waitUntilDone();
+  chassis.moveDistance(5, {.voltMin = 20, .timeout = 300}).waitUntilDone();
   scoringMech.moveClaw(0);
-  pros::delay(150);
   scoringMech.moveCascadeTo(0);
   logLeftSWPStep("DONE");
 }
