@@ -42,7 +42,7 @@ void auton::leftSwp() {
   logLeftSWPStep("PRELOAD_SCORED");
 
   // grab first pin + cup
-  scoringMech.moveCascadeTo(30);
+  scoringMech.moveCascadeTo(25);
   chassis.moveDistance(4.5, {.timeout = 350}).waitUntilDone();
   scoringMech.moveClaw(0);
   chassis.turnToPoint(-59, -18.75, {.forwards = false, .timeout = 550}).waitUntilDone();
