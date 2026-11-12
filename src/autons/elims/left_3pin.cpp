@@ -46,7 +46,7 @@ void auton::left3Pin() {
   scoringMech.moveClaw(0);
   chassis.turnToPoint(-59, -18.75, {.forwards = false, .timeout = 750}).waitUntilDone();
   scoringMech.moveClaw(12000);
-  chassis.moveToPoint(-59, -18.75, {.forwards = false, .voltMax = 80, .timeout = 750}).waitUntilDone();
+  chassis.moveToPoint(-59, -18.75, {.forwards = false, .voltMax = 70, .timeout = 750}).waitUntilDone();
   chassis.moveDistance(2, {.forwards = false, .voltMax = 50, .voltMin = 5, .timeout = 350}).waitUntilDone();
   pros::delay(150);
   logLeft3PinStep("FIRST_GRABBED");
@@ -69,7 +69,7 @@ void auton::left3Pin() {
   scoringMech.moveCascadeTo(10);
   chassis.turnToPoint(-58.75, 18, {.forwards = false, .timeout = 550}).waitUntilDone();
   scoringMech.moveClaw(12000);
-  chassis.moveToPose(-58.75, 18, 124, {.forwards = false, .voltMax = 80, .lead = 0.135, .timeout = 975})
+  chassis.moveToPose(-58.75, 18, 124, {.forwards = false, .voltMax = 70, .lead = 0.135, .timeout = 975})
       .waitUntilDone();
 
     //   chassis.moveToPoint(-58.75, 17.75, {.forwards = false, .voltMax = 80, .timeout = 750}).waitUntilDone();
