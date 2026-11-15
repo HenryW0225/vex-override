@@ -306,9 +306,9 @@ void auton::skills() {
   chassis.turnToPoint(0, -59, {.forwards = true, .voltMax = 70, .timeout = 1000}).waitUntilDone();
   chassis.moveToPoint(-8, -59, {.forwards = true, .timeout = 1100}).waitUntilDone();
   chassis.turnToPoint(-8, -72, {.forwards = true, .voltMax = 70, .timeout = 1000}).waitUntilDone();
-  chassis.moveToPoint(-8, -63.25, {.forwards = true, .voltMax = 80, .timeout = 1200}).waitUntilDone(); // 62.75
+  chassis.moveToPoint(-8, -62.5, {.forwards = true, .voltMax = 80, .timeout = 1200}).waitUntilDone();
 
-  scoringMech.moveActiveToggleRotations(2.0);
+  scoringMech.moveActiveToggleRotations(2.25);
   pros::delay(650); // 550
   logSkillsStep("SECOND_TOGGLE_FLIPPED");
 
