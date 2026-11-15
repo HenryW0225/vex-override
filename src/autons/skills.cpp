@@ -26,7 +26,7 @@ void auton::skills() {
 
   // flip toggle twice
   scoringMech.moveActiveToggleRotations(1.8);
-  scoringMech.moveCascadeTo(185);
+  scoringMech.moveCascadeTo(165);
   pros::delay(450);
   logSkillsStep("TOGGLE_FLIPPED");
 
@@ -116,7 +116,7 @@ void auton::skills() {
   chassis.turnToPoint(-70, -59, {.forwards = false, .voltMax = 70, .timeout = 1000}).waitUntilDone();
 
   scoringMech.moveClaw(12000);
-  chassis.moveToPoint(-59.5, -59, {.forwards = false, .timeout = 1250}).waitUntilDone();
+  chassis.moveToPoint(-60.5, -59, {.forwards = false, .timeout = 1250}).waitUntilDone();
   pros::delay(200);
   logSkillsStep("FIRST_MATCHLOAD_GRABBED");
 
@@ -139,7 +139,7 @@ void auton::skills() {
   chassis.turnToPoint(-70, -59, {.forwards = false, .voltMax = 70, .timeout = 1000}).waitUntilDone();
 
   scoringMech.moveClaw(12000);
-  chassis.moveToPoint(-59.5, -59, {.forwards = false, .timeout = 1100}).waitUntilDone();
+  chassis.moveToPoint(-60.5, -59, {.forwards = false, .timeout = 1100}).waitUntilDone();
   pros::delay(200);
   logSkillsStep("SECOND_MATCHLOAD_GRABBED");
 
@@ -161,7 +161,7 @@ void auton::skills() {
   // pros::delay(200);
   chassis.turnToPoint(-70, -58.5, {.forwards = false, .voltMax = 70, .timeout = 1000}).waitUntilDone();
   scoringMech.moveClaw(12000);
-  chassis.moveToPoint(-59.5, -58.5, {.forwards = false, .timeout = 1100}).waitUntilDone();
+  chassis.moveToPoint(-60.5, -58.5, {.forwards = false, .timeout = 1100}).waitUntilDone();
   pros::delay(150);
   logSkillsStep("THIRD_MATCHLOAD_GRABBED"); // pin only
 
@@ -207,7 +207,7 @@ void auton::skills() {
   scoringMech.moveCascadeTo(15);
   scoringMech.moveClaw(0);
   chassis
-      .turnToPoint(-70, -58.5,
+      .turnToPoint(-70, -58,
                    {.forwards = false,
                     .voltMax = 70,
                     .direction = barc::AngularDirection::CCW_COUNTERCLOCKWISE,
@@ -215,7 +215,7 @@ void auton::skills() {
       .waitUntilDone();
 
   scoringMech.moveClaw(12000);
-  chassis.moveToPoint(-61, -58.5, {.forwards = false, .timeout = 1100}).waitUntilDone();
+  chassis.moveToPoint(-61.5, -58, {.forwards = false, .timeout = 1250}).waitUntilDone();
   pros::delay(200);
   logSkillsStep("FORTH_MATCHLOAD_GRABBED");
 
@@ -242,7 +242,7 @@ void auton::skills() {
       .waitUntilDone();
 
   scoringMech.moveClaw(12000);
-  chassis.moveToPoint(-61, -58, {.forwards = false, .timeout = 1100}).waitUntilDone();
+  chassis.moveToPoint(-61.5, -58, {.forwards = false, .timeout = 1250}).waitUntilDone();
   pros::delay(200);
   logSkillsStep("FIFTH_MATCHLOAD_GRABBED");
 
@@ -269,7 +269,7 @@ void auton::skills() {
       .waitUntilDone();
 
   scoringMech.moveClaw(12000);
-  chassis.moveToPoint(-62, -58, {.forwards = false, .timeout = 1250}).waitUntilDone();
+  chassis.moveToPoint(-61.5, -58, {.forwards = false, .timeout = 1250}).waitUntilDone();
   pros::delay(200);
   logSkillsStep("SIXTH_MATCHLOAD_GRABBED");
 
@@ -296,7 +296,7 @@ void auton::skills() {
       .waitUntilDone();
 
   scoringMech.moveClaw(12000);
-  chassis.moveToPoint(-63, -58, {.forwards = false, .timeout = 1350}).waitUntilDone();
+  chassis.moveToPoint(-62.5, -58, {.forwards = false, .timeout = 1350}).waitUntilDone();
   pros::delay(200);
   logSkillsStep("SEVENTH_MATCHLOAD_GRABBED");
 
