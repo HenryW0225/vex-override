@@ -320,7 +320,7 @@ void auton::skills() {
   pros::delay(200);
   scoringMech.moveClaw(-12000);
   pros::delay(150);
-  chassis.moveDistance(4, {.voltMax = 80, .voltMin = 10, .timeout = 500}).waitUntilDone();
+  chassis.moveDistance(6, {.voltMax = 80, .voltMin = 10, .timeout = 500}).waitUntilDone();
 
   logSkillsStep("SCORED AND PARKED");
   logSkillsStep("DONE");
