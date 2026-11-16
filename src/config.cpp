@@ -18,7 +18,7 @@ AllianceColor color = barc::RED;
 #if SKILLS_BUILD || SKILLS_V_BUILD
 AutonType autonType = barc::SKILLS;
 #else
-AutonType autonType = barc::SKILLS;
+AutonType autonType = barc::LEFT_4PIN;
 #endif
 
 pros::Controller controller(pros::E_CONTROLLER_MASTER);

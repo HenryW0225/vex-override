@@ -35,10 +35,10 @@ void auton::leftSwp() {
   // score preload
   chassis.moveToPose(-48.5, -18, 5, {.forwards = false, .voltMax = 120, .lead = 0.135, .timeout = 1300})
       .waitUntilDone();
-  scoringMech.moveCascadeTo(0);
+  scoringMech.moveCascadeTo(15);
   pros::delay(300);
   scoringMech.moveClaw(-12000);
-  pros::delay(100);
+  pros::delay(250);
   logLeftSWPStep("PRELOAD_SCORED");
 
   // grab first pin + cup
@@ -48,7 +48,7 @@ void auton::leftSwp() {
   chassis.turnToPoint(-59, -18.75, {.forwards = false, .timeout = 550}).waitUntilDone();
   scoringMech.moveClaw(12000);
   chassis.moveToPoint(-59, -18.75, {.forwards = false, .voltMax = 80, .timeout = 750}).waitUntilDone();
-  chassis.moveDistance(2, {.forwards = false, .voltMax = 50, .voltMin = 5, .timeout = 350}).waitUntilDone();
+  chassis.moveDistance(2.25, {.forwards = false, .voltMax = 50, .voltMin = 5, .timeout = 350}).waitUntilDone();
   pros::delay(150);
   logLeftSWPStep("FIRST_GRABBED");
 
@@ -56,9 +56,9 @@ void auton::leftSwp() {
   scoringMech.moveCascadeTo(250);
 
   chassis.moveToPoint(-47, -9.5, {.voltMin = 5, .timeout = 750}).waitUntilDone();
-  chassis.turnToPoint(-46.5, 16, {.forwards = false, .timeout = 650}).waitUntilDone();
+  chassis.turnToPoint(-46.5, 16.25, {.forwards = false, .timeout = 650}).waitUntilDone();
   scoringMech.moveCascadeTo(425);
-  chassis.moveToPoint(-46.5, 16, {.forwards = false, .timeout = 1100}).waitUntilDone();
+  chassis.moveToPoint(-46.5, 16.25, {.forwards = false, .timeout = 1100}).waitUntilDone();
   scoringMech.moveCascadeTo(300);
   pros::delay(175);
   scoringMech.moveClaw(-12000);
@@ -83,7 +83,7 @@ void auton::leftSwp() {
   // The matching heading minimizes the direction change.
 
   // Score second pin + cup
-  scoringMech.moveCascadeTo(300);
+  scoringMech.moveCascadeTo(350);
   chassis.turnToPoint(-24, -48, {.forwards = false, .timeout = 350}).waitUntilDone();
   chassis.moveToPoint(-26.25, -42.5, {.forwards = false, .timeout = 950}).waitUntilDone();
   scoringMech.moveCascadeTo(200);
@@ -103,11 +103,11 @@ void auton::leftSwp() {
   logLeftSWPStep("THIRD_GRABBED");
 
   // Score third pin + cup
-  scoringMech.moveCascadeTo(300);
-  chassis.turnToPoint(-46.75, -31, {.forwards = false, .voltMax = 70, .timeout = 750}).waitUntilDone();
-  chassis.moveToPoint(-46.75, -32.5, {.forwards = false, .timeout = 750}).waitUntilDone();
+  scoringMech.moveCascadeTo(325);
+  chassis.turnToPoint(-47, -30, {.forwards = false, .voltMax = 70, .timeout = 750}).waitUntilDone();
+  chassis.moveToPoint(-47, -31.5, {.forwards = false, .timeout = 750}).waitUntilDone();
   scoringMech.moveCascadeTo(150);
-  pros::delay(250);
+  pros::delay(200);
   scoringMech.moveClaw(-12000);
 
   logLeftSWPStep("THIRD_SCORED");
