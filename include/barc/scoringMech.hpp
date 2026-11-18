@@ -36,6 +36,7 @@ private:
   void driveCascade(int voltage);
   void holdCascade();
   void cascadeTask();
+  void cascadeTelemetryTask();
 
   pros::Motor &cascadeLeft;
   pros::Motor &cascadeRight;
@@ -44,6 +45,9 @@ private:
   barc::Piston &passiveRollerPiston;
 
   pros::Task *cascadeTaskHandle = nullptr;
+  pros::Task *cascadeTelemetryTaskHandle = nullptr;
+  std::atomic<int> cascadeCommandVoltage{0};
+  std::atomic<int> toggleCommandVoltage{0};
   std::atomic<bool> cascadePositionMode{false};
   std::atomic<int> cascadeTarget{0};
   std::atomic<bool> cascadeBumpMode{false};
