@@ -26,29 +26,29 @@ void auton::left4Pin() {
 
   // flip toggle twice
   scoringMech.moveActiveToggleRotations(1.8);
-  scoringMech.moveCascadeTo(185);
-  pros::delay(450);
+  scoringMech.moveCascadeTo(175);
+  pros::delay(400);
   logLeft4PinStep("TOGGLE_FLIPPED");
-  chassis.moveDistance(2, {.forwards = false, .voltMin = 10, .timeout = 250}).waitUntilDone();
+  chassis.moveDistance(2, {.forwards = false, .voltMin = 10, .timeout = 200}).waitUntilDone();
 
   // score preload
-  chassis.moveToPose(-48.5, -18, 5, {.forwards = false, .voltMax = 120, .lead = 0.135, .timeout = 1300})
+  chassis.moveToPose(-48.5, -18, 5, {.forwards = false, .voltMax = 120, .lead = 0.135, .timeout = 1250})
       .waitUntilDone();
   scoringMech.moveCascadeTo(15);
   pros::delay(250);
   scoringMech.moveClaw(-12000);
-  pros::delay(250);
+  pros::delay(200);
   logLeft4PinStep("PRELOAD_SCORED");
 
   // grab first pin + cup
   scoringMech.moveCascadeTo(25);
-  chassis.moveDistance(4.25, {.timeout = 350}).waitUntilDone();
+  chassis.moveDistance(4.4, {.timeout = 600}).waitUntilDone();
   scoringMech.moveClaw(0);
-  chassis.turnToPoint(-59.5, -18.5, {.forwards = false, .voltMax = 80, .timeout = 850}).waitUntilDone();
+  chassis.turnToPoint(-58.25, -18.25, {.forwards = false, .voltMax = 90, .timeout = 1000}).waitUntilDone();
   scoringMech.moveClaw(12000);
-  chassis.moveToPoint(-59.5, -18.5, {.forwards = false, .voltMax = 55, .timeout = 1100}).waitUntilDone();
-  chassis.moveDistance(2.25, {.forwards = false, .voltMax = 50, .voltMin = 5, .timeout = 400}).waitUntilDone();
-  pros::delay(100);
+  chassis.moveToPoint(-58.25, -18.25, {.forwards = false, .voltMax = 60, .timeout = 1000}).waitUntilDone();
+  chassis.swingToHeading(75, {.voltMin = 20, .lockedSide = barc::DriveSide::LEFT, .timeout = 350}).waitUntilDone();
+  pros::delay(150);
   logLeft4PinStep("FIRST_GRABBED");
 
   // score first pin + cup
@@ -60,7 +60,7 @@ void auton::left4Pin() {
   scoringMech.moveCascadeTo(150);
   pros::delay(200);
   scoringMech.moveClaw(-12000);
-  pros::delay(150);
+  pros::delay(100);
   logLeft4PinStep("FIRST_SCORED");
 
   // grab second pin + cup
@@ -68,12 +68,11 @@ void auton::left4Pin() {
   scoringMech.moveCascadeTo(15);
   chassis.turnToPoint(-24, -24, {.forwards = false, .voltMax = 90, .voltMin = 5, .exitRange = 1}).waitUntilDone();
   scoringMech.moveClaw(-12000);
-  chassis
-      .moveToPoint(-31.75, -20.1, {.forwards = false, .voltMax = 80, .voltMin = 2.5, .exitRange = 0.5, .timeout = 1800})
+  chassis.moveToPoint(-31.5, -20, {.forwards = false, .voltMax = 80, .voltMin = 2.5, .exitRange = 0.5, .timeout = 1800})
       .waitUntilDone();
   scoringMech.moveClaw(12000);
-  chassis.moveDistance(3.5, {.forwards = false, .voltMax = 40, .voltMin = 2.5, .exitRange = 0.25}).waitUntilDone();
-  pros::delay(150);
+  chassis.moveDistance(3, {.forwards = false, .voltMax = 40, .voltMin = 2.5, .exitRange = 0.25}).waitUntilDone();
+  pros::delay(100);
   logLeft4PinStep("SECOND_GRABBED");
 
   // score second pin + cup
@@ -88,14 +87,15 @@ void auton::left4Pin() {
   logLeft4PinStep("SECOND_SCORED");
 
   // Grab third pin + cup
-  chassis.moveDistance(6, {.voltMin = 5, .timeout = 550}).waitUntilDone();
+  chassis.moveDistance(6, {.voltMin = 5, .timeout = 500}).waitUntilDone();
   scoringMech.moveCascadeTo(15);
   pros::delay(100);
   chassis.turnToPoint(-48, -48, {.forwards = false, .timeout = 500}).waitUntilDone();
   scoringMech.moveClaw(-12000);
-  chassis.moveToPoint(-44.15, -41, {.forwards = false, .voltMax = 75, .timeout = 850}).waitUntilDone();
+  chassis.moveToPoint(-44, -41.15, {.forwards = false, .voltMax = 75, .timeout = 850}).waitUntilDone();
   scoringMech.moveClaw(12000);
-  chassis.moveDistance(2.5, {.forwards = false, .voltMin = 5, .timeout = 200}).waitUntilDone();
+  chassis.moveDistance(2, {.forwards = false, .voltMin = 5, .timeout = 200}).waitUntilDone();
+  pros::delay(100);
   logLeft4PinStep("THIRD_GRABBED");
 
   // Score third pin + cup
