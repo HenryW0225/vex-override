@@ -199,7 +199,7 @@ void opcontrol() {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
     int leftX = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_X);
 
-    chassis.arcade(leftY, leftX * 0.9); // alex is 1, vihaan is 0.9
+    chassis.sqrtArcade(leftY, leftX); // alex is sqrtArcade, vihaan is arcade
 
     if (!scoringMech.cascadeMacroActive) {
       if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
@@ -208,7 +208,7 @@ void opcontrol() {
         scoringMech.moveCascadeDown();
       } else {
         scoringMech.cascadeRest();
-        if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) { // alex is X, vihaan is L1
+        if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_X)) { // alex is X, vihaan is L1
           scoringMech.moveActiveToggle(12000);
         } else {
           scoringMech.moveActiveToggle(0);
@@ -216,7 +216,7 @@ void opcontrol() {
       }
     }
 
-    bool clawIn = controller.get_digital(pros::E_CONTROLLER_DIGITAL_A); // alex is L1, vihaan is A
+    bool clawIn = controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1); // alex is L1, vihaan is A
     if (clawIn) {
       scoringMech.moveClaw(12000);
     } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
