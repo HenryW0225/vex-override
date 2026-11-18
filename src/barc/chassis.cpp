@@ -102,10 +102,10 @@ Chassis::Chassis(pros::MotorGroup &leftMotors, pros::MotorGroup &rightMotors, fl
                  ExitCondition &swingSmallExit, float slew)
     : leftMotors(leftMotors), rightMotors(rightMotors), trackWidth(trackWidth), wheelDiameter(wheelDiameter), rpm(rpm),
       odometry{odometry}, lateralPIDList(lateralPIDList), lateralPIDListBackward(lateralPIDListBackward),
-      angularPIDList(angularPIDList), curvePID(curvePID),
-      swingPID(swingPID), lateralLargeExit(lateralLargeExit), lateralSmallExit(lateralSmallExit),
-      angularVeryLargeExit(angularVeryLargeExit), angularLargeExit(angularLargeExit),
-      angularSmallExit(angularSmallExit), swingLargeExit(swingLargeExit), swingSmallExit(swingSmallExit), slew(slew) {};
+      angularPIDList(angularPIDList), curvePID(curvePID), swingPID(swingPID), lateralLargeExit(lateralLargeExit),
+      lateralSmallExit(lateralSmallExit), angularVeryLargeExit(angularVeryLargeExit),
+      angularLargeExit(angularLargeExit), angularSmallExit(angularSmallExit), swingLargeExit(swingLargeExit),
+      swingSmallExit(swingSmallExit), slew(slew) {};
 
 Odometry &Chassis::getOdometry() { return odometry; }
 
@@ -203,8 +203,8 @@ void Chassis::waitUntilDone() {
       logMessage(TELEMETRY,
                  "AUTON_SAMPLE,id=%u,t_ms=%u,x=%.3f,y=%.3f,theta=%.3f,left_rpm=%.1f,right_rpm=%.1f,"
                  "left_mA=%d,right_mA=%d,battery_mV=%d\n",
-                 targetMovementId, overallStopwatch.get(), pose.x, pose.y, pose.theta, left.wheelRpm,
-                 right.wheelRpm, left.currentMa, right.currentMa, pros::battery::get_voltage());
+                 targetMovementId, overallStopwatch.get(), pose.x, pose.y, pose.theta, left.wheelRpm, right.wheelRpm,
+                 left.currentMa, right.currentMa, pros::battery::get_voltage());
       lastTelemetry = now;
     }
     pros::c::task_delay_until(&last, 10);
@@ -261,8 +261,8 @@ void Chassis::runMovement(Movement movement) {
   logMessage(TELEMETRY,
              "AUTON_MOVE_START,id=%d,t_ms=%u,type=%s,start_x=%.3f,start_y=%.3f,start_theta=%.3f,"
              "target_x=%.3f,target_y=%.3f,target_theta=%.3f\n",
-             id, overallStopwatch.get(), movementTypeName(movement.type), startPose.x, startPose.y,
-             startPose.theta, movement.x, movement.y, movement.theta);
+             id, overallStopwatch.get(), movementTypeName(movement.type), startPose.x, startPose.y, startPose.theta,
+             movement.x, movement.y, movement.theta);
   logMessage(TELEMETRY,
              "AUTON_MOVE_CONFIG,id=%d,forwards=%d,volt_max=%.1f,volt_min=%.1f,exit_range=%.3f,"
              "angular_correction=%d,timeout_ms=%d\n",
@@ -305,23 +305,21 @@ void Chassis::runMovement(Movement movement) {
   if (movement.type == TURN_TO_HEADING || movement.type == SWING_TO_HEADING || movement.type == MOVE_TO_POSE) {
     headingError = std::fabs(angleError(movement.theta, finalPose.theta, false));
   } else if (movement.type == TURN_TO_POINT) {
-    const float targetHeading =
-        radToDeg(M_PI_2 - std::atan2(movement.y - finalPose.y, movement.x - finalPose.x));
+    const float targetHeading = radToDeg(M_PI_2 - std::atan2(movement.y - finalPose.y, movement.x - finalPose.x));
     const float robotHeading = movement.forwards ? finalPose.theta : finalPose.theta - 180;
     headingError = std::fabs(angleError(targetHeading, robotHeading, false));
   }
-  const char *exit = !movementsEnabled.load()
-                         ? "INTERRUPTED"
-                         : durationMs + 10 >= static_cast<uint32_t>(movement.timeout) ? "TIME_LIMIT"
-                                                                                     : "CONTROLLER_EXIT";
+  const char *exit = !movementsEnabled.load()                                     ? "INTERRUPTED"
+                     : durationMs + 10 >= static_cast<uint32_t>(movement.timeout) ? "TIME_LIMIT"
+                                                                                  : "CONTROLLER_EXIT";
   const DriveSideTelemetry left = readDriveSide(leftMotors, rpm);
   const DriveSideTelemetry right = readDriveSide(rightMotors, rpm);
 
   logMessage(TELEMETRY,
              "AUTON_MOVE_END,id=%d,t_ms=%u,duration_ms=%u,exit=%s,x=%.3f,y=%.3f,theta=%.3f,"
              "position_error=%.3f,heading_error=%.3f,distance=%.3f,battery_mV=%d\n",
-             id, overallStopwatch.get(), durationMs, exit, finalPose.x, finalPose.y, finalPose.theta,
-             positionError, headingError, distanceTraveled.load(), pros::battery::get_voltage());
+             id, overallStopwatch.get(), durationMs, exit, finalPose.x, finalPose.y, finalPose.theta, positionError,
+             headingError, distanceTraveled.load(), pros::battery::get_voltage());
   logMessage(TELEMETRY,
              "AUTON_DRIVE_END,id=%d,left_rpm=%.1f,right_rpm=%.1f,left_mA=%d,right_mA=%d,"
              "left_temp_C=%.1f,right_temp_C=%.1f\n",
@@ -345,8 +343,7 @@ void Chassis::run() {
         }
 
         if (nextMovement.has_value()) {
-          logMessage(DEBUG, "Starting to run movement type %d (id %u)\n", nextMovement->type,
-                     nextMovement->queueId);
+          logMessage(DEBUG, "Starting to run movement type %d (id %u)\n", nextMovement->type, nextMovement->queueId);
           runMovement(*nextMovement);
 
           distanceTraveled.store(0);
@@ -581,8 +578,8 @@ void Chassis::moveToPointInternal(Movement movement) {
     if (!holdHeading && !settleHeading && distTarget < 4)
       settleHeading = pose.angle(target);
     // A distance move follows its starting heading, including while braking near the endpoint.
-    float angularError = angleError(adjustedRobotTheta,
-                                    holdHeading ? target.theta : settleHeading.value_or(pose.angle(target)));
+    float angularError =
+        angleError(adjustedRobotTheta, holdHeading ? target.theta : settleHeading.value_or(pose.angle(target)));
     if (close) {
       if (angularError > M_PI_2)
         angularError -= M_PI;
@@ -593,10 +590,9 @@ void Chassis::moveToPointInternal(Movement movement) {
 
     if (holdHeading && movement.angularCorrection) {
       const uint32_t now = timer.getTimePassed();
-      const float yawRate = previousHeadingError
-                                ? fabs(radToDeg(angleError(angularError, *previousHeadingError))) * 1000 /
-                                      std::max<uint32_t>(1, now - previousHeadingTime)
-                                : 0;
+      const float yawRate = previousHeadingError ? fabs(radToDeg(angleError(angularError, *previousHeadingError))) *
+                                                       1000 / std::max<uint32_t>(1, now - previousHeadingTime)
+                                                 : 0;
       if (fabs(radToDeg(angularError)) > 1 || yawRate > 5)
         headingHoldExit.reset();
       else
@@ -679,13 +675,20 @@ void Chassis::moveToPointInternal(Movement movement) {
     leftMotors.move(leftPower);
     rightMotors.move(rightPower);
     if (capture && sampleCount < 400) {
-      samples[sampleCount++] = {timer.getTimePassed(), pose.x, pose.y, radToDeg(M_PI_2 - pose.theta),
-                               lateralError, radToDeg(angularError), lateralPidOut, angularPidOut,
-                               leftPower, rightPower};
+      samples[sampleCount++] = {timer.getTimePassed(),
+                                pose.x,
+                                pose.y,
+                                radToDeg(M_PI_2 - pose.theta),
+                                lateralError,
+                                radToDeg(angularError),
+                                lateralPidOut,
+                                angularPidOut,
+                                leftPower,
+                                rightPower};
       if (sampleCount % 10 == 1)
         logMessage(TELEMETRY, "DRIVE_HEADING,id=%u,t_ms=%u,y=%.3f,theta=%.3f,left_cmd=%.2f,right_cmd=%.2f\n",
-                   movement.queueId, timer.getTimePassed(), pose.y, radToDeg(M_PI_2 - pose.theta),
-                   leftPower, rightPower);
+                   movement.queueId, timer.getTimePassed(), pose.y, radToDeg(M_PI_2 - pose.theta), leftPower,
+                   rightPower);
     }
 
     // delay to save resources
@@ -695,22 +698,22 @@ void Chassis::moveToPointInternal(Movement movement) {
   if (capture) {
     leftMotors.move(0);
     rightMotors.move(0);
-    logMessage(TELEMETRY, "DRIVE_END,id=%u,movement_ms=%u,samples=%u,truncated=%d,battery_mV=%d\n",
-               movement.queueId, timer.getTimePassed(), sampleCount, sampleCount == 400,
-               pros::battery::get_voltage());
+    logMessage(TELEMETRY, "DRIVE_END,id=%u,movement_ms=%u,samples=%u,truncated=%d,battery_mV=%d\n", movement.queueId,
+               timer.getTimePassed(), sampleCount, sampleCount == 400, pros::battery::get_voltage());
     for (int i = 0; i <= 3; ++i) {
       const Pose settledPose = odometry.getPose();
-      logMessage(TELEMETRY, "DRIVE_SETTLE,id=%u,t_ms=%u,x=%.3f,y=%.3f,theta=%.3f\n",
-                 movement.queueId, timer.getTimePassed(), settledPose.x, settledPose.y, settledPose.theta);
+      logMessage(TELEMETRY, "DRIVE_SETTLE,id=%u,t_ms=%u,x=%.3f,y=%.3f,theta=%.3f\n", movement.queueId,
+                 timer.getTimePassed(), settledPose.x, settledPose.y, settledPose.theta);
       if (i < 3)
         pros::delay(100);
     }
-    logMessage(TELEMETRY, "DRIVE_HEADER,id,t_ms,x,y,theta,lateral_error,angular_error,lateral_pid,angular_pid,left_cmd,right_cmd\n");
+    logMessage(
+        TELEMETRY,
+        "DRIVE_HEADER,id,t_ms,x,y,theta,lateral_error,angular_error,lateral_pid,angular_pid,left_cmd,right_cmd\n");
     for (unsigned i = 0; i < sampleCount; ++i) {
       const auto &s = samples[i];
-      logMessage(TELEMETRY, "DRIVE_SAMPLE,%u,%u,%.3f,%.3f,%.3f,%.3f,%.3f,%.2f,%.2f,%.2f,%.2f\n",
-                 movement.queueId, s.ms, s.x, s.y, s.theta, s.lateralError, s.angularError,
-                 s.lateralPid, s.angularPid, s.left, s.right);
+      logMessage(TELEMETRY, "DRIVE_SAMPLE,%u,%u,%.3f,%.3f,%.3f,%.3f,%.3f,%.2f,%.2f,%.2f,%.2f\n", movement.queueId, s.ms,
+                 s.x, s.y, s.theta, s.lateralError, s.angularError, s.lateralPid, s.angularPid, s.left, s.right);
       pros::delay(30); // Pace the dump for the controller's wireless terminal; motors are already stopped.
     }
   }
@@ -1032,6 +1035,25 @@ void Chassis::arcade(int throttle, int turn) {
   }
 
   move(throttle + turn, throttle - turn);
+}
+
+int Chassis::sqrtArcadeScale(int value) {
+  if (value == 0) {
+    return 0;
+  }
+
+  int sign = (value > 0) ? 1 : -1;
+  double magnitude = std::abs(static_cast<double>(value));
+  double scaled = std::sqrt(127.0 * magnitude);
+
+  return sign * static_cast<int>(std::round(scaled));
+}
+
+void Chassis::sqrtArcade(int throttle, int turn) {
+  int scaledThrottle = sqrtArcadeScale(throttle);
+  int scaledTurn = sqrtArcadeScale(turn);
+
+  arcade(scaledThrottle, scaledTurn);
 }
 
 void Chassis::choosePID(Movement &movement) {

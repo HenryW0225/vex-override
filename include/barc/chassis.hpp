@@ -99,6 +99,8 @@ public:
   void run();
 
   void arcade(int throttle, int turn);
+  int sqrtArcadeScale(int value);
+  void sqrtArcade(int throttle, int turn);
 
 private:
   pros::MotorGroup &leftMotors;
