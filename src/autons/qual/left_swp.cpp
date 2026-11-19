@@ -35,8 +35,8 @@ void auton::leftSwp() {
   // score preload
   chassis.moveToPose(-48, -18, 0, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200})
       .waitUntilDone();
-  scoringMech.moveCascadeTo(60);
-  pros::delay(250);
+  scoringMech.moveCascadeTo(50);
+  pros::delay(275);
   scoringMech.moveClaw(-12000);
   pros::delay(175);
   logLeftSWPStep("PRELOAD_SCORED");
