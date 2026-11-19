@@ -34,13 +34,15 @@ void auton::left3Pin() {
   // score preload
   chassis.moveToPose(-48, -18, 0, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200})
       .waitUntilDone();
+  // chassis.moveToPose(-47.8, -18, 0, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200})
+  //     .waitUntilDone(); // ATTN: some fields may need small adjustment to X or Y
   scoringMech.moveCascadeTo(50);
   pros::delay(275);
   scoringMech.moveClaw(-12000);
   pros::delay(175);
   logLeft3PinStep("PRELOAD_SCORED");
 
-  // // grab first pin + cup
+  // grab first pin + cup
   scoringMech.moveCascadeTo(25);
   chassis.moveDistance(4.4, {.timeout = 600}).waitUntilDone();
   scoringMech.moveClaw(0);

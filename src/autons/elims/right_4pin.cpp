@@ -34,6 +34,8 @@ void auton::right4Pin() {
   // score preload
   chassis.moveToPose(-18, -48, 90, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200})
       .waitUntilDone();
+  // chassis.moveToPose(-18, -47.8, 90, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200})
+  //     .waitUntilDone(); // ATTN: some fields may need small adjustment to X or Y
   scoringMech.moveCascadeTo(50);
   pros::delay(275);
   scoringMech.moveClaw(-12000);

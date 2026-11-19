@@ -35,6 +35,8 @@ void auton::leftSwp() {
   // score preload
   chassis.moveToPose(-48, -18, 0, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200})
       .waitUntilDone();
+  // chassis.moveToPose(-47.8, -18, 0, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200})
+  //     .waitUntilDone(); // ATTN: some fields may need small adjustment to X or Y
   scoringMech.moveCascadeTo(50);
   pros::delay(275);
   scoringMech.moveClaw(-12000);
