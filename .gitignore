@@ -21,3 +21,6 @@ temp.errors
 
 # NodeJS
 .env
+
+# Local documentation and test reports
+/docs/
