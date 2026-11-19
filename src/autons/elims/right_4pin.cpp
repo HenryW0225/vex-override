@@ -26,9 +26,14 @@ void auton::right4Pin() {
 
   // flip toggle twice
   scoringMech.moveActiveToggleRotations(1.8);
+  // wait till the roller mech finishes
+  if (scoringMech.waitUntilToggleDone(1000)) {
+    logRight4PinStep("TOGGLE_FLIPPED");
+  } else {
+    logRight4PinStep("TOGGLE_TIMEOUT");
+  }
+  // cascade needs to run after the toggle mech, because of ratchet PTO
   scoringMech.moveCascadeTo(185);
-  pros::delay(400);
-  logRight4PinStep("TOGGLE_FLIPPED");
 
   chassis.moveDistance(5, {.forwards = false, .voltMin = 10, .timeout = 600}).waitUntilDone();
   // score preload

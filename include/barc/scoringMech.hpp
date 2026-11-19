@@ -17,6 +17,8 @@ public:
 
   void moveActiveToggle(float voltage);
   void moveActiveToggleRotations(double rotations);
+  // Stops toggle power on completion or timeout; returns true when near target at low RPM.
+  bool waitUntilToggleDone(uint32_t timeoutMs = 1000);
 
   void moveCascadeUp();
   void moveCascadeDown();
@@ -47,11 +49,11 @@ private:
   pros::Task *cascadeTaskHandle = nullptr;
   pros::Task *cascadeTelemetryTaskHandle = nullptr;
   std::atomic<int> cascadeCommandVoltage{0};
-  std::atomic<int> toggleCommandVoltage{0};
   std::atomic<bool> cascadePositionMode{false};
   std::atomic<int> cascadeTarget{0};
   std::atomic<bool> cascadeBumpMode{false};
   std::atomic<int> cascadeBumpTarget{0};
+  std::atomic<uint32_t> cascadeBumpStartedAt{0};
   int cascadeDownRamp = 0;
 };
 
