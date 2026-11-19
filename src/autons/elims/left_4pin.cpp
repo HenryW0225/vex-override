@@ -26,18 +26,18 @@ void auton::left4Pin() {
 
   // flip toggle twice
   scoringMech.moveActiveToggleRotations(1.8);
-  scoringMech.moveCascadeTo(175);
+  scoringMech.moveCascadeTo(185);
   pros::delay(400);
   logLeft4PinStep("TOGGLE_FLIPPED");
-  chassis.moveDistance(2, {.forwards = false, .voltMin = 10, .timeout = 200}).waitUntilDone();
 
+  chassis.moveDistance(5, {.forwards = false, .voltMin = 10, .timeout = 600}).waitUntilDone();
   // score preload
-  chassis.moveToPose(-48.5, -18, 5, {.forwards = false, .voltMax = 120, .lead = 0.135, .timeout = 1250})
+  chassis.moveToPose(-48, -18, 0, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200})
       .waitUntilDone();
-  scoringMech.moveCascadeTo(15);
+  scoringMech.moveCascadeTo(60);
   pros::delay(250);
   scoringMech.moveClaw(-12000);
-  pros::delay(200);
+  pros::delay(175);
   logLeft4PinStep("PRELOAD_SCORED");
 
   // grab first pin + cup
