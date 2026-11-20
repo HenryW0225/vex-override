@@ -33,18 +33,15 @@ void auton::right3Pin() {
     logRight3PinStep("TOGGLE_TIMEOUT");
   }
   // cascade needs to run after the toggle mech, because of ratchet PTO
-  scoringMech.moveCascadeTo(185);
+  scoringMech.moveCascadeTo(160);
 
   chassis.moveDistance(5, {.forwards = false, .voltMin = 10, .timeout = 600}).waitUntilDone();
   // score preload
-  chassis.moveToPose(-18, -48, 90, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200})
-      .waitUntilDone();
-  // chassis.moveToPose(-18, -47.8, 90, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200})
-  //     .waitUntilDone(); // ATTN: some fields may need small adjustment to X or Y
-  scoringMech.moveCascadeTo(50);
-  pros::delay(275);
+  chassis.moveToPose(-18, -48, 90, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200}).waitUntilDone();
+  scoringMech.moveCascadeTo(90);
+  pros::delay(300);
   scoringMech.moveClaw(-12000);
-  pros::delay(175);
+  pros::delay(150);
 
   logRight3PinStep("PRELOAD_SCORED");
 

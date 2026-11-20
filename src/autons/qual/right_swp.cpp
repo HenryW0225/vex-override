@@ -34,18 +34,15 @@ void auton::rightSwp() {
     logRightSwpStep("TOGGLE_TIMEOUT");
   }
   // cascade needs to run after the toggle mech, because of ratchet PTO
-  scoringMech.moveCascadeTo(185);
+  scoringMech.moveCascadeTo(160);
 
   chassis.moveDistance(5, {.forwards = false, .voltMin = 10, .timeout = 600}).waitUntilDone();
   // score preload
-  chassis.moveToPose(-18, -48, 90, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200})
-      .waitUntilDone();
-  // chassis.moveToPose(-18, -47.8, 90, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200})
-  //     .waitUntilDone(); // ATTN: some fields may need small adjustment to X or Y
-  scoringMech.moveCascadeTo(50);
-  pros::delay(275);
+  chassis.moveToPose(-18, -48, 90, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200}).waitUntilDone();
+  scoringMech.moveCascadeTo(90);
+  pros::delay(300);
   scoringMech.moveClaw(-12000);
-  pros::delay(175);
+  pros::delay(150);
   logRightSwpStep("PRELOAD_SCORED");
 
   // grab first pin + cup
@@ -59,7 +56,6 @@ void auton::rightSwp() {
   pros::delay(150);
   logRightSwpStep("FIRST_GRABBED");
 
-
   // Score first pin + cup
   scoringMech.moveCascadeTo(250);
 
@@ -72,7 +68,6 @@ void auton::rightSwp() {
   scoringMech.moveClaw(-12000);
   pros::delay(100);
   logRightSwpStep("FIRST_SCORED");
-
 
   // Grab second pin + cup
   chassis.moveDistance(6, {.voltMin = 5, .timeout = 350}).waitUntilDone();
@@ -101,7 +96,6 @@ void auton::rightSwp() {
   pros::delay(150);
 
   logRightSwpStep("SECOND_SCORED");
-
 
   // Grab third pin + cup
   chassis.moveDistance(4.75, {.voltMin = 5, .timeout = 350}).waitUntilDone();

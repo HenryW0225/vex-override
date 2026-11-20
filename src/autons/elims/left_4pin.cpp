@@ -33,18 +33,13 @@ void auton::left4Pin() {
     logLeft4PinStep("TOGGLE_TIMEOUT");
   }
   // cascade needs to run after the toggle mech, because of ratchet PTO
-  scoringMech.moveCascadeTo(185);
-
+  scoringMech.moveCascadeTo(160);
   chassis.moveDistance(5, {.forwards = false, .voltMin = 10, .timeout = 600}).waitUntilDone();
-  // score preload
-  chassis.moveToPose(-48, -18, 0, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200})
-      .waitUntilDone();
-  // chassis.moveToPose(-47.8, -18, 0, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200})
-  //     .waitUntilDone(); // ATTN: some fields may need small adjustment to X or Y
-  scoringMech.moveCascadeTo(50);
-  pros::delay(275);
+  chassis.moveToPose(-48, -18, 0, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200}).waitUntilDone();
+  scoringMech.moveCascadeTo(90);
+  pros::delay(300);
   scoringMech.moveClaw(-12000);
-  pros::delay(175);
+  pros::delay(150);
   logLeft4PinStep("PRELOAD_SCORED");
 
   // grab first pin + cup
@@ -52,7 +47,8 @@ void auton::left4Pin() {
   scoringMech.moveCascadeTo(15);
   chassis.turnToPoint(-24, -24, {.forwards = false, .voltMax = 90, .voltMin = 5, .exitRange = 1}).waitUntilDone();
   scoringMech.moveClaw(-12000);
-  chassis.moveToPoint(-31.5, -19.75, {.forwards = false, .voltMax = 80, .voltMin = 2.5, .exitRange = 0.5, .timeout = 1000})
+  chassis
+      .moveToPoint(-31.5, -19.75, {.forwards = false, .voltMax = 80, .voltMin = 2.5, .exitRange = 0.5, .timeout = 1000})
       .waitUntilDone();
   scoringMech.moveClaw(12000);
   chassis.moveDistance(3, {.forwards = false, .voltMax = 40, .voltMin = 2.5, .exitRange = 0.25}).waitUntilDone();

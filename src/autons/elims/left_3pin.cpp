@@ -33,18 +33,13 @@ void auton::left3Pin() {
     logLeft3PinStep("TOGGLE_TIMEOUT");
   }
   // cascade needs to run after the toggle mech, because of ratchet PTO
-  scoringMech.moveCascadeTo(185);
-
+  scoringMech.moveCascadeTo(160);
   chassis.moveDistance(5, {.forwards = false, .voltMin = 10, .timeout = 600}).waitUntilDone();
-  // score preload
-  chassis.moveToPose(-48, -18, 0, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200})
-      .waitUntilDone();
-  // chassis.moveToPose(-47.8, -18, 0, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200})
-  //     .waitUntilDone(); // ATTN: some fields may need small adjustment to X or Y
-  scoringMech.moveCascadeTo(50);
-  pros::delay(275);
+  chassis.moveToPose(-48, -18, 0, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200}).waitUntilDone();
+  scoringMech.moveCascadeTo(90);
+  pros::delay(300);
   scoringMech.moveClaw(-12000);
-  pros::delay(175);
+  pros::delay(150);
   logLeft3PinStep("PRELOAD_SCORED");
 
   // grab first pin + cup
@@ -100,7 +95,8 @@ void auton::left3Pin() {
   // scoringMech.moveCascadeTo(15);
   // chassis.turnToPoint(-24, 0, {.forwards = false, .timeout = 500}).waitUntilDone();
   // scoringMech.moveClaw(-12000);
-  // chassis.moveToPoint(-29.25, 0.75, {.forwards = false, .voltMax = 80, .voltMin = 2.5, .exitRange = 0.5, .timeout = 1800})
+  // chassis.moveToPoint(-29.25, 0.75, {.forwards = false, .voltMax = 80, .voltMin = 2.5, .exitRange = 0.5, .timeout =
+  // 1800})
   //     .waitUntilDone();
   // scoringMech.moveClaw(12000);
   // chassis.moveDistance(2, {.forwards = false, .voltMax = 40, .voltMin = 2.5, .exitRange = 0.25}).waitUntilDone();
@@ -108,7 +104,8 @@ void auton::left3Pin() {
 
   // logLeft3PinStep("THIRD_GRABBED");
   // scoringMech.moveCascadeTo(500);
-  // chassis.moveToPoint(-5, -0.75, {.forwards = false, .voltMax = 80, .voltMin = 2.5, .exitRange = 0.5, .timeout = 750})
+  // chassis.moveToPoint(-5, -0.75, {.forwards = false, .voltMax = 80, .voltMin = 2.5, .exitRange = 0.5, .timeout =
+  // 750})
   //     .waitUntilDone();
   // scoringMech.moveCascadeTo(375);
   // pros::delay(175);
