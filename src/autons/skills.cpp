@@ -42,114 +42,114 @@ void auton::skills() {
   pros::delay(150);
   logSkillsStep("PRELOAD_SCORED");
 
-  // // grab first pin + cup
-  // chassis.moveDistance(6, {.voltMax = 70, .voltMin = 5, .timeout = 500}).waitUntilDone();
-  // scoringMech.moveCascadeTo(15);
-  // chassis.turnToPoint(-24, -24, {.forwards = false, .voltMax = 90, .voltMin = 5, .exitRange = 1}).waitUntilDone();
-  // scoringMech.moveClaw(-12000);
-  // chassis
-  //     .moveToPoint(-31.5, -19.75, {.forwards = false, .voltMax = 80, .voltMin = 2.5, .exitRange = 0.5, .timeout =
-  //     1000}) .waitUntilDone();
-  // scoringMech.moveClaw(12000);
-  // chassis.moveDistance(3, {.forwards = false, .voltMax = 40, .voltMin = 2.5, .exitRange = 0.25}).waitUntilDone();
-  // pros::delay(100);
-  // logSkillsStep("FIRST_GRABBED");
+  // grab first pin + cup
+  chassis.moveDistance(6, {.voltMax = 70, .voltMin = 5, .timeout = 500}).waitUntilDone();
+  scoringMech.moveCascadeTo(15);
+  chassis.turnToPoint(-24, -24, {.forwards = false, .voltMax = 90, .voltMin = 5, .exitRange = 1}).waitUntilDone();
+  scoringMech.moveClaw(-12000);
+  chassis
+      .moveToPoint(-30.5, -19.75, {.forwards = false, .voltMax = 80, .voltMin = 2.5, .exitRange = 0.5, .timeout = 1000})
+      .waitUntilDone();
+  scoringMech.moveClaw(12000);
+  chassis.moveDistance(3, {.forwards = false, .voltMax = 40, .voltMin = 2.5, .exitRange = 0.25}).waitUntilDone();
+  pros::delay(100);
+  logSkillsStep("FIRST_GRABBED");
 
-  // // Score first pin + cup
-  // scoringMech.moveCascadeTo(300);
-  // chassis.turnToPoint(-47.5, -24, {.forwards = false, .timeout = 600}).waitUntilDone();
-  // chassis.moveToPoint(-39.75, -23, {.forwards = false, .timeout = 800}).waitUntilDone();
-  // scoringMech.moveCascadeTo(200);
-  // pros::delay(200);
-  // scoringMech.moveClaw(-12000);
-  // pros::delay(100);
-  // logSkillsStep("FIRST_SCORED");
+  // Score first pin + cup
+  scoringMech.moveCascadeTo(300);
+  chassis.turnToPoint(-47.5, -24, {.forwards = false, .timeout = 600}).waitUntilDone();
+  chassis.moveToPoint(-39.75, -23, {.forwards = false, .timeout = 800}).waitUntilDone();
+  scoringMech.moveCascadeTo(200);
+  pros::delay(200);
+  scoringMech.moveClaw(-12000);
+  pros::delay(100);
+  logSkillsStep("FIRST_SCORED");
 
-  // // Grab second pin + cup
-  // scoringMech.moveCascadeTo(10);
-  // chassis.moveDistance(6, {.voltMin = 5, .timeout = 500}).waitUntilDone();
-  // chassis.turnToPoint(-48, -48, {.forwards = false, .timeout = 500}).waitUntilDone();
-  // scoringMech.moveClaw(-12000);
-  // chassis.moveToPoint(-44, -41.15, {.forwards = false, .voltMax = 75, .timeout = 850}).waitUntilDone();
-  // scoringMech.moveClaw(12000);
-  // chassis.moveDistance(2, {.forwards = false, .voltMin = 5, .timeout = 200}).waitUntilDone();
-  // pros::delay(100);
-  // logSkillsStep("SECOND_GRABBED");
+  // Grab second pin + cup
+  scoringMech.moveCascadeTo(10);
+  chassis.moveDistance(6, {.voltMin = 5, .timeout = 500}).waitUntilDone();
+  chassis.turnToPoint(-48, -48, {.forwards = false, .timeout = 500}).waitUntilDone();
+  scoringMech.moveClaw(-12000);
+  chassis.moveToPoint(-44, -41.15, {.forwards = false, .voltMax = 75, .timeout = 850}).waitUntilDone();
+  scoringMech.moveClaw(12000);
+  chassis.moveDistance(2, {.forwards = false, .voltMin = 5, .timeout = 200}).waitUntilDone();
+  pros::delay(100);
+  logSkillsStep("SECOND_GRABBED");
 
-  // // Score second pin + cup
-  // scoringMech.moveCascadeTo(550);
-  // chassis.turnToPoint(-47.5, -24, {.forwards = false, .voltMax = 70, .timeout = 750}).waitUntilDone();
-  // chassis.moveToPoint(-47, -31.25, {.forwards = false, .timeout = 600}).waitUntilDone();
-  // scoringMech.moveCascadeTo(400);
-  // pros::delay(200);
-  // scoringMech.moveClaw(-12000);
-  // pros::delay(100);
-  // logSkillsStep("SECOND_SCORED");
+  // Score second pin + cup
+  scoringMech.moveCascadeTo(550);
+  chassis.turnToPoint(-47.5, -24, {.forwards = false, .voltMax = 70, .timeout = 750}).waitUntilDone();
+  chassis.moveToPoint(-47, -31.5, {.forwards = false, .voltMax = 100, .timeout = 600}).waitUntilDone();
+  scoringMech.moveCascadeTo(450);
+  pros::delay(200);
+  scoringMech.moveClaw(-12000);
+  pros::delay(100);
+  logSkillsStep("SECOND_SCORED");
 
-  // scoringMech.moveCascadeTo(10);
-  // chassis.moveToPoint(-48, -59, {.forwards = true, .timeout = 1000}).waitUntilDone();
-  // scoringMech.moveClaw(0);
-  // chassis.turnToPoint(-60, -59, {.forwards = false, .voltMax = 70, .timeout = 1000}).waitUntilDone();
+  scoringMech.moveCascadeTo(10);
+  chassis.moveToPoint(-48, -59, {.forwards = true, .timeout = 1000}).waitUntilDone();
+  scoringMech.moveClaw(0);
+  chassis.turnToPoint(-60, -59, {.forwards = false, .voltMax = 70, .timeout = 1000}).waitUntilDone();
 
-  // scoringMech.moveClaw(12000);
-  // chassis.moveToPoint(-59.5, -59, {.forwards = false, .timeout = 1250}).waitUntilDone();
-  // pros::delay(150);
-  // logSkillsStep("FIRST_MATCHLOAD_GRABBED");
+  scoringMech.moveClaw(12000);
+  chassis.moveToPoint(-59.5, -59, {.forwards = false, .timeout = 1250}).waitUntilDone();
+  pros::delay(150);
+  logSkillsStep("FIRST_MATCHLOAD_GRABBED");
 
-  // scoringMech.moveCascadeTo(800);
-  // chassis.moveDistance(11.5, {.voltMax = 80, .voltMin = 5, .timeout = 1000}).waitUntilDone();
-  // chassis.turnToPoint(-47.5, -24, {.forwards = false, .voltMax = 70, .timeout = 1000}).waitUntilDone();
-  // chassis.moveToPoint(-47.6, -30.5, {.forwards = false, .voltMax = 70, .timeout = 1400}).waitUntilDone();
-  // scoringMech.moveCascadeTo(600);
-  // pros::delay(200);
-  // scoringMech.moveClaw(-12000);
-  // pros::delay(150);
+  scoringMech.moveCascadeTo(800);
+  chassis.moveDistance(11.5, {.voltMax = 80, .voltMin = 5, .timeout = 1000}).waitUntilDone();
+  chassis.turnToPoint(-47.5, -24, {.forwards = false, .voltMax = 70, .timeout = 1000}).waitUntilDone();
+  chassis.moveToPoint(-47.6, -30.5, {.forwards = false, .voltMax = 70, .timeout = 1400}).waitUntilDone();
+  scoringMech.moveCascadeTo(600);
+  pros::delay(200);
+  scoringMech.moveClaw(-12000);
+  pros::delay(150);
 
-  // logSkillsStep("FIRST_MATCHLOAD_SCORED");
+  logSkillsStep("FIRST_MATCHLOAD_SCORED");
 
-  // scoringMech.moveCascadeTo(15);
-  // chassis.moveToPoint(-48, -59, {.forwards = true, .voltMax = 70, .timeout = 1000}).waitUntilDone();
-  // scoringMech.moveClaw(0);
-  // chassis.turnToPoint(-60, -59, {.forwards = false, .voltMax = 70, .timeout = 1000}).waitUntilDone();
+  scoringMech.moveCascadeTo(15);
+  chassis.moveToPoint(-48, -59, {.forwards = true, .voltMax = 70, .timeout = 1000}).waitUntilDone();
+  scoringMech.moveClaw(0);
+  chassis.turnToPoint(-60, -59, {.forwards = false, .voltMax = 70, .timeout = 1000}).waitUntilDone();
 
-  // scoringMech.moveClaw(12000);
-  // chassis.moveToPoint(-59.5, -59, {.forwards = false, .timeout = 1100}).waitUntilDone();
-  // pros::delay(175);
-  // logSkillsStep("SECOND_MATCHLOAD_GRABBED");
+  scoringMech.moveClaw(12000);
+  chassis.moveToPoint(-59.5, -59, {.forwards = false, .timeout = 1100}).waitUntilDone();
+  pros::delay(175);
+  logSkillsStep("SECOND_MATCHLOAD_GRABBED");
 
-  // scoringMech.moveCascadeTo(1050);
-  // chassis.moveDistance(11.5, {.voltMax = 80, .voltMin = 5, .timeout = 1000}).waitUntilDone();
-  // chassis.turnToPoint(-47.5, -24, {.forwards = false, .voltMax = 60, .timeout = 1000}).waitUntilDone();
-  // chassis.moveToPoint(-47.5, -30.5, {.forwards = false, .voltMax = 60, .timeout = 1400}).waitUntilDone();
-  // scoringMech.moveCascadeTo(900);
-  // pros::delay(200);
-  // scoringMech.moveClaw(-12000);
-  // pros::delay(150);
+  scoringMech.moveCascadeTo(1050);
+  chassis.moveDistance(11.5, {.voltMax = 80, .voltMin = 5, .timeout = 1000}).waitUntilDone();
+  chassis.turnToPoint(-47.5, -24, {.forwards = false, .voltMax = 60, .timeout = 1000}).waitUntilDone();
+  chassis.moveToPoint(-47.5, -30.5, {.forwards = false, .voltMax = 60, .timeout = 1400}).waitUntilDone();
+  scoringMech.moveCascadeTo(900);
+  pros::delay(200);
+  scoringMech.moveClaw(-12000);
+  pros::delay(150);
 
-  // logSkillsStep("SECOND_MATCHLOAD_SCORED");
+  logSkillsStep("SECOND_MATCHLOAD_SCORED");
 
-  // // grab third pin + cup off the wall
-  // scoringMech.moveCascadeTo(10);
-  // chassis.moveDistance(4.5, {.timeout = 600}).waitUntilDone();
-  // scoringMech.moveClaw(0);
-  // chassis.turnToPoint(-58.25, -29.25, {.forwards = false, .voltMax = 90, .timeout = 1000}).waitUntilDone();
-  // scoringMech.moveClaw(12000);
-  // chassis.moveToPoint(-58.25, -29.25, {.forwards = false, .voltMax = 70, .timeout = 1000}).waitUntilDone();
-  // chassis.swingToHeading(105, {.voltMin = 20, .lockedSide = barc::DriveSide::RIGHT, .timeout = 350}).waitUntilDone();
-  // pros::delay(150);
-  // logSkillsStep("THIRD_GRABBED");
+  // grab third pin + cup off the wall
+  scoringMech.moveCascadeTo(10);
+  chassis.moveDistance(4.5, {.timeout = 600}).waitUntilDone();
+  scoringMech.moveClaw(0);
+  chassis.turnToPoint(-58.25, -29.25, {.forwards = false, .voltMax = 90, .timeout = 1000}).waitUntilDone();
+  scoringMech.moveClaw(12000);
+  chassis.moveToPoint(-58.25, -29.25, {.forwards = false, .voltMax = 70, .timeout = 1000}).waitUntilDone();
+  chassis.swingToHeading(105, {.voltMin = 20, .lockedSide = barc::DriveSide::RIGHT, .timeout = 350}).waitUntilDone();
+  pros::delay(150);
+  logSkillsStep("THIRD_GRABBED");
 
-  // // // score third pin + cup
-  // scoringMech.moveCascadeTo(1275);
-  // chassis.moveToPoint(-47, -38, {.voltMin = 5, .timeout = 750}).waitUntilDone();
+  // // score third pin + cup
+  scoringMech.moveCascadeTo(1275);
+  chassis.moveToPoint(-47, -38, {.voltMin = 5, .timeout = 750}).waitUntilDone();
 
-  // chassis.turnToPoint(-47, -24, {.forwards = false, .timeout = 500}).waitUntilDone();
-  // chassis.moveToPoint(-47, -30.9, {.forwards = false, .timeout = 900}).waitUntilDone();
-  // scoringMech.moveCascadeTo(1050);
-  // pros::delay(200);
-  // scoringMech.moveClaw(-12000);
-  // pros::delay(100);
-  // logSkillsStep("THIRD_SCORED");
+  chassis.turnToPoint(-47, -24, {.forwards = false, .timeout = 500}).waitUntilDone();
+  chassis.moveToPoint(-47, -30.9, {.forwards = false, .timeout = 900}).waitUntilDone();
+  scoringMech.moveCascadeTo(1050);
+  pros::delay(200);
+  scoringMech.moveClaw(-12000);
+  pros::delay(100);
+  logSkillsStep("THIRD_SCORED");
 
   // scoringMech.moveCascadeTo(0);
   // chassis.moveToPoint(-48, -58.5, {.forwards = true, .voltMax = 70, .timeout = 1000}).waitUntilDone();

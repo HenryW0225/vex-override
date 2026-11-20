@@ -32,7 +32,8 @@ void auton::left4Pin() {
   } else {
     logLeft4PinStep("TOGGLE_TIMEOUT");
   }
-  // cascade needs to run after the toggle mech, because of ratchet PTO
+
+  // score preload
   scoringMech.moveCascadeTo(160);
   chassis.moveDistance(5, {.forwards = false, .voltMin = 10, .timeout = 600}).waitUntilDone();
   chassis.moveToPose(-48, -18, 0, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200}).waitUntilDone();
@@ -48,15 +49,15 @@ void auton::left4Pin() {
   chassis.turnToPoint(-24, -24, {.forwards = false, .voltMax = 90, .voltMin = 5, .exitRange = 1}).waitUntilDone();
   scoringMech.moveClaw(-12000);
   chassis
-      .moveToPoint(-31.5, -19.75, {.forwards = false, .voltMax = 80, .voltMin = 2.5, .exitRange = 0.5, .timeout = 1000})
+      .moveToPoint(-30.5, -19.75, {.forwards = false, .voltMax = 80, .voltMin = 2.5, .exitRange = 0.5, .timeout = 1000})
       .waitUntilDone();
   scoringMech.moveClaw(12000);
   chassis.moveDistance(3, {.forwards = false, .voltMax = 40, .voltMin = 2.5, .exitRange = 0.25}).waitUntilDone();
   pros::delay(100);
   logLeft4PinStep("FIRST_GRABBED");
 
+  // Score first pin + cup
   scoringMech.moveCascadeTo(300);
-
   chassis.turnToPoint(-47.5, -24, {.forwards = false, .timeout = 600}).waitUntilDone();
   chassis.moveToPoint(-39.75, -23, {.forwards = false, .timeout = 800}).waitUntilDone();
   scoringMech.moveCascadeTo(200);
@@ -65,7 +66,7 @@ void auton::left4Pin() {
   pros::delay(100);
   logLeft4PinStep("FIRST_SCORED");
 
-  // Grab third pin + cup
+  // Grab second pin + cup
   scoringMech.moveCascadeTo(10);
   chassis.moveDistance(6, {.voltMin = 5, .timeout = 500}).waitUntilDone();
   chassis.turnToPoint(-48, -48, {.forwards = false, .timeout = 500}).waitUntilDone();
@@ -76,11 +77,11 @@ void auton::left4Pin() {
   pros::delay(100);
   logLeft4PinStep("SECOND_GRABBED");
 
-  // Score third pin + cup
+  // Score second pin + cup
   scoringMech.moveCascadeTo(550);
   chassis.turnToPoint(-47.5, -24, {.forwards = false, .voltMax = 70, .timeout = 750}).waitUntilDone();
-  chassis.moveToPoint(-47, -31.25, {.forwards = false, .timeout = 600}).waitUntilDone();
-  scoringMech.moveCascadeTo(400);
+  chassis.moveToPoint(-47, -31.5, {.forwards = false, .voltMax = 100, .timeout = 600}).waitUntilDone();
+  scoringMech.moveCascadeTo(450);
   pros::delay(200);
   scoringMech.moveClaw(-12000);
   pros::delay(100);
