@@ -34,27 +34,34 @@ void auton::right3Pin() {
   }
   // cascade needs to run after the toggle mech, because of ratchet PTO
   scoringMech.moveCascadeTo(160);
-
   chassis.moveDistance(5, {.forwards = false, .voltMin = 10, .timeout = 600}).waitUntilDone();
-  // score preload
-  chassis.moveToPose(-18, -48, 90, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200}).waitUntilDone();
+  chassis.moveToPose(-18, -48, 0, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200}).waitUntilDone();
   scoringMech.moveCascadeTo(90);
   pros::delay(300);
   scoringMech.moveClaw(-12000);
   pros::delay(150);
-
   logRight3PinStep("PRELOAD_SCORED");
 
   // grab first pin + cup
-  scoringMech.moveCascadeTo(25);
-  chassis.moveDistance(4.5, {.timeout = 350}).waitUntilDone();
+  scoringMech.moveCascadeTo(10);
+  chassis.moveDistance(4.5, {.timeout = 600}).waitUntilDone();
   scoringMech.moveClaw(0);
-  chassis.turnToPoint(-18.5, -59, {.forwards = false, .timeout = 750}).waitUntilDone();
+
+  chassis.turnToPoint(-18.25, -58.75, {.forwards = false, .voltMax = 90, .timeout = 1000}).waitUntilDone();
   scoringMech.moveClaw(12000);
-  chassis.moveToPoint(-18.4, -58.75, {.forwards = false, .voltMax = 60, .timeout = 1000}).waitUntilDone();
-  chassis.moveDistance(3, {.forwards = false, .voltMax = 50, .voltMin = 10, .timeout = 350}).waitUntilDone();
+  chassis.moveToPoint(-18.25, -58.65, {.forwards = false, .voltMax = 70, .timeout = 1150}).waitUntilDone();
+  chassis.swingToHeading(10, {.voltMin = 60, .lockedSide = barc::DriveSide::LEFT, .timeout = 400}).waitUntilDone();
   pros::delay(150);
   logRight3PinStep("FIRST_GRABBED");
+
+  scoringMech.moveCascadeTo(10);
+  chassis.moveDistance(4.5, {.timeout = 600}).waitUntilDone();
+  scoringMech.moveClaw(0);
+  chassis.turnToPoint(-58.75, -18.25, {.forwards = false, .voltMax = 90, .timeout = 1000}).waitUntilDone();
+  scoringMech.moveClaw(12000);
+  chassis.moveToPoint(-58.65, -18.25, {.forwards = false, .voltMax = 70, .timeout = 1150}).waitUntilDone();
+  chassis.swingToHeading(80, {.voltMin = 60, .lockedSide = barc::DriveSide::LEFT, .timeout = 400}).waitUntilDone();
+  pros::delay(150);
 
   // score first pin + cup
   scoringMech.moveCascadeTo(300);
