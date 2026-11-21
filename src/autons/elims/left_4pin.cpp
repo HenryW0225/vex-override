@@ -61,7 +61,8 @@ void auton::left4Pin() {
   scoringMech.moveCascadeTo(300);
   scoringMech.moveClaw(3000);
   chassis.turnToPoint(-47.5, -24, {.forwards = false, .voltMin = 10, .timeout = 600}).waitUntilDone();
-  chassis.moveToPoint(-38.65, -23.25, {.forwards = false, .voltMax = 90, .voltMin = 10, .timeout = 800}).waitUntilDone();
+  chassis.moveToPoint(-38.65, -23.25, {.forwards = false, .voltMax = 90, .voltMin = 10, .timeout = 800})
+      .waitUntilDone();
   scoringMech.moveCascadeTo(200);
   pros::delay(200);
   scoringMech.moveClaw(-12000);
@@ -92,24 +93,24 @@ void auton::left4Pin() {
 
   // grab third pin + cup off the wall
   scoringMech.moveCascadeTo(10);
-  chassis.moveDistance(5, {.timeout = 600}).waitUntilDone();
+  chassis.moveDistance(5.5, {.timeout = 700}).waitUntilDone();
   scoringMech.moveClaw(0);
   chassis.turnToPoint(-57.5, -29, {.forwards = false, .voltMax = 90, .voltMin = 10, .timeout = 1000}).waitUntilDone();
   scoringMech.moveClaw(12000);
-  chassis.moveToPoint(-57.5, -29, {.forwards = false, .voltMax = 70, .voltMin = 10, .timeout = 1000}).waitUntilDone();
+  chassis.moveToPoint(-57.5, -29, {.forwards = false, .voltMax = 60, .voltMin = 10, .timeout = 1100}).waitUntilDone();
   chassis.swingToHeading(100, {.voltMin = 10, .lockedSide = barc::DriveSide::RIGHT, .timeout = 375}).waitUntilDone();
   pros::delay(150);
   logLeft4PinStep("THIRD_GRABBED");
 
   // // score third pin + cup
-  scoringMech.moveCascadeTo(1175);
+  scoringMech.moveCascadeTo(750);
   scoringMech.moveClaw(12000);
   chassis.moveToPoint(-47, -38, {.voltMax = 90, .voltMin = 10, .timeout = 750}).waitUntilDone();
 
   chassis.turnToPoint(-47, -24, {.forwards = false, .voltMax = 70, .voltMin = 10, .timeout = 500}).waitUntilDone();
   chassis.moveToPoint(-47, -30.5, {.forwards = false, .voltMax = 60, .voltMin = 10, .timeout = 900}).waitUntilDone();
-  scoringMech.moveCascadeTo(1030);
-  pros::delay(300);
+  scoringMech.moveCascadeTo(600);
+  pros::delay(250);
   scoringMech.moveClaw(-12000);
   pros::delay(150);
   logLeft4PinStep("THIRD_SCORED");
