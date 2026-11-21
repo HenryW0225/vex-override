@@ -8,7 +8,7 @@
 namespace {
 
 // positions
-constexpr double CascadeMaxPosition = 1200;
+constexpr double CascadeMaxPosition = 1230;
 
 // constants
 constexpr double CascadeTolerance = 20;
