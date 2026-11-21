@@ -38,7 +38,7 @@ void auton::left3Pin() {
   chassis.moveDistance(5, {.forwards = false, .voltMin = 10, .timeout = 600}).waitUntilDone();
   chassis.moveToPose(-48, -18, 0, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200}).waitUntilDone();
   scoringMech.moveClaw(0);
-  scoringMech.moveCascadeTo(8);
+  scoringMech.moveCascadeTo(80);
   pros::delay(300);
   scoringMech.moveClaw(-12000);
   pros::delay(150);
