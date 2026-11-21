@@ -47,11 +47,10 @@ void auton::right3Pin() {
   chassis.moveDistance(4.75, {.timeout = 600}).waitUntilDone();
   scoringMech.moveClaw(0);
 
-  chassis.turnToPoint(-18.25, -58.25, {.forwards = false, .voltMax = 90, .voltMin = 10, .timeout = 1000})
-      .waitUntilDone();
+  chassis.turnToPoint(-18.25, -58, {.forwards = false, .voltMax = 90, .voltMin = 10, .timeout = 1000}).waitUntilDone();
   scoringMech.moveClaw(12000);
-  chassis.moveToPoint(-18.25, -58, {.forwards = false, .voltMax = 50, .voltMin = 10, .timeout = 1150}).waitUntilDone();
-  chassis.swingToHeading(20, {.voltMax = 70, .voltMin = 10, .lockedSide = barc::DriveSide::RIGHT, .timeout = 400})
+  chassis.moveToPoint(-18.25, -58, {.forwards = false, .voltMax = 50, .voltMin = 10, .timeout = 1350}).waitUntilDone();
+  chassis.swingToHeading(20, {.voltMax = 70, .voltMin = 20, .lockedSide = barc::DriveSide::RIGHT, .timeout = 400})
       .waitUntilDone();
   pros::delay(150);
   logRight3PinStep("FIRST_GRABBED");
@@ -69,14 +68,14 @@ void auton::right3Pin() {
   logRight3PinStep("FIRST_SCORED");
 
   // grab second pin + cup
-  chassis.moveToPoint(11.25, -47, {.timeout = 1175}).waitUntilDone();
+  chassis.moveToPoint(11.5, -47, {.timeout = 1175}).waitUntilDone();
   scoringMech.moveClaw(0);
   scoringMech.moveCascadeTo(25);
-  chassis.turnToPoint(19, -58.75, {.forwards = false, .voltMax = 80, .timeout = 550}).waitUntilDone();
+  chassis.turnToPoint(19.75, -58.5, {.forwards = false, .voltMax = 80, .timeout = 750}).waitUntilDone();
   scoringMech.moveClaw(12000);
-  chassis.moveToPose(19.5, -59.75, 326, {.forwards = false, .voltMax = 60, .voltMin = 10, .lead = 0.3, .timeout = 1250})
+  chassis.moveToPose(19.75, -58.5, 325, {.forwards = false, .voltMax = 55, .lead = 0.3, .timeout = 1400})
       .waitUntilDone();
-  chassis.swingToHeading(345, {.voltMax = 70, .voltMin = 31, .lockedSide = barc::DriveSide::LEFT, .timeout = 400})
+  chassis.swingToHeading(345, {.voltMax = 70, .voltMin = 30, .lockedSide = barc::DriveSide::LEFT, .timeout = 400})
       .waitUntilDone();
 
   pros::delay(150);
