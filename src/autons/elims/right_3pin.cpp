@@ -72,9 +72,9 @@ void auton::right3Pin() {
   chassis.moveToPoint(11.25, -47, {.timeout = 1175}).waitUntilDone();
   scoringMech.moveClaw(0);
   scoringMech.moveCascadeTo(25);
-  chassis.turnToPoint(18.9, -58.5, {.forwards = false, .voltMax = 80, .timeout = 550}).waitUntilDone();
+  chassis.turnToPoint(19, -58.75, {.forwards = false, .voltMax = 80, .timeout = 550}).waitUntilDone();
   scoringMech.moveClaw(12000);
-  chassis.moveToPose(18.6, -58.5, 325, {.forwards = false, .voltMax = 60, .voltMin = 10, .lead = 0.3, .timeout = 1250})
+  chassis.moveToPose(19.5, -59.75, 326, {.forwards = false, .voltMax = 60, .voltMin = 10, .lead = 0.3, .timeout = 1250})
       .waitUntilDone();
   chassis.swingToHeading(345, {.voltMax = 70, .voltMin = 31, .lockedSide = barc::DriveSide::LEFT, .timeout = 400})
       .waitUntilDone();
