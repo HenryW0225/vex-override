@@ -26,34 +26,34 @@ void auton::leftSwp() {
   logLeftSWPStep("START");
 
   // flip toggle twice
+  scoringMech.moveClaw(500);
   scoringMech.moveActiveToggleRotations(1.8);
-  // wait till the roller mech finishes
   if (scoringMech.waitUntilToggleDone(1000)) {
     logLeftSWPStep("TOGGLE_FLIPPED");
   } else {
     logLeftSWPStep("TOGGLE_TIMEOUT");
   }
-  // cascade needs to run after the toggle mech, because of ratchet PTO
-  scoringMech.moveCascadeTo(185);
 
+  // score preload
   scoringMech.moveCascadeTo(160);
   chassis.moveDistance(5, {.forwards = false, .voltMin = 10, .timeout = 600}).waitUntilDone();
   chassis.moveToPose(-48, -18, 0, {.forwards = false, .voltMax = 90, .lead = 0.135, .timeout = 1200}).waitUntilDone();
-  scoringMech.moveCascadeTo(90);
+  scoringMech.moveClaw(0);
+  scoringMech.moveCascadeTo(8);
   pros::delay(300);
   scoringMech.moveClaw(-12000);
   pros::delay(150);
   logLeftSWPStep("PRELOAD_SCORED");
 
   // grab first pin + cup
-  scoringMech.moveCascadeTo(25);
-  chassis.moveDistance(4.4, {.timeout = 600}).waitUntilDone();
+  scoringMech.moveCascadeTo(10);
+  chassis.moveDistance(4.75, {.timeout = 600}).waitUntilDone();
   scoringMech.moveClaw(0);
   chassis.turnToPoint(-58.25, -18.25, {.forwards = false, .voltMax = 90, .timeout = 1000}).waitUntilDone();
   scoringMech.moveClaw(12000);
-  chassis.moveToPoint(-58.25, -18.25, {.forwards = false, .voltMax = 60, .timeout = 1000}).waitUntilDone();
-  chassis.swingToHeading(75, {.voltMin = 20, .lockedSide = barc::DriveSide::LEFT, .timeout = 350}).waitUntilDone();
-  pros::delay(100);
+  chassis.moveToPoint(-58.25, -18.25, {.forwards = false, .voltMax = 70, .timeout = 1150}).waitUntilDone();
+  chassis.swingToHeading(75, {.voltMin = 30, .lockedSide = barc::DriveSide::LEFT, .timeout = 400}).waitUntilDone();
+  pros::delay(150);
   logLeftSWPStep("FIRST_GRABBED");
 
   // Score first pin + cup
@@ -88,8 +88,8 @@ void auton::leftSwp() {
 
   // Score second pin + cup
   scoringMech.moveCascadeTo(300);
-  chassis.turnToHeading(350, {.voltMin = 20, .timeout = 200}).waitUntilDone();
-  chassis.moveToPoint(-24, -42, {.forwards = false, .voltMin = 10, .timeout = 1000}).waitUntilDone();
+  chassis.turnToHeading(350, {.voltMin = 20, .timeout = 250}).waitUntilDone();
+  chassis.moveToPoint(-25.5, -42, {.forwards = false, .voltMin = 10, .timeout = 1000}).waitUntilDone();
   scoringMech.moveCascadeTo(200);
   pros::delay(200);
   scoringMech.moveClaw(-12000);
@@ -101,7 +101,7 @@ void auton::leftSwp() {
   chassis.moveDistance(5, {.voltMin = 10, .timeout = 350}).waitUntilDone();
   scoringMech.moveCascadeTo(25);
   chassis.turnToPoint(-43.5, -44, {.forwards = false, .voltMin = 5, .timeout = 800}).waitUntilDone();
-  chassis.moveToPoint(-43.5, -44, {.forwards = false, .voltMax = 80, .voltMin = 5, .timeout = 1000}).waitUntilDone();
+  chassis.moveToPoint(-43.5, -44, {.forwards = false, .voltMax = 65, .voltMin = 5, .timeout = 1000}).waitUntilDone();
   scoringMech.moveClaw(12000);
   chassis.moveDistance(1, {.forwards = false, .voltMin = 5, .timeout = 150}).waitUntilDone();
   logLeftSWPStep("THIRD_GRABBED");
