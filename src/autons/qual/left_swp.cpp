@@ -42,7 +42,7 @@ void auton::leftSwp() {
   scoringMech.moveCascadeTo(80);
   pros::delay(300);
   scoringMech.moveClaw(-12000);
-  pros::delay(150);
+  pros::delay(200);
   logLeftSWPStep("PRELOAD_SCORED");
 
   // grab first pin + cup
@@ -87,10 +87,10 @@ void auton::leftSwp() {
   // The matching heading minimizes the direction change.
 
   // Score second pin + cup
-  scoringMech.moveCascadeTo(300);
+  scoringMech.moveCascadeTo(500);
   chassis.turnToHeading(350, {.voltMin = 20, .timeout = 250}).waitUntilDone();
   chassis.moveToPoint(-25.5, -42, {.forwards = false, .voltMin = 10, .timeout = 1000}).waitUntilDone();
-  scoringMech.moveCascadeTo(200);
+  scoringMech.moveCascadeTo(350);
   pros::delay(200);
   scoringMech.moveClaw(-12000);
   pros::delay(100);

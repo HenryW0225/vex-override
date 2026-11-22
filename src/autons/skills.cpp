@@ -41,7 +41,7 @@ void auton::skills() {
   scoringMech.moveCascadeTo(80);
   pros::delay(300);
   scoringMech.moveClaw(-12000);
-  pros::delay(150);
+  pros::delay(200);
   logSkillsStep("PRELOAD_SCORED");
 
   // grab first pin + cup
@@ -72,9 +72,9 @@ void auton::skills() {
   // Grab second pin + cup
   scoringMech.moveCascadeTo(10);
   chassis.moveDistance(6, {.voltMin = 10, .timeout = 500}).waitUntilDone();
-  chassis.turnToPoint(-48, -48, {.forwards = false, .timeout = 500}).waitUntilDone();
+  chassis.turnToPoint(-47.5, -48, {.forwards = false, .timeout = 500}).waitUntilDone();
   scoringMech.moveClaw(-12000);
-  chassis.moveToPoint(-44, -41.15, {.forwards = false, .voltMax = 75, .voltMin = 10, .timeout = 850}).waitUntilDone();
+  chassis.moveToPoint(-43.5, -41.15, {.forwards = false, .voltMax = 75, .voltMin = 10, .timeout = 850}).waitUntilDone();
   scoringMech.moveClaw(12000);
   chassis.moveDistance(2, {.forwards = false, .voltMin = 10, .timeout = 200}).waitUntilDone();
   pros::delay(100);
@@ -359,19 +359,19 @@ void auton::skills() {
   chassis.moveToPoint(-8, -64, {.forwards = true, .voltMax = 80, .voltMin = 10, .timeout = 1300}).waitUntilDone();
 
   scoringMech.moveActiveToggleRotations(2.25);
-  pros::delay(650); // 550
+  pros::delay(600); // 550
   logSkillsStep("SECOND_TOGGLE_FLIPPED");
 
   scoringMech.moveCascadeTo(350);
-  chassis.moveToPoint(-6, -24, {.forwards = false, .voltMax = 80, .voltMin = 10, .timeout = 1400}).waitUntilDone();
-  chassis.turnToPoint(2, 0, {.forwards = false, .voltMax = 80, .voltMin = 10, .timeout = 1200}).waitUntilDone();
-  chassis.moveToPoint(1, -1, {.forwards = false, .voltMax = 80, .voltMin = 10, .timeout = 1000}).waitUntilDone();
+  chassis.moveToPoint(-6, -24, {.forwards = false, .voltMax = 100, .voltMin = 10, .timeout = 1400}).waitUntilDone();
+  chassis.turnToPoint(4, 0, {.forwards = false, .voltMax = 100, .voltMin = 10, .timeout = 1200}).waitUntilDone();
+  chassis.moveToPoint(3, -1, {.forwards = false, .voltMax = 100, .voltMin = 10, .timeout = 580}).waitUntilDone();
   scoringMech.moveClaw(0);
-  scoringMech.moveCascadeTo(250);
-  pros::delay(200);
+  scoringMech.moveCascadeTo(150);
+  /*pros::delay(200);
   scoringMech.moveClaw(-12000);
   pros::delay(150);
-  chassis.moveDistance(6, {.voltMax = 80, .voltMin = 10, .timeout = 500}).waitUntilDone();
+  chassis.moveDistance(6, {.voltMax = 80, .voltMin = 10, .timeout = 500}).waitUntilDone();*/
 
   logSkillsStep("SCORED AND PARKED");
   logSkillsStep("DONE");

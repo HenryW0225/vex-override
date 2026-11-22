@@ -41,7 +41,7 @@ void auton::left3Pin() {
   scoringMech.moveCascadeTo(80);
   pros::delay(300);
   scoringMech.moveClaw(-12000);
-  pros::delay(150);
+  pros::delay(200);
   logLeft3PinStep("PRELOAD_SCORED");
 
   // grab first pin + cup
@@ -71,9 +71,9 @@ void auton::left3Pin() {
   chassis.moveToPoint(-47, 11, {.voltMax = 90, .timeout = 1125}).waitUntilDone();
   scoringMech.moveClaw(0);
   scoringMech.moveCascadeTo(10);
-  chassis.turnToPoint(-58.25, 18.6, {.forwards = false, .voltMax = 90, .timeout = 550}).waitUntilDone();
+  chassis.turnToPoint(-58.35, 18.65, {.forwards = false, .voltMax = 90, .timeout = 750}).waitUntilDone();
   scoringMech.moveClaw(12000);
-  chassis.moveToPose(-58.25, 18.6, 125, {.forwards = false, .voltMax = 70, .lead = 0.135, .timeout = 975})
+  chassis.moveToPose(-58.35, 18.65, 125, {.forwards = false, .voltMax = 70, .lead = 0.135, .timeout = 1000})
       .waitUntilDone();
 
   //   chassis.moveToPoint(-58.75, 17.75, {.forwards = false, .voltMax = 80, .timeout = 750}).waitUntilDone();
@@ -87,7 +87,7 @@ void auton::left3Pin() {
   chassis.turnToPoint(-47, 24, {.forwards = false, .timeout = 500}).waitUntilDone();
   chassis.moveToPoint(-47, 17.1, {.forwards = false, .timeout = 750}).waitUntilDone();
   scoringMech.moveCascadeTo(275);
-  pros::delay(175);
+  pros::delay(200);
   scoringMech.moveClaw(-12000);
   pros::delay(150);
   logLeft3PinStep("SECOND_SCORED");

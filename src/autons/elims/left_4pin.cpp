@@ -41,7 +41,7 @@ void auton::left4Pin() {
   scoringMech.moveCascadeTo(80);
   pros::delay(300);
   scoringMech.moveClaw(-12000);
-  pros::delay(150);
+  pros::delay(200);
   logLeft4PinStep("PRELOAD_SCORED");
 
   // grab first pin + cup

@@ -4,7 +4,7 @@
 
 namespace {
 
-void logRight3PinStep(const char *step) {
+void logRight3PinQualStep(const char *step) {
   const barc::Pose pose = chassis.getOdometry().getPose();
   logMessage(barc::INFO,
              "AUTON_STEP,t_ms=%u,name=%s,x=%.3f,y=%.3f,theta=%.3f,imu_deg=%.3f,vertical_cdeg=%d,"
@@ -16,21 +16,21 @@ void logRight3PinStep(const char *step) {
 
 } // namespace
 
-void auton::right3Pin() {
+void auton::right3PinQual() {
   // setting initial value
   chassis.getOdometry().setPose({-6.375f + chassis.getOdometry().getPose().x,
                                  -54.375f + chassis.getOdometry().getPose().y,
                                  0.0f + chassis.getOdometry().getPose().theta},
                                 false);
-  logRight3PinStep("START");
+  logRight3PinQualStep("START");
 
   // flip toggle twice
   scoringMech.moveActiveToggleRotations(1.8);
   // wait till the roller mech finishes
   if (scoringMech.waitUntilToggleDone(1000)) {
-    logRight3PinStep("TOGGLE_FLIPPED");
+    logRight3PinQualStep("TOGGLE_FLIPPED");
   } else {
-    logRight3PinStep("TOGGLE_TIMEOUT");
+    logRight3PinQualStep("TOGGLE_TIMEOUT");
   }
   // cascade needs to run after the toggle mech, because of ratchet PTO
   scoringMech.moveCascadeTo(160);
@@ -40,7 +40,7 @@ void auton::right3Pin() {
   pros::delay(300);
   scoringMech.moveClaw(-12000);
   pros::delay(250);
-  logRight3PinStep("PRELOAD_SCORED");
+  logRight3PinQualStep("PRELOAD_SCORED");
 
   // grab first pin + cup
   scoringMech.moveCascadeTo(10);
@@ -53,7 +53,7 @@ void auton::right3Pin() {
   chassis.swingToHeading(20, {.voltMax = 70, .voltMin = 20, .lockedSide = barc::DriveSide::RIGHT, .timeout = 400})
       .waitUntilDone();
   pros::delay(150);
-  logRight3PinStep("FIRST_GRABBED");
+  logRight3PinQualStep("FIRST_GRABBED");
 
   // score first pin + cup
   scoringMech.moveCascadeTo(300);
@@ -65,7 +65,7 @@ void auton::right3Pin() {
   pros::delay(200);
   scoringMech.moveClaw(-12000);
   pros::delay(150);
-  logRight3PinStep("FIRST_SCORED");
+  logRight3PinQualStep("FIRST_SCORED");
 
   // grab second pin + cup
   chassis.moveToPoint(11.5, -47, {.timeout = 1175}).waitUntilDone();
@@ -79,7 +79,7 @@ void auton::right3Pin() {
       .waitUntilDone();
 
   pros::delay(150);
-  logRight3PinStep("SECOND_GRABBED");
+  logRight3PinQualStep("SECOND_GRABBED");
 
   // score second pin + cup
 
@@ -92,7 +92,7 @@ void auton::right3Pin() {
   pros::delay(250);
   scoringMech.moveClaw(-12000);
   pros::delay(150);
-  logRight3PinStep("SECOND_SCORED");
+  logRight3PinQualStep("SECOND_SCORED");
 
   // move to matchloader
   chassis.moveDistance(18, {.voltMax = 100, .voltMin = 20, .timeout = 800}).waitUntilDone();
@@ -101,5 +101,5 @@ void auton::right3Pin() {
   scoringMech.moveActiveToggle(0);
   chassis.turnToPoint(24, -47, {.forwards = true, .timeout = 750}).waitUntilDone();
 
-  logRight3PinStep("DONE");
+  logRight3PinQualStep("DONE");
 }

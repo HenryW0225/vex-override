@@ -86,7 +86,7 @@ void lvgl_screen_init() {
   create_button("Blue", 110, 32, 120, 5);
 
   create_button("Left 3Pin", 110, 40, 5, 45);
-  create_button("Right 3Pin", 110, 40, 120, 45);
+  create_button("R 3Pin Elim", 110, 40, 120, 45);
   create_button("Left 4Pin", 110, 40, 235, 45);
   create_button("Right 4Pin", 110, 40, 350, 45);
 
@@ -95,6 +95,7 @@ void lvgl_screen_init() {
   create_button("Skills", 110, 40, 235, 92);
   create_button("Drive Test", 110, 40, 350, 92);
   create_button("Motor Test", 110, 32, 350, 5);
+  create_button("R 3Pin Qual", 110, 32, 235, 5);
 
   lv_obj_t *pose_label = lv_label_create(lv_screen_active());
   lv_obj_set_width(pose_label, 470);

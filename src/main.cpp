@@ -68,8 +68,8 @@ static const char *autonName(barc::AutonType type) {
   switch (type) {
   case LEFT_3PIN:
     return "Left 3 Pin";
-  case RIGHT_3PIN:
-    return "Right 3 Pin";
+  case RIGHT_3PIN_ELIM:
+    return "Right 3 Pin Elim";
   case LEFT_4PIN:
     return "Left 4 Pin";
   case RIGHT_4PIN:
@@ -84,6 +84,8 @@ static const char *autonName(barc::AutonType type) {
     return "Left SWP";
   case RIGHT_SWP:
     return "Right SWP";
+  case RIGHT_3PIN_QUAL:
+    return "Right 3 Pin Qual";
   }
   return "Unknown";
 }
@@ -93,8 +95,8 @@ static void runAuton(barc::AutonType type) {
   case LEFT_3PIN:
     auton::left3Pin();
     break;
-  case RIGHT_3PIN:
-    auton::right3Pin();
+  case RIGHT_3PIN_ELIM:
+    auton::right3PinElim();
     break;
   case LEFT_4PIN:
     auton::left4Pin();
@@ -116,6 +118,9 @@ static void runAuton(barc::AutonType type) {
     break;
   case RIGHT_SWP:
     auton::rightSwp();
+    break;
+  case RIGHT_3PIN_QUAL:
+    auton::right3PinQual();
     break;
   }
 }
