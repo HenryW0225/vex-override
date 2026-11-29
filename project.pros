@@ -1,7 +1,7 @@
 {
   "py/object": "pros.conductor.project.Project",
   "py/state": {
-    "project_name": "OneWorlds",
+    "project_name": "Sunshine",
     "target": "v5",
     "templates": {
       "kernel": {

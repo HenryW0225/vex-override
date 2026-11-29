@@ -26,7 +26,7 @@ pros::Controller controller(pros::E_CONTROLLER_MASTER);
 // left side of drivetrain motors (negative means reversed)
 
 #define LEFT_MOTOR_PORT_F -19
-#define LEFT_MOTOR_PORT_B -18
+#define LEFT_MOTOR_PORT_B -18 // 17 for new robot
 #define LEFT_MOTOR_PORT_5W 20
 
 pros::MotorGroup leftMotors{
