@@ -47,10 +47,10 @@ void auton::right3PinElim() {
   chassis.moveDistance(4.75, {.timeout = 600}).waitUntilDone();
   scoringMech.moveClaw(0);
 
-  chassis.turnToPoint(-18.25, -57.25, {.forwards = false, .voltMax = 90, .voltMin = 10, .timeout = 1000})
+  chassis.turnToPoint(-18.25, -57.5, {.forwards = false, .voltMax = 90, .voltMin = 10, .timeout = 1000})
       .waitUntilDone();
   scoringMech.moveClaw(12000);
-  chassis.moveToPoint(-18.25, -57.25, {.forwards = false, .voltMax = 60, .voltMin = 10, .timeout = 1350})
+  chassis.moveToPoint(-18.25, -57.5, {.forwards = false, .voltMax = 60, .voltMin = 10, .timeout = 1350})
       .waitUntilDone();
   pros::delay(100);
   chassis.swingToHeading(10, {.voltMin = 10, .lockedSide = barc::DriveSide::RIGHT, .timeout = 350}).waitUntilDone();
@@ -70,14 +70,16 @@ void auton::right3PinElim() {
   logRight3PinElimStep("FIRST_SCORED");
 
   // grab second pin + cup
-  chassis.turnToPoint(11.5, -47, {.voltMin = 10, .timeout = 600}).waitUntilDone();
-  chassis.moveToPoint(11.5, -47, {.voltMin = 10, .timeout = 1100}).waitUntilDone();
+  chassis.turnToPoint(11.32, -47, {.voltMin = 10, .timeout = 700}).waitUntilDone();
+  chassis.moveToPoint(11.32, -47, {.voltMin = 10, .timeout = 1100}).waitUntilDone();
   scoringMech.moveClaw(0);
   scoringMech.moveCascadeTo(25);
   pros::delay(100);
-  chassis.turnToPoint(17.75, -57.5, {.forwards = false, .voltMax = 70, .voltMin = 10, .timeout = 1000}).waitUntilDone();
+  chassis.turnToPoint(17.95, -57.37, {.forwards = false, .voltMax = 70, .voltMin = 10, .timeout = 1000})
+      .waitUntilDone();
   scoringMech.moveClaw(12000);
-  chassis.moveToPoint(17.75, -57.5, {.forwards = false, .voltMax = 60, .voltMin = 10, .timeout = 1100}).waitUntilDone();
+  chassis.moveToPoint(17.95, -57.37, {.forwards = false, .voltMax = 60, .voltMin = 10, .timeout = 1100})
+      .waitUntilDone();
   pros::delay(100);
   chassis.swingToHeading(350, {.voltMin = 10, .lockedSide = barc::DriveSide::LEFT, .timeout = 450}).waitUntilDone();
   pros::delay(150);
