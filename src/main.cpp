@@ -198,7 +198,7 @@ void opcontrol() {
   uint32_t clawStallStartMs = 0;
   uint32_t lastClawBumpMs = 0;
 
-  // test::trackDistanceDriverControl(chassis, chassis.getOdometry(), controller);
+  test::trackDistanceDriverControl(chassis, chassis.getOdometry(), controller);
 
   while (true) {
     int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);

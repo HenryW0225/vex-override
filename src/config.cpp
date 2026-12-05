@@ -18,7 +18,7 @@ AllianceColor color = barc::RED;
 #if SKILLS_BUILD || SKILLS_V_BUILD
 AutonType autonType = barc::SKILLS;
 #else
-AutonType autonType = barc::RIGHT_3PIN_ELIM;
+AutonType autonType = barc::DRIVE_TEST;
 #endif
 
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
@@ -60,7 +60,7 @@ TrackingWheel horizontalWheel{&horizontal, HORIZONTAL_WHEEL_DIAMETER, HORIZONTAL
 // inertial sensor (IMU_SCALE is how much the imu reports when the robot spins 360 deg)
 
 #define IMU_PORT 14
-#define IMU_SCALE 358.515
+#define IMU_SCALE 360.7
 
 Inertial imu{IMU_PORT, IMU_SCALE};
 
