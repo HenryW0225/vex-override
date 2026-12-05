@@ -246,6 +246,10 @@ void opcontrol() {
       scoringMech.togglePassiveRoller();
     }
 
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
+      scoringMech.bumpCascadeUp(18);
+    }
+
     pros::c::task_delay_until(&last, 10);
   }
 }

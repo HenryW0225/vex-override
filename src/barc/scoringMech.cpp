@@ -20,8 +20,8 @@ constexpr double ToggleSettledRpm = 15;
 constexpr int CascadeUpVoltage = 12700;
 
 // moving down
-constexpr int CascadeDownVoltage = 9500;
-constexpr int CascadeDownRampStep = 300;
+constexpr int CascadeDownVoltage = 11500;
+constexpr int CascadeDownRampStep = 200;
 
 } // namespace
 
