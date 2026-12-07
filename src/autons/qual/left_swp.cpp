@@ -78,7 +78,7 @@ void auton::leftSwp() {
   chassis.turnToPoint(-24, -24, {.forwards = false, .timeout = 800}).waitUntilDone();
   chassis.moveToPoint(-28.75, -18.9, {.forwards = false, .voltMax = 90, .voltMin = 10, .timeout = 1100})
       .waitUntilDone();
-  scoringMech.moveClaw(12000);
+  scoringMech.moveClaw(12010);
   chassis.moveDistance(1, {.forwards = false, .voltMin = 5, .timeout = 150}).waitUntilDone();
 
   logLeftSWPStep("SECOND_GRABBED");
