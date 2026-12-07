@@ -191,8 +191,3 @@ barc::DistanceSensor distanceRight{right_sensor, distanceRightOffsetX, distanceR
 barc::DistanceSensor distanceBack{back_sensor, distanceBackOffsetX, distanceBackOffsetY, 180, "Back"};
 
 barc::DistanceReset distanceReset{distanceFront, distanceBack, distanceLeft, distanceRight, 72};
-
-// Vision AI sensors
-
-// pros::AIVision ai_sensor(19);
-// VisionSensor aiVisionSensor{ai_sensor, 0, 0, 0};
